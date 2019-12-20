@@ -1,8 +1,16 @@
 package hu.blackbelt.judo.script.codegen.generator.tests;
 
+import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.expression.support.ExpressionModelResourceSupport;
-import org.eclipse.emf.ecore.EObject;
+import hu.blackbelt.judo.meta.expression.util.builder.ExpressionBuilders;
+import hu.blackbelt.judo.meta.expression.variable.util.builder.VariableBuilders;
+import hu.blackbelt.judo.meta.script.Script;
+import hu.blackbelt.judo.meta.script.ScriptDeclaration;
+import hu.blackbelt.judo.meta.script.util.builder.ScriptBuilders;
+import hu.blackbelt.judo.script.codegen.generator.Script2JavaGenerator;
 import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.xtext.xbase.lib.InputOutput;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("all")
 public class JclGeneratorTest {
@@ -12,25 +20,13 @@ public class JclGeneratorTest {
   
   private ExpressionModelResourceSupport expressionModelResourceSupport;
   
-  private /* AsmModelAdapter */Object modelAdapter;
-  
-  public void initResources(final EObject model) {
-    throw new Error("Unresolved compilation problems:"
-      + "\nmismatched input \',\' expecting \')\'"
-      + "\nmismatched input \')\' expecting \'}\'"
-      + "\nno viable alternative at input \';\'"
-      + "\nAsmModelAdapter cannot be resolved."
-      + "\nThe method expressionBuilder(Object) is undefined"
-      + "\nJqlExpressionBuilder cannot be resolved."
-      + "\nThe method scriptBuilder(Object) is undefined"
-      + "\nJclScriptBuilder cannot be resolved."
-      + "\nThe method or field expressionBuilder is undefined"
-      + "\nAsmScriptModelAdapter cannot be resolved."
-      + "\nThe method jclParser(Object) is undefined"
-      + "\nJclParser cannot be resolved."
-      + "\nThe field JclGeneratorTest.modelAdapter refers to the missing type AsmModelAdapter"
-      + "\nThe field JclGeneratorTest.modelAdapter refers to the missing type AsmModelAdapter"
-      + "\nThe field JclGeneratorTest.modelAdapter refers to the missing type AsmModelAdapter"
-      + "\n<> cannot be resolved");
+  @Test
+  public void test() {
+    Script2JavaGenerator generator = new Script2JavaGenerator();
+    final TypeName typeName = ExpressionBuilders.newTypeNameBuilder().withName("integer").withNamespace("model::types").build();
+    ScriptDeclaration statement = ScriptBuilders.newScriptDeclarationBuilder().withVariable(
+      VariableBuilders.newIntegerVariableBuilder().withName("i").withTypeName(typeName).build()).build();
+    Script script = ScriptBuilders.newScriptBuilder().withBlocks(ScriptBuilders.newScriptBlockBuilder().withStatements(statement).build()).build();
+    InputOutput.<CharSequence>print(generator.generate(script));
   }
 }

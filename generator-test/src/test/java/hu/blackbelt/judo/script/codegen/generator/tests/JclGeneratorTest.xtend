@@ -21,35 +21,35 @@ class JclGeneratorTest {
     
     ExpressionModelResourceSupport expressionModelResourceSupport
     
-    AsmModelAdapter modelAdapter
-    
-    def void initResources(EObject model) {
-        try {
-            val asmModelResourceSupport = AsmModelResourceSupport.loadAsm(AsmModelResourceSupport.LoadArguments.asmLoadArgumentsBuilder()
-                    .file(new File("src/test/model/asm.model"))
-                    .uri(URI.createURI("urn:test.judo-meta-asm"))
-                    .build());
-            asmResource = asmModelResourceSupport.getResource();
-            if (model != null) {
-                asmResource.getContents().add(model);
-            }
-            val measureModelResourceSupport = MeasureModelResourceSupport.loadMeasure(MeasureModelResourceSupport.LoadArguments.measureLoadArgumentsBuilder()
-                    .file(new File("src/test/model/measure.model"))
-                    .uri(URI.createURI("urn:test.judo-meta-measure"))
-                    .build());
-            measureResource = measureModelResourceSupport.getResource();
-            expressionModelResourceSupport = ExpressionModelResourceSupport.expressionModelResourceSupportBuilder()
-                    .uri(URI.createURI("urn:test.judo-meta-expression"))
-                    .build();
-            modelAdapter = new AsmModelAdapter(asmModelResourceSupport.getResourceSet(), measureModelResourceSupport.getResourceSet());
-            expressionBuilder = new JqlExpressionBuilder<>(modelAdapter, expressionModelResourceSupport.getResource());
-            scriptBuilder = new JclScriptBuilder(expressionBuilder, new AsmScriptModelAdapter(modelAdapter));
-            jclParser = new JclParser();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-	
+//    AsmModelAdapter modelAdapter
+//    
+//    def void initResources(EObject model) {
+//        try {
+//            val asmModelResourceSupport = AsmModelResourceSupport.loadAsm(AsmModelResourceSupport.LoadArguments.asmLoadArgumentsBuilder()
+//                    .file(new File("src/test/model/asm.model"))
+//                    .uri(URI.createURI("urn:test.judo-meta-asm"))
+//                    .build());
+//            asmResource = asmModelResourceSupport.getResource();
+//            if (model != null) {
+//                asmResource.getContents().add(model);
+//            }
+//            val measureModelResourceSupport = MeasureModelResourceSupport.loadMeasure(MeasureModelResourceSupport.LoadArguments.measureLoadArgumentsBuilder()
+//                    .file(new File("src/test/model/measure.model"))
+//                    .uri(URI.createURI("urn:test.judo-meta-measure"))
+//                    .build());
+//            measureResource = measureModelResourceSupport.getResource();
+//            expressionModelResourceSupport = ExpressionModelResourceSupport.expressionModelResourceSupportBuilder()
+//                    .uri(URI.createURI("urn:test.judo-meta-expression"))
+//                    .build();
+//            modelAdapter = new AsmModelAdapter(asmModelResourceSupport.getResourceSet(), measureModelResourceSupport.getResourceSet());
+//            expressionBuilder = new JqlExpressionBuilder<>(modelAdapter, expressionModelResourceSupport.getResource());
+//            scriptBuilder = new JclScriptBuilder(expressionBuilder, new AsmScriptModelAdapter(modelAdapter));
+//            jclParser = new JclParser();
+//        } catch (Exception e) {
+//            throw new RuntimeException(e);
+//        }
+//    }
+//	
 	
 	@Test
 	def void test() {
@@ -63,7 +63,7 @@ class JclGeneratorTest {
 					.newIntegerVariableBuilder().withName("i")
 					.withTypeName(typeName).build
 			).build
-		var script = ScriptBuilders.newScriptBuilder().withStatements(statement).build;
+		var script = ScriptBuilders.newScriptBuilder().withBlocks(ScriptBuilders.newScriptBlockBuilder().withStatements(statement).build).build;
 		print(generator.generate(script));
 	}
 	

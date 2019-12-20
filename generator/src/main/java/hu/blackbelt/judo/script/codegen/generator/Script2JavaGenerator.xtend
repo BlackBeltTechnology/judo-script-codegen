@@ -15,11 +15,12 @@ class Script2JavaGenerator {
 	}
 	
 	def generate(Script script) {
+	    val block = script.blocks.get(0)
 		'''
         public class «generateClassName» {
 
             public void execute() {
-                «FOR statement : script.statements»
+                «FOR statement : block.statements»
                     // «statement.toString»
                     «statement.generateStatement»;
                 «ENDFOR»

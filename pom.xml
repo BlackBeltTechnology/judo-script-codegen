@@ -113,8 +113,8 @@
 		<pax-exam-version>4.13.1</pax-exam-version>
 		<log4j.configuration>log4j.properties</log4j.configuration>
 
-        <judo-meta-script-version>1.0.0.20191217_120243_e66dade_feature_JNG_746_Generate_Java_sources_from_JCL</judo-meta-script-version>
-        <judo-meta-expression-version>1.0.0.20191211_133651_6f8c9ff_feature_JNG_746_Expression_builder_changes_for_script_builder</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.0.20191219_160611_a76cf45_develop</judo-meta-script-version>
+        <judo-meta-expression-version>1.0.0.20191219_122009_ca43260_develop</judo-meta-expression-version>
 		
 
 	</properties>
