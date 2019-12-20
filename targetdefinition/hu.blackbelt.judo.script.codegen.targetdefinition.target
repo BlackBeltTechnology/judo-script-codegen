@@ -37,8 +37,8 @@
 		  <repository location="http://download.eclipse.org/epsilon/updates"/>
 	  </location>  
       <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-        <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.0.20191219_160611_a76cf45_develop"/>
-        <unit id="hu.blackbelt.judo.meta.script.feature.feature.group" version="1.0.0.20191219_160611_a76cf45_develop"/>
+        <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.0.20191220_145254_213d0e4_develop"/>
+        <unit id="hu.blackbelt.judo.meta.script.feature.feature.group" version="1.0.0.20191220_145254_213d0e4_develop"/>
       </location>
       	  <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
 		  <unit id="hu.blackbelt.epsilon.runtime.feature.feature.group" version="1.2.0.20191105_183445_4b0b2da_develop"/>

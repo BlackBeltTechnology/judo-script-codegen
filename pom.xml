@@ -113,7 +113,7 @@
 		<pax-exam-version>4.13.1</pax-exam-version>
 		<log4j.configuration>log4j.properties</log4j.configuration>
 
-        <judo-meta-script-version>1.0.0.20191219_160611_a76cf45_develop</judo-meta-script-version>
+        <judo-meta-script-version>1.0.0.20191220_145254_213d0e4_develop</judo-meta-script-version>
         <judo-meta-expression-version>1.0.0.20191219_122009_ca43260_develop</judo-meta-expression-version>
 		
 
