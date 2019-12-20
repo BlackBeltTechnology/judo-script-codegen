@@ -21,29 +21,28 @@ class Script2JavaGenerator {
         val block = script.blocks.get(0)
         return '''
             package «operationBinding.typeName.createPackageName»;
-            
+
             import hu.blackbelt.judo.dao.api.DAO;
             import hu.blackbelt.judo.dao.api.Payload;
-            import hu.blackbelt.judo.services.core.IdentifierProvider;
+            import hu.blackbelt.judo.dao.api.IdentifierProvider;
             import java.util.function.Function;
-            
-            
+
             public class «operationBinding.operationName.generateClassName» implements Function<Payload, Payload> {
-            
+
                 private DAO dao;
                 private IdentifierProvider idProvider;
-            
+
                 @Override
                 public Payload apply(Payload payload) {
-                «FOR statement : block.statements»
-                    // «statement.toString»
-                    «statement.generateStatement»;
-                «ENDFOR»
-                return null;
+                    «FOR statement : block.statements»
+                        // «statement.toString»
+                        // «statement.generateStatement»;
+                    «ENDFOR»
+                    return null;
                 }
-                
+
             }
-            
+
         '''
     }
 
@@ -59,7 +58,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch generateStatement(ScriptDeclaration declaration) {
-        return '''Object «declaration.variable.name»'''
+        return '''// Object «declaration.variable.name»'''
     }
 
 }
