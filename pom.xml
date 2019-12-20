@@ -727,27 +727,9 @@
                             <commitish>${env.WERCKER_GIT_COMMIT}</commitish>
                             <fileSets>
                                 <fileSet>
-                                    <directory>${basedir}/model/target</directory>
+                                    <directory>${basedir}</directory>
                                     <includes>
-                                        <include>*.jar</include>
-                                    </includes>
-                                </fileSet>
-								<fileSet>
-									<directory>${basedir}/model-test/target</directory>
-									<includes>
-										<include>*.jar</include>
-									</includes>
-								</fileSet>
-                                <fileSet>
-                                    <directory>${basedir}/osgi/target</directory>
-                                    <includes>
-                                        <include>*.jar</include>
-                                    </includes>
-                                </fileSet>
-                                <fileSet>
-                                    <directory>${basedir}/site/target</directory>
-                                    <includes>
-                                        <include>*.zip</include>
+                                        <include>**/target/*.jar</include>
                                     </includes>
                                 </fileSet>
                             </fileSets>
