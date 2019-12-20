@@ -19,7 +19,7 @@ class Script2JavaGenerator {
 
     def generate(Script script, OperationBinding operationBinding) {
         val block = script.blocks.get(0)
-        '''
+        return '''
             package «operationBinding.typeName.createPackageName»;
             
             import hu.blackbelt.judo.dao.api.DAO;
