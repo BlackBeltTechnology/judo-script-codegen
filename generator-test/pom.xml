@@ -27,7 +27,7 @@
 		<dependency>
 			<groupId>hu.blackbelt.judo.tatami</groupId>
 			<artifactId>judo-tatami-workflow</artifactId>
-			<version>${judo-services-version}</version>
+			<version>${judo-tatami-version}</version>
 			<scope>test</scope>
 		</dependency>
 
@@ -49,6 +49,14 @@
 			<version>${judo-meta-script-version}</version>
 			<scope>test</scope>
 		</dependency>
+		
+        <dependency>
+            <groupId>hu.blackbelt.judo.meta</groupId>
+            <artifactId>hu.blackbelt.judo.meta.script.model.adapter.asm</artifactId>
+            <version>${judo-meta-script-version}</version>
+            <scope>test</scope>
+        </dependency>
+		
 
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>

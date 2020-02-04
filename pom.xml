@@ -112,11 +112,11 @@
 		<pax-exam-version>4.13.1</pax-exam-version>
 		<log4j.configuration>log4j.properties</log4j.configuration>
 
-        <judo-meta-script-version>1.0.0.20200120_111748_0f73b8f_develop</judo-meta-script-version>
-        <judo-meta-expression-version>1.0.0.20200117_155913_78bd576_develop</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.0-SNAPSHOT</judo-meta-script-version>
+        <judo-meta-expression-version>1.0.0-SNAPSHOT</judo-meta-expression-version>
 	<judo-meta-jcl-version>1.0.0.20200117_155804_c2bee67_develop</judo-meta-jcl-version>
-	<judo-services-version>1.0.0.20200116_170424_fb3f1d8_develop</judo-services-version>
-	<judo-meta-psm-version>1.0.0.20200114_130538_6c2a821_develop</judo-meta-psm-version>
+	<judo-tatami-version>1.0.0.20200130_160547_946a3cc_develop</judo-tatami-version>
+	<judo-meta-psm-version>1.0.0.20200130_152058_6b8b18b_develop</judo-meta-psm-version>
 
 	</properties>
 
