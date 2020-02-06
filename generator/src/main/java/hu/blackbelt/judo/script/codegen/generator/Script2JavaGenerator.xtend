@@ -172,11 +172,13 @@ class Script2JavaGenerator {
                     var_«input.name».clazz = asmUtils.getClassByFQName("«getFqName(input.typeName.namespace, input.typeName.name).replaceSeparator»").get();
                     «ENDFOR»
                     Container var_this = new Container();
+                    «IF script.thisInstance != null»
                     if (exchange != null && exchange.get("__this") != null) {
                         var_this.payload = (Payload)exchange.get("__this");
                         var_this.uuid = (UUID) var_this.payload.get(idProvider.getName());
-                        var_this.clazz = asmUtils.getClassByFQName("«getFqName(operationBinding.typeName.namespace, operationBinding.typeName.name).replaceSeparator»").get();
+                        var_this.clazz = asmUtils.getClassByFQName("«getFqName(script.thisInstance.typeName.namespace, script.thisInstance.typeName.name).replaceSeparator»").get();
                     }
+                    «ENDIF»
                     ''')
                     
             for (statement : block.statements) {
