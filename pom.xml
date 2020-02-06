@@ -112,11 +112,12 @@
 		<pax-exam-version>4.13.1</pax-exam-version>
 		<log4j.configuration>log4j.properties</log4j.configuration>
 
-                <judo-meta-script-version>1.0.0.20200127_201315_7ee4604_develop</judo-meta-script-version>
-                <judo-meta-expression-version>1.0.0.20200127_150354_e32ad99_develop</judo-meta-expression-version>
-		<judo-meta-jcl-version>1.0.0.20200121_140839_0ca66b9_develop</judo-meta-jcl-version>
-		<judo-services-version>1.0.0.20200127_124611_8d27e8f_develop</judo-services-version>
-		<judo-meta-psm-version>1.0.0.20200124_194537_38a7229_develop</judo-meta-psm-version>
+        <judo-meta-script-version>1.0.0.20200206_125227_85b219b_develop</judo-meta-script-version>
+        <judo-meta-expression-version>1.0.0.20200203_152420_a61b018_develop</judo-meta-expression-version>
+	<judo-meta-jcl-version>1.0.0.20200203_151603_511dc1f_develop</judo-meta-jcl-version>
+	<judo-tatami-version>1.0.0.20200205_090112_1f6dfd3_develop</judo-tatami-version>
+	<judo-meta-psm-version>1.0.0.20200131_093300_f9f0685_develop</judo-meta-psm-version>
+
 	</properties>
 
 	<build>
@@ -600,6 +601,7 @@
                 <module>targetdefinition</module>
                 <module>feature</module>
                 <module>site</module>
+                <module>generator-test</module>
             </modules>
         </profile>
 
