@@ -25,13 +25,6 @@
 		</dependency>
 
 		<dependency>
-			<groupId>hu.blackbelt.judo.tatami</groupId>
-			<artifactId>judo-tatami-workflow</artifactId>
-			<version>${judo-tatami-version}</version>
-			<scope>test</scope>
-		</dependency>
-
-		<dependency>
 			<groupId>hu.blackbelt.judo.script</groupId>
 			<artifactId>hu.blackbelt.judo.script.codegen.generator</artifactId>
 			<scope>test</scope>
