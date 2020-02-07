@@ -599,6 +599,7 @@
                 <module>targetdefinition</module>
                 <module>feature</module>
                 <module>site</module>
+                <module>generator-test</module>
             </modules>
         </profile>
 
