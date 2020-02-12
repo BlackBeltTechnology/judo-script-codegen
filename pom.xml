@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='UTF-8'?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
@@ -112,8 +113,8 @@
 		<pax-exam-version>4.13.1</pax-exam-version>
 		<log4j.configuration>log4j.properties</log4j.configuration>
 
-		<judo-meta-script-version>1.0.0.20200212_005407_2f97dee_1_0_beta1</judo-meta-script-version>
-        <judo-meta-expression-version>1.0.0.20200212_003830_68d5e63_1_0_beta1</judo-meta-expression-version>
+		<judo-meta-script-version>1.0.0.20200212_221921_9fa7de2_1_0_beta1</judo-meta-script-version>
+        <judo-meta-expression-version>1.0.0.20200212_215004_5cb865d_1_0_beta1</judo-meta-expression-version>
 		<judo-meta-jcl-version>1.0.0.20200207_121407_6b4c116_1_0_beta1</judo-meta-jcl-version>
 		<judo-meta-psm-version>1.0.0.20200206_141403_c15a2bf_1_0_beta1</judo-meta-psm-version>
 	</properties>
