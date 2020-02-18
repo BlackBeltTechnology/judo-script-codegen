@@ -552,7 +552,7 @@ class Script2JavaGenerator {
         }
         return base.key -> (
             base.value ->
-            '''«base.key».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "_«referenceName»")).findAny().get()''');
+            '''«base.key».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«referenceName»")).findAny().get()''');
 
     }
 
