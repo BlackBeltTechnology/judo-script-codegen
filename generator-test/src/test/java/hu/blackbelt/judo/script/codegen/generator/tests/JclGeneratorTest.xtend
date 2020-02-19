@@ -41,12 +41,12 @@ class JclGeneratorTest {
 
     def void generate(CharSequence body) {
         var generator = new Script2JavaGenerator;
-        val typeName = ExpressionBuilders.newTypeNameBuilder().withName("Order").withNamespace("northwind::entities").
+        val typeName = ExpressionBuilders.newTypeNameBuilder().withName("Order").withNamespace("northwind::_default_transferobjecttypes::entities").
             build;
         val binding = BindingBuilders.newOperationBindingBuilder().withTypeName(typeName).withOperationName(
             "_createCustomer").build();
         val script = scriptBuilder.createScript(body.toString, typeName, "_createCustomer")
-        generator.generate(script, binding);
+        generator.generate(script, binding)
     }
 
     @Test
@@ -107,6 +107,13 @@ class JclGeneratorTest {
         '''
             var northwind::services::OrderInfo[] orders1 := new northwind::services::OrderInfo[] { }
             var northwind::services::OrderInfo[] orders2 := new northwind::services::OrderInfo[] { new northwind::services::OrderInfo() }
+        '''.generate
+    }
+    
+    @Test
+    def void testCollectionSelectAll() {
+        '''
+            var northwind::entities::Order[] orders1 := northwind::entities::Order
         '''.generate
     }
 
