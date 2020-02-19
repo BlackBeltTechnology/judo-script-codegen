@@ -76,6 +76,7 @@ import hu.blackbelt.judo.meta.expression.numeric.IntegerAttribute
 import hu.blackbelt.judo.meta.expression.numeric.DecimalAttribute
 import hu.blackbelt.judo.meta.script.ScriptWhileStatement
 import hu.blackbelt.judo.meta.expression.logical.KleeneExpression
+import hu.blackbelt.judo.meta.expression.collection.ImmutableCollection
 
 class Script2JavaGenerator {
 
@@ -294,6 +295,27 @@ class Script2JavaGenerator {
         '''
     }
 
+    def dispatch String assignableText(ImmutableCollection exp) {
+        val classFqName = getFqName(exp.elementName.namespace, exp.elementName.name).replaceSeparator;
+        val String randomUuid = UUID.randomUUID.toString.replaceAll("-", "");
+        val String payloadName = "payloads_" + randomUuid;
+        val String clazzName = "clazz_" + randomUuid;
+        '''
+            ((Supplier<List<Container>>) () -> {
+                List<Container> result = new ArrayList<>();
+                EClass «clazzName» = asmUtils.getClassByFQName("«classFqName»").get();
+                List<Payload> «payloadName» = dao.getAllOf(«clazzName»);
+                for (Payload payload : «payloadName») { 
+                    result.add(
+                        new Container(«clazzName», payload, (UUID) payload.get(idProvider.getName()))
+                );
+            }
+            return result;
+            }).get();
+        '''
+        
+    }
+    
     def dispatch String assignableText(Assignable assignable) {
         generationError(assignable)
     }
@@ -301,6 +323,7 @@ class Script2JavaGenerator {
     def dispatch String assignableText(Expression expression) {
         expression.expressionText
     }
+    
     
     def dispatch String assignableText(CollectionNavigationFromObjectExpression exp) {
         var from = exp.objectExpression.lookupObjectExpression
