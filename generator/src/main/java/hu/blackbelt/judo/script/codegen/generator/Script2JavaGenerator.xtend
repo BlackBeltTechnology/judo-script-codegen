@@ -129,6 +129,8 @@ class Script2JavaGenerator {
             
             public class «operationBinding.operationName.generateClassName» implements Function<Payload, Payload> {
             
+                private static class Holder<T> { T value; }
+            
                 private DAO dao;
                 private IdentifierProvider idProvider;
                 private AsmModel asmModel;
@@ -167,17 +169,19 @@ class Script2JavaGenerator {
                 @Override
                 public Payload apply(Payload exchange) {
                     «FOR input : script.inputs»
-                    Container var_«input.name» = new Container();
-                    var_«input.name».payload = (Payload) exchange.get("«input.name»");
-                    var_«input.name».uuid = (UUID) var_«input.name».payload.get(idProvider.getName());
-                    var_«input.name».clazz = asmUtils.getClassByFQName("«getFqName(input.typeName.namespace, input.typeName.name).replaceSeparator»").get();
+                    Holder<Container> var_«input.name» = new Holder<>();
+                    var_«input.name».value = new Container();
+                    var_«input.name».value.payload = (Payload) exchange.get("«input.name»");
+                    var_«input.name».value.uuid = (UUID) var_«input.name».value.payload.get(idProvider.getName());
+                    var_«input.name».value.clazz = asmUtils.getClassByFQName("«getFqName(input.typeName.namespace, input.typeName.name).replaceSeparator»").get();
                     «ENDFOR»
-                    Container var_this = new Container();
+                    Holder<Container> var_this = new Holder<>();
+                    var_this.value = new Container();
                     «IF script.thisInstance !== null»
                     if (exchange != null && exchange.get("__this") != null) {
-                        var_this.payload = (Payload)exchange.get("__this");
-                        var_this.uuid = (UUID) var_this.payload.get(idProvider.getName());
-                        var_this.clazz = asmUtils.getClassByFQName("«getFqName(script.thisInstance.typeName.namespace, script.thisInstance.typeName.name).replaceSeparator»").get();
+                        var_this.value.payload = (Payload)exchange.get("__this");
+                        var_this.value.uuid = (UUID) var_this.value.payload.get(idProvider.getName());
+                        var_this.value.clazz = asmUtils.getClassByFQName("«getFqName(script.thisInstance.typeName.namespace, script.thisInstance.typeName.name).replaceSeparator»").get();
                     }
                     «ENDIF»
                     ''')
@@ -205,9 +209,13 @@ class Script2JavaGenerator {
     def dispatch String referenceText(ScriptReference scriptReference) {
         scriptReference.toString
     }
+    
+    def dispatch String referenceText(ScriptExpressionReference scriptExpressionReference) {
+        scriptExpressionReference.expression.expressionText
+    }
 
     def dispatch String referenceText(ScriptVariableReference variableReference) {
-        "var_" + variableReference.variable.toString
+        "var_" + variableReference.variable.toString + ".value"
     }
 
     def dispatch String asPayload(NewStatementParameter parameter, boolean embedded) {
@@ -342,7 +350,7 @@ class Script2JavaGenerator {
             }
             return result;
                 
-            }.get();
+            }).get()
         '''
     }
 
@@ -367,11 +375,11 @@ class Script2JavaGenerator {
     }
     
     def dispatch String expressionText(ObjectVariableReference expression) {
-        return "var_"+expression.variableName
+        return "var_"+expression.variableName+".value"
     }
     
     def dispatch String expressionText(CollectionVariableReference expression) {
-        return "var_"+expression.variableName
+        return "var_"+expression.variableName+".value"
     }
     
     def dispatch String asPayload(Expression expression, boolean embedded) {
@@ -379,7 +387,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String asPayload(ObjectVariableReference reference, boolean embedded) {
-        '''Payload.map("__identifier", var_«reference.variable.name».uuid)'''
+        '''Payload.map("__identifier", var_«reference.variable.name».value.uuid)'''
     }
     
     def dispatch String asPayload(ScriptExpression scriptExpression, boolean embedded) {
@@ -432,7 +440,7 @@ class Script2JavaGenerator {
                 }
             }
             BooleanVariableReference: {
-                "var_"+exp.variableName
+                "var_"+exp.variableName+".value"
             }
             StringComparison: {
                 val left = exp.left.expressionText
@@ -469,11 +477,11 @@ class Script2JavaGenerator {
                     case MULTIPLY: 'multiply'
                     case DIVIDE: 'divide'                    
                 }
-                '''«exp.left.expressionText».«operandText»(new BigDecimal(String.valueOf(«exp.right.expressionText»)))'''
+                '''new BigDecimal(String.valueOf(«exp.left.expressionText»)).«operandText»(new BigDecimal(String.valueOf(«exp.right.expressionText»)))'''
             }
             DecimalConstant: '''BigDecimal.valueOf(«exp.value.toString»)'''
             DecimalOppositeExpression: '''«exp.expression.expressionText».negate()'''
-            DecimalVariableReference: '''var_«exp.variableName»'''
+            DecimalVariableReference: '''var_«exp.variableName».value'''
             DecimalSwitchExpression: '''(
                 «FOR switchCase : exp.cases  SEPARATOR ':' »
                 («switchCase.condition.expressionText») ? 
@@ -503,7 +511,7 @@ class Script2JavaGenerator {
             IntegerOppositeExpression: '''«exp.expression.expressionText».negate()'''
             Length: '''BigInteger.valueOf(«exp.expression.expressionText».length())'''
             IntegerVariableReference:
-                "var_"+exp.variable.name
+                "var_"+exp.variable.name+".value"
             IntegerAttribute: '''(new BigInteger(«exp.objectExpression.lookupObjectExpression.key».payload.get("«exp.attributeName»").toString()))'''
             default:
                 generationError(exp)
@@ -513,7 +521,7 @@ class Script2JavaGenerator {
     def dispatch String expressionText(StringExpression expression) {
         switch (expression) {
             StringConstant: '''"«expression.value»"'''
-            StringVariableReference: '''var_«expression.variable.name»'''
+            StringVariableReference: '''var_«expression.variable.name».value'''
             Concatenate: '''(«expression.left.expressionText» + «expression.right.expressionText»)'''
             UpperCase: '''«expression.expression.expressionText».toUpperCase()'''
             LowerCase: '''«expression.expression.expressionText».toLowerCase()'''
@@ -549,8 +557,11 @@ class Script2JavaGenerator {
     
     def dispatch String generateStatement(ScriptForStatement statement) {
         '''
-            for (Container var_«statement.variable.name» : «statement.references.assignableText») 
+            for (Container var_«statement.variable.name»_value : «statement.references.assignableText») {
+                Holder<Container> var_«statement.variable.name» = new Holder<>();
+                var_«statement.variable.name».value = var_«statement.variable.name»_value; 
             «statement.statement.generateStatement»            
+            }
         '''
     }
 
@@ -587,7 +598,7 @@ class Script2JavaGenerator {
             result += s.value;
         } else {
             var containerName = exp.objectExpression.variableName;
-            s = "var_" + containerName -> "";
+            s = "var_" + containerName + ".value" -> "";
         }
         val String randomUuid = UUID.randomUUID.toString.replaceAll("-", "");
         var String containerName = "container_" + randomUuid
@@ -607,7 +618,7 @@ class Script2JavaGenerator {
             return lookup(exp)
         }
         if (exp instanceof ObjectVariableReference) {
-            return "var_" + exp.variableName -> ""
+            return "var_" + exp.variableName + ".value" -> ""
         }
     }
 
@@ -654,7 +665,7 @@ class Script2JavaGenerator {
         if (statement.reference instanceof ScriptExpressionReference) {
             var ref = statement.reference as ScriptExpressionReference
             if (ref.expression.expression instanceof CollectionVariableReference) {
-                val varName = "var_"+(ref.expression.expression as CollectionVariableReference).variableName;
+                val varName = "var_"+(ref.expression.expression as CollectionVariableReference).variableName+".value";
                 return '''«varName».add(«statement.value.assignableText»)'''
             }
         }
@@ -681,7 +692,7 @@ class Script2JavaGenerator {
                 val exp = assignable.expression
                 switch (exp) {
                     ObjectVariableReference:
-                        return '''Collections.singleton(var_«exp.variableName».uuid)'''
+                        return '''Collections.singleton(var_«exp.variableName».value.uuid)'''
                 }
             }
             NewStatement: {
@@ -699,7 +710,7 @@ class Script2JavaGenerator {
     def dispatch String generateStatement(ScriptDeleteStatement statement) {
         val base = statement.reference.toString
         '''
-            dao.delete(var_«base».clazz, var_«base».uuid)
+            dao.delete(var_«base».value.clazz, var_«base».value.uuid)
         '''
     }
 
@@ -726,39 +737,39 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateDeclaration(IntegerVariable variable) {
-        '''BigInteger var_«variable.name»'''
+        '''Holder<BigInteger> var_«variable.name» = new Holder<>()'''
     }
     
     def dispatch String generateDeclaration(CustomVariable variable) {
-        '''String var_«variable.name»'''
+        '''Holder<String> var_«variable.name» = new Holder<>()'''
     }
     
     def dispatch String generateDeclaration(DecimalVariable variable) {
-        '''BigDecimal var_«variable.name»'''
+        '''Holder<BigDecimal> var_«variable.name» = new Holder<>()'''
     }
     
     def dispatch String generateDeclaration(BooleanVariable variable) {
-        '''Boolean var_«variable.name»'''
+        '''Holder<Boolean> var_«variable.name»= new Holder<>()'''
     }
     
     def dispatch String generateDeclaration(StringVariable variable) {
-        '''String var_«variable.name»'''
+        '''Holder<String> var_«variable.name»= new Holder<>()'''
     }
 
     def dispatch String generateDeclaration(ObjectVariable variable) {
-        '''Container var_«variable.name»'''
+        '''Holder<Container> var_«variable.name»= new Holder<>()'''
     }
     
     def dispatch String generateDeclaration(CollectionVariable variable) {
-        '''List<Container> var_«variable.name»'''
+        '''Holder<List<Container>> var_«variable.name»= new Holder<>()'''
     }
     
     def dispatch String generateDeclaration(TimestampVariable variable) {
-        '''OffsetDateTime var_«variable.name»'''
+        '''Holder<OffsetDateTime> var_«variable.name» = new Holder<>()'''
     }
     
     def dispatch String generateDeclaration(DateVariable variable) {
-        '''Date var_«variable.name»'''
+        '''Holder<Date> var_«variable.name»= new Holder<>()'''
     }
     
 

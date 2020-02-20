@@ -46,7 +46,7 @@ class JclGeneratorTest {
         val binding = BindingBuilders.newOperationBindingBuilder().withTypeName(typeName).withOperationName(
             "_createCustomer").build();
         val script = scriptBuilder.createScript(body.toString, typeName, "_createCustomer")
-        generator.generate(script, binding)
+        print(generator.generate(script, binding))
     }
 
     @Test
@@ -248,6 +248,14 @@ class JclGeneratorTest {
             var northwind::types::Integer i := 0
             var northwind::types::Double j := 1.1 * 2.2 * i + 4
             while (i <> j) { j := j+1 }
+        '''.generate
+    }
+    
+    @Test
+    def void testArithmeticTypeChange() {
+        '''
+            var northwind::types::Integer i := 2
+            var northwind::types::Double j := i * 3.14
         '''.generate
     }
 
