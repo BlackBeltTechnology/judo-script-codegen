@@ -350,7 +350,7 @@ class Script2JavaGenerator {
             }
             return result;
                 
-            }.get();
+            }).get()
         '''
     }
 
