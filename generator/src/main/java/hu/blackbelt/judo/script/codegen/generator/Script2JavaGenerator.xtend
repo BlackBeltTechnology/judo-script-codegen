@@ -108,6 +108,7 @@ class Script2JavaGenerator {
             import hu.blackbelt.judo.dao.api.DAO;
             import hu.blackbelt.judo.dao.api.Payload;
             import hu.blackbelt.judo.dao.api.IdentifierProvider;
+            import hu.blackbelt.judo.dispatcher.api.Dispatcher;
             import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
             import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
             
@@ -132,6 +133,7 @@ class Script2JavaGenerator {
                 private static class Holder<T> { T value; }
             
                 private DAO dao;
+                private Dispatcher dispatcher;
                 private IdentifierProvider idProvider;
                 private AsmModel asmModel;
                 
