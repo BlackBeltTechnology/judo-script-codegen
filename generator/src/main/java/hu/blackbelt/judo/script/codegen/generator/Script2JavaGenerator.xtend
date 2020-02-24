@@ -644,25 +644,25 @@ class Script2JavaGenerator {
                 '''
             } else if (expression instanceof ReferenceSelector) {
                 val refText = assignment.reference.addRemoveReferenceText
-                val valueText = asIdCollection(assignment.value)
-                return '''
-                    «refText.value.key»
-                    dao.setReference(«refText.value.value», «refText.key».uuid, «valueText»)
-                '''
+                if (assignment.isEmbedded) {
+                    val payload = asPayload(assignment.value, true);
+                    return '''
+                        «refText.value.key»
+                        dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «payload»)
+                    '''       
+                } else {
+                    val valueText = asIdCollection(assignment.value)
+                    return '''
+                        «refText.value.key»
+                        dao.setReference(«refText.value.value», «refText.key».uuid, «valueText»)
+                    '''
+                }
             }
         }
         val variableName = assignment.reference.referenceText
             '''«variableName» = «assignment.value.assignableText»'''
     }
     
-    def dispatch String generateStatement(ScriptUnsetStatement unsetStatement) {
-        val refText = (unsetStatement.reference as ScriptExpressionReference).addRemoveReferenceText
-        '''
-            «refText.value.key»
-            dao.unsetReference(«refText.value.value», «refText.key».uuid)
-        '''
-    }
-
     def dispatch String generateStatement(AddStatement statement) {
         if (statement.reference instanceof ScriptExpressionReference) {
             var ref = statement.reference as ScriptExpressionReference
@@ -672,11 +672,19 @@ class Script2JavaGenerator {
             }
         }
         val refText = statement.reference.addRemoveReferenceText
+        if (statement.embedded) {
+          val payload = asPayload(statement.value, true)
+        return '''
+                «refText.value.key»
+                dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «payload»)
+        '''
+        } else {
         val valueText = asIdCollection(statement.value)
         return '''
             «refText.value.key»
             dao.addReferences(«refText.value.value», «refText.key».uuid, «valueText»)
         '''
+        }
     }
 
     def dispatch String generateStatement(RemoveStatement statement) {
@@ -685,6 +693,14 @@ class Script2JavaGenerator {
         '''
             «refText.value.key»
             dao.removeReferences(«refText.value.value», «refText.key».uuid, «valueText»)
+        '''
+    }
+    
+    def dispatch String generateStatement(ScriptUnsetStatement unsetStatement) {
+        val refText = (unsetStatement.reference as ScriptExpressionReference).addRemoveReferenceText
+        '''
+            «refText.value.key»
+            dao.unsetReference(«refText.value.value», «refText.key».uuid)
         '''
     }
 
