@@ -54,7 +54,7 @@
                                     <value>$1${judo-meta-measure-version}"/&gt;</value>
                                 </replacement>
                                 <replacement>
-                                    <token>(judo-meta-measure-version\/)(.*)(\"\/&gt;)</token>
+                                    <token>(judo-meta-measure\/)(.*)(\"\/&gt;)</token>
                                     <value>$1${judo-meta-measure-version}"/&gt;</value>
                                 </replacement>
 

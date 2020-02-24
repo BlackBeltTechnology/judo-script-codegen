@@ -56,7 +56,7 @@
       </location>      
       <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
           <unit id="hu.blackbelt.judo.meta.measure.feature.feature.group" version="1.0.0.20200221_205647_54139ee_1_0_beta1"/>
-          <repository location="https://nexus.judo.technology/repository/p2/judo-meta-measure/1.0.0.20200220_162016_8f12122_1_0_beta1"/>
+          <repository location="https://nexus.judo.technology/repository/p2/judo-meta-measure/1.0.0.20200221_205647_54139ee_1_0_beta1"/>
       </location>           
     </locations>
   <targetJRE path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-1.8"/>
