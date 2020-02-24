@@ -37,6 +37,86 @@
                         <configuration>
                             <file>${project.basedir}/${project.artifactId}.target</file>
                             <replacements>
+
+                                <!-- Judo meta asm -->
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.asm.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-asm-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(judo-meta-asm\/)(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-asm-version}"/&gt;</value>
+                                </replacement>
+
+                                <!-- Judo meta measure -->
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.measure.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-measure-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(judo-meta-measure-version\/)(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-measure-version}"/&gt;</value>
+                                </replacement>
+
+                                <!-- Judo meta JCL -->
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.jcl.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-jcl-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(judo-meta-jcl\/)(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-jcl-version}"/&gt;</value>
+                                </replacement>
+
+                                <!-- Judo meta JQL -->
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.jql.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-jql-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(judo-meta-jql\/)(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-jql-version}"/&gt;</value>
+                                </replacement>
+
+                                <!-- Judo meta Script -->
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.script.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-script-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(judo-meta-script\/)(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-script-version}"/&gt;</value>
+                                </replacement>
+
+                                <!-- Judo meta Expression -->
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.expression.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-expression-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.expression.adapter.asm.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-expression-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.expression.adapter.esm.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-expression-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.expression.builder.jql.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-expression-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.expression.builder.jql.asm.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-expression-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.expression.builder.jql.esm.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-expression-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(judo-meta-expression\/)(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-expression-version}"/&gt;</value>
+                                </replacement>
                             </replacements>
                             <regex>true</regex>
                         </configuration>
