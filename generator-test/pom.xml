@@ -36,27 +36,12 @@
 			<scope>test</scope>
 		</dependency>
 
-		<dependency>
-			<groupId>hu.blackbelt.judo.meta</groupId>
-			<artifactId>hu.blackbelt.judo.meta.script.builder.jcl</artifactId>
-			<version>${judo-meta-script-version}</version>
-			<scope>test</scope>
-		</dependency>
-		
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.script.model.adapter.asm</artifactId>
             <version>${judo-meta-script-version}</version>
             <scope>test</scope>
         </dependency>
-		
-
-		<dependency>
-			<groupId>hu.blackbelt.judo.meta</groupId>
-			<artifactId>hu.blackbelt.judo.meta.jcl.model</artifactId>
-			<version>${judo-meta-jcl-version}</version>
-			<scope>test</scope>
-		</dependency>
 		
         <dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>

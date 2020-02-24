@@ -58,16 +58,6 @@
                                     <value>$1${judo-meta-measure-version}"/&gt;</value>
                                 </replacement>
 
-                                <!-- Judo meta JCL -->
-                                <replacement>
-                                    <token>(hu.blackbelt.judo.meta.jcl.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
-                                    <value>$1${judo-meta-jcl-version}"/&gt;</value>
-                                </replacement>
-                                <replacement>
-                                    <token>(judo-meta-jcl\/)(.*)(\"\/&gt;)</token>
-                                    <value>$1${judo-meta-jcl-version}"/&gt;</value>
-                                </replacement>
-
                                 <!-- Judo meta JQL -->
                                 <replacement>
                                     <token>(hu.blackbelt.judo.meta.jql.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
@@ -77,7 +67,6 @@
                                     <token>(judo-meta-jql\/)(.*)(\"\/&gt;)</token>
                                     <value>$1${judo-meta-jql-version}"/&gt;</value>
                                 </replacement>
-
                                 <!-- Judo meta Script -->
                                 <replacement>
                                     <token>(hu.blackbelt.judo.meta.script.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
