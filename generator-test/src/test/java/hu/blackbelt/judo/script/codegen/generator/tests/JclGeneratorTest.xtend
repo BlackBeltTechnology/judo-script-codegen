@@ -94,6 +94,14 @@ class JclGeneratorTest {
             )
         '''.generate
     }
+    
+    @Test
+    def void assignEmbeddedSingle() {
+        '''
+            var northwind::services::OrderInfo oi := new northwind::services::OrderInfo();
+            oi.comments := new northwind::services::Comment(note := 'commentText')
+        '''.generate
+    }
 
     @Test
     def void testCollectionDeclaration() {
@@ -297,6 +305,13 @@ class JclGeneratorTest {
             category.products += new northwind::services::ProductInfo()
             category.products -= product 
             return product
+        '''.generate
+    }
+    
+    @Test
+    def void testReturnNew() {
+        '''
+            return new northwind::services::CategoryInfo()
         '''.generate
     }
 
