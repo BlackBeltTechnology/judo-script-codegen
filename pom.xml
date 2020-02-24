@@ -112,6 +112,7 @@
 		<pax-exam-version>4.13.1</pax-exam-version>
 		<log4j.configuration>log4j.properties</log4j.configuration>
 
+        <epsilon-runtime-eclipse-version>1.2.0</epsilon-runtime-eclipse-version>
         <judo-meta-asm-version>1.0.0.20200221_205033_c050ab9_1_0_beta1</judo-meta-asm-version>
         <judo-meta-measure-version>1.0.0.20200221_205647_54139ee_1_0_beta1</judo-meta-measure-version>
         <judo-meta-expression-version>1.0.0.20200224_191001_67cb669_1_0_beta1</judo-meta-expression-version>

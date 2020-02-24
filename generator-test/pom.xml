@@ -15,7 +15,15 @@
 	<name>Judo :: Script :: Codegen :: Generator :: Test</name>
 	<description>Judo Script Codegen Generator Test</description>
 
-	<dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.eclipse.xtend</groupId>
+                <artifactId>xtend-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+    <dependencies>
 
 		<dependency>
             <groupId>hu.blackbelt.judo.meta</groupId>
@@ -47,6 +55,20 @@
             <groupId>hu.blackbelt.judo.meta</groupId>
             <artifactId>hu.blackbelt.judo.meta.expression.model.adapter.asm</artifactId>
             <version>${judo-meta-expression-version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.meta</groupId>
+            <artifactId>hu.blackbelt.judo.meta.script.builder.jcl</artifactId>
+            <version>${judo-meta-script-version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.meta</groupId>
+            <artifactId>hu.blackbelt.judo.meta.script.builder.jcl.asm</artifactId>
+            <version>${judo-meta-script-version}</version>
             <scope>test</scope>
         </dependency>
 
