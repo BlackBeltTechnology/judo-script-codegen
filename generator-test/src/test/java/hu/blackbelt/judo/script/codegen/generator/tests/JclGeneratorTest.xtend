@@ -119,6 +119,14 @@ class JclGeneratorTest {
     }
     
     @Test
+    def void testHeadTail() {
+        '''
+            var northwind::services::OrderInfo[] orders1 := new northwind::services::OrderInfo[] { }
+            var northwind::services::OrderInfo order := orders1!sort()!head()
+        '''.generate
+    }
+    
+    @Test
     def void testCollectionSelectAll() {
         '''
             var northwind::entities::Order[] orders1 := northwind::entities::Order

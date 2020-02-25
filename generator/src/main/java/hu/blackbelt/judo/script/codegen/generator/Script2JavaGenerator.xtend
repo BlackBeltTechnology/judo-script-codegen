@@ -77,6 +77,8 @@ import hu.blackbelt.judo.meta.expression.numeric.DecimalAttribute
 import hu.blackbelt.judo.meta.script.ScriptWhileStatement
 import hu.blackbelt.judo.meta.expression.logical.KleeneExpression
 import hu.blackbelt.judo.meta.expression.collection.ImmutableCollection
+import hu.blackbelt.judo.meta.expression.object.ObjectSelectorExpression
+import hu.blackbelt.judo.meta.expression.collection.SortExpression
 
 class Script2JavaGenerator {
 
@@ -121,6 +123,7 @@ class Script2JavaGenerator {
             import java.util.Objects;
             import java.util.UUID;
             import java.time.OffsetDateTime;
+            import java.util.stream.Collectors;
             
             import java.util.function.Function;
             import java.util.function.Supplier;
@@ -340,6 +343,18 @@ class Script2JavaGenerator {
     def dispatch String assignableText(Expression expression) {
         expression.expressionText
     }
+    
+    def dispatch String assignableText(ObjectSelectorExpression exp) {
+        switch (exp.operator) {
+            case HEAD: return '''«exp.collectionExpression.assignableText».get(0)'''
+            default: return exp.collectionExpression.assignableText 
+        }
+        
+    }
+    
+    def dispatch String assignableText(SortExpression exp) {
+        '''«exp.collectionExpression.assignableText».stream().sorted((c1, c2) -> c1.uuid.compareTo(c2.uuid)).collect(Collectors.toList())'''
+    }
 
     def dispatch String assignableText(CollectionNavigationFromObjectExpression exp) {
         var from = exp.objectExpression.lookupObjectExpression
@@ -400,6 +415,10 @@ class Script2JavaGenerator {
         } else {
             '''var_«reference.variable.name».value.payload'''
         }
+    }
+    
+    def dispatch asPayload(ObjectSelectorExpression exp, boolean embedded) {
+        return exp.assignableText + ".payload"
     }
 
     def dispatch String asPayload(ScriptExpression scriptExpression, boolean embedded) {
