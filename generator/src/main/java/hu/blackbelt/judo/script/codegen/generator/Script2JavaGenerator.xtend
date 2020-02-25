@@ -140,6 +140,8 @@ class Script2JavaGenerator {
                 private AsmModel asmModel;
                 
                 private AsmUtils asmUtils;
+                
+                private String outputName;
             
                 public «operationBinding.operationName.generateClassName»() {}
             
@@ -187,6 +189,9 @@ class Script2JavaGenerator {
                             var_this.value.uuid = (UUID) var_this.value.payload.get(idProvider.getName());
                             var_this.value.clazz = asmUtils.getClassByFQName("«getFqName(script.thisInstance.typeName.namespace, script.thisInstance.typeName.name).replaceSeparator»").get();
                         }
+                    «ENDIF»
+                    «IF script.output !== null»
+                        this.outputName = "«script.output.name»";
                     «ENDIF»
                 ''')
 
@@ -390,7 +395,11 @@ class Script2JavaGenerator {
     }
 
     def dispatch String asPayload(ObjectVariableReference reference, boolean embedded) {
-        '''Payload.map("__identifier", var_«reference.variable.name».value.uuid)'''
+        if (!embedded) {
+            '''Payload.map("__identifier", var_«reference.variable.name».value.uuid)'''
+        } else {
+            '''var_«reference.variable.name».value.payload'''
+        }
     }
 
     def dispatch String asPayload(ScriptExpression scriptExpression, boolean embedded) {
@@ -747,7 +756,7 @@ class Script2JavaGenerator {
 
     def dispatch String generateStatement(ScriptReturnStatement statement) {
         '''
-            return «statement.value.asPayload(false)»
+            return Payload.map(this.outputName, «statement.value.asPayload(true)»)
         '''
     }
 
