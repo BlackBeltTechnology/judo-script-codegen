@@ -186,6 +186,15 @@ class JclGeneratorTest {
             products := products2
         '''.generate
     }
+    
+    @Test
+    def void testAssignNavigation() {
+        '''
+            var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
+            var northwind::entities::OrderDetail orderDetail := new northwind::entities::OrderDetail()
+            category.products += orderDetail.product
+        '''.generate
+    }
 
     @Test
     def void testAddReferenceInForLoop() {
