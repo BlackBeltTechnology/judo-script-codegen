@@ -79,6 +79,7 @@ import hu.blackbelt.judo.meta.expression.logical.KleeneExpression
 import hu.blackbelt.judo.meta.expression.collection.ImmutableCollection
 import hu.blackbelt.judo.meta.expression.object.ObjectSelectorExpression
 import hu.blackbelt.judo.meta.expression.collection.SortExpression
+import hu.blackbelt.judo.meta.expression.numeric.RoundExpression
 
 class Script2JavaGenerator {
 
@@ -578,6 +579,7 @@ class Script2JavaGenerator {
             IntegerVariableReference:
                 "var_" + exp.variable.name + ".value"
             IntegerAttribute: '''(new BigInteger(«exp.objectExpression.lookupObjectExpression.key».payload.get("«exp.attributeName»").toString()))'''
+            RoundExpression: '''(«exp.expression.expressionText»).setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger()'''
             default:
                 generationError(exp)
         }
