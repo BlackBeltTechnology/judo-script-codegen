@@ -446,7 +446,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch asPayload(ObjectSelectorExpression exp, boolean embedded) {
-        return exp.assignableText + "refresh().payload"
+        return exp.assignableText + ".refresh().payload"
     }
 
     def dispatch String asPayload(ScriptExpression scriptExpression, boolean embedded) {
