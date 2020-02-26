@@ -165,7 +165,7 @@ class Script2JavaGenerator {
                     this.asmUtils = new AsmUtils(asmModel.getResourceSet());
                 }
                 
-                private static class Container {
+                private class Container {
                     private Payload payload;
                     private EClass clazz;
                     private UUID uuid;
@@ -175,6 +175,13 @@ class Script2JavaGenerator {
                         this.uuid = uuid;
                     }
                     public Container() { }
+                    
+                    private Container refresh() {
+                        if (uuid != null) {
+                            payload = (Payload) dao.getByIdentifier(clazz, uuid).get();
+                        }
+                        return this;
+                    }
                 }
             
                 
@@ -434,12 +441,12 @@ class Script2JavaGenerator {
         if (!embedded) {
             '''Payload.map("__identifier", var_«reference.variable.name».value.uuid)'''
         } else {
-            '''var_«reference.variable.name».value.payload'''
+            '''var_«reference.variable.name».value.refresh().payload'''
         }
     }
 
     def dispatch asPayload(ObjectSelectorExpression exp, boolean embedded) {
-        return exp.assignableText + ".payload"
+        return exp.assignableText + "refresh().payload"
     }
 
     def dispatch String asPayload(ScriptExpression scriptExpression, boolean embedded) {
@@ -452,7 +459,7 @@ class Script2JavaGenerator {
             ((Supplier<Container>) () -> {
                 «lookup.value»
                 return «lookup.key»;
-            }).get().payload
+            }).get().refresh().payload
         '''
     }
 
@@ -691,7 +698,7 @@ class Script2JavaGenerator {
             return lookup(exp)
         }
         if (exp instanceof ObjectVariableReference) {
-            return "var_" + exp.variableName + ".value" -> ""
+            return "var_" + exp.variableName + ".value.refresh()" -> ""
         }
     }
 
