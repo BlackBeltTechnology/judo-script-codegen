@@ -132,6 +132,13 @@ class JclGeneratorTest {
             var northwind::entities::Order[] orders1 := northwind::entities::Order
         '''.generate
     }
+    
+    @Test
+    def void testForSelectAll() {
+        '''
+            for (orders in northwind::entities::Order) { }
+        '''.generate
+    }
 
     @Test
     def void testCollectionNavigationAssign() {
