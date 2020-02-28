@@ -182,6 +182,10 @@ class Script2JavaGenerator {
                         }
                         return this;
                     }
+                    
+                    private Payload getPayload() {
+                        return refresh().payload;
+                    }
                 }
             
                 
@@ -304,7 +308,7 @@ class Script2JavaGenerator {
                 «ELSE»
                     Payload.map(
                     «FOR param : newStatement.parameters SEPARATOR ', '»
-                        "«param.name»", «param.value.assignableText»
+                        "«param.name»", «param.value.asPayload(embedded)»
                     «ENDFOR»
                     )
                 «ENDIF»
@@ -441,12 +445,12 @@ class Script2JavaGenerator {
         if (!embedded) {
             '''Payload.map("__identifier", var_«reference.variable.name».value.uuid)'''
         } else {
-            '''var_«reference.variable.name».value.refresh().payload'''
+            '''var_«reference.variable.name».value.getPayload()'''
         }
     }
 
     def dispatch asPayload(ObjectSelectorExpression exp, boolean embedded) {
-        return exp.assignableText + ".refresh().payload"
+        return exp.assignableText + ".getPayload()"
     }
 
     def dispatch String asPayload(ScriptExpression scriptExpression, boolean embedded) {
@@ -459,7 +463,7 @@ class Script2JavaGenerator {
             ((Supplier<Container>) () -> {
                 «lookup.value»
                 return «lookup.key»;
-            }).get().refresh().payload
+            }).get().getPayload()
         '''
     }
 
@@ -562,7 +566,7 @@ class Script2JavaGenerator {
                 : («exp.defaultExpression.expressionText»)
                 )
             '''
-            DecimalAttribute: '''(new BigDecimal(«exp.objectExpression.lookupObjectExpression.key».payload.get("«exp.attributeName»").toString()))'''
+            DecimalAttribute: '''(new BigDecimal(«exp.objectExpression.lookupObjectExpression.key».getPayload().get("«exp.attributeName»").toString()))'''
             default:
                 generationError(exp)
         }
@@ -585,7 +589,7 @@ class Script2JavaGenerator {
             Length: '''BigInteger.valueOf(«exp.expression.expressionText».length())'''
             IntegerVariableReference:
                 "var_" + exp.variable.name + ".value"
-            IntegerAttribute: '''(new BigInteger(«exp.objectExpression.lookupObjectExpression.key».payload.get("«exp.attributeName»").toString()))'''
+            IntegerAttribute: '''(new BigInteger(«exp.objectExpression.lookupObjectExpression.key».getPayload().get("«exp.attributeName»").toString()))'''
             RoundExpression: '''(«exp.expression.expressionText»).setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger()'''
             default:
                 generationError(exp)
@@ -599,7 +603,7 @@ class Script2JavaGenerator {
             Concatenate: '''(«expression.left.expressionText» + «expression.right.expressionText»)'''
             UpperCase: '''«expression.expression.expressionText».toUpperCase()'''
             LowerCase: '''«expression.expression.expressionText».toLowerCase()'''
-            StringAttribute: '''((String)«expression.objectExpression.lookupObjectExpression.key».payload.get("«expression.attributeName»"))'''
+            StringAttribute: '''((String)«expression.objectExpression.lookupObjectExpression.key».getPayload().get("«expression.attributeName»"))'''
             default:
                 generationError(expression)
         }
@@ -686,7 +690,7 @@ class Script2JavaGenerator {
             Payload «payloadName» = (Payload) dao.getNavigationResultAt(«s.key».uuid, ref_«randomUuid»).get(0); 
              «containerName» = new Container(«refName».getEReferenceType(), «payloadName», (UUID) «payloadName».get(idProvider.getName()));
             } else {
-                Payload «payloadName» = (Payload)«s.key».payload.get("«exp.referenceName»");
+                Payload «payloadName» = (Payload)«s.key».getPayload().get("«exp.referenceName»");
                 «containerName» = new Container(«refName».getEReferenceType(), «payloadName», null);
             }
         '''
@@ -698,7 +702,7 @@ class Script2JavaGenerator {
             return lookup(exp)
         }
         if (exp instanceof ObjectVariableReference) {
-            return "var_" + exp.variableName + ".value.refresh()" -> ""
+            return "var_" + exp.variableName + ".value" -> ""
         }
     }
 
@@ -715,7 +719,7 @@ class Script2JavaGenerator {
                     if (asmUtils.isMappedTransferObjectType(«base».clazz)) {
                         instance_«randomUuid» = (Payload) dao.getByIdentifier(«base».clazz, «base».uuid).get();
                     } else {
-                        instance_«randomUuid» = «base».payload;
+                        instance_«randomUuid» = «base».getPayload();
                     }
                 '''
                 val updateString = '''
@@ -741,7 +745,7 @@ class Script2JavaGenerator {
                                 dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «payload»);
                             } else {
                                 String refName_«uuid» = «refText.value.value».getName();
-                                «refText.key».payload.put(refName_«uuid», «payload»);
+                                «refText.key».getPayload().put(refName_«uuid», «payload»);
                             }
                         '''
                     } else {
@@ -755,7 +759,7 @@ class Script2JavaGenerator {
                                 }
                             } else {
                                 for (Payload  «loopVar» : «payload») {
-                                    «refText.key».payload.put(«refText.value.value».getName(), «payload»);
+                                    «refText.key».getPayload().put(«refText.value.value».getName(), «payload»);
                                 }
                             }
                         '''
@@ -793,7 +797,7 @@ class Script2JavaGenerator {
                         «refText.key».payload = dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «payload»);
                     } else {
                         String refName_«uuid» = «refText.value.value».getName();
-                        if (!«refText.key».payload.containsKey(refName_«uuid»)) {
+                        if (!«refText.key».getPayload().containsKey(refName_«uuid»)) {
                             «refText.key».payload.put(refName_«uuid», new HashSet<Payload>());
                         }
                         ((Collection)«refText.key».payload.get(refName_«uuid»)).add(«payload»);
@@ -817,7 +821,7 @@ class Script2JavaGenerator {
                     dao.addReferences(«refText.value.value», «refText.key».uuid, «valueText»);
                 } else {
                         String refName_«uuid» = «refText.value.value».getName();
-                        if (!«refText.key».payload.containsKey(refName_«uuid»)) {
+                        if (!«refText.key».getPayload().containsKey(refName_«uuid»)) {
                             «refText.key».payload.put(refName_«uuid», new HashSet<Payload>());
                         }
                         ((Collection)«refText.key».payload.get(refName_«uuid»)).add(«asPayload(statement.value, true)»);
@@ -838,7 +842,7 @@ class Script2JavaGenerator {
                 Payload payload_«uuid» = «asPayload(statement.value, true)»;
                 log.trace("Removing payload: " + payload_«uuid»);
                 String refName_«uuid» = «refText.value.value».getName();
-                ((Collection)«refText.key».payload.get(refName_«uuid»)).remove(payload_«uuid»);
+                ((Collection)«refText.key».getPayload().get(refName_«uuid»)).remove(payload_«uuid»);
             }
         '''
     }
@@ -850,7 +854,7 @@ class Script2JavaGenerator {
             «refText.value.key»
             dao.unsetReference(«refText.value.value», «refText.key».uuid);
             } else {
-                «refText.key».payload.remove(«refText.value.value».getName());
+                «refText.key».getPayload().remove(«refText.value.value».getName());
             }
         '''
     }

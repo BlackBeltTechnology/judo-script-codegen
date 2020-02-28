@@ -145,7 +145,8 @@ class JclGeneratorTest {
     def void testCollectionAdd() {
         '''
             var northwind::services::OrderInfo[] orders1 := new northwind::services::OrderInfo[] { }
-            orders1 += new northwind::services::OrderInfo()
+            var northwind::services::ShipperInfo shipper := new northwind::services::ShipperInfo()
+            orders1 += new northwind::services::OrderInfo(shipper := shipper)
         '''.generate
     }
 
@@ -164,7 +165,8 @@ class JclGeneratorTest {
     @Test
     def void testAddToThis() {
         '''
-            this.items += new northwind::entities::OrderDetail()
+            var northwind::entities::Product product := new northwind::entities::Product()
+            this.items += new northwind::entities::OrderDetail(product := product)
         '''.generate
     }
 
