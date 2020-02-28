@@ -48,6 +48,13 @@ class JclGeneratorTest {
         val script = scriptBuilder.createScript(body.toString, typeName, "_createCustomer")
         print(generator.generate(script, binding))
     }
+    
+    @Test
+    def void testOperationCall() {
+        '''
+            this._createCustomer()
+        '''.generate
+    }
 
     @Test
     def void testIntegerAssignment() {

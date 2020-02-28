@@ -37,7 +37,6 @@ import hu.blackbelt.judo.meta.script.Script
 import hu.blackbelt.judo.meta.script.ScriptBlock
 import hu.blackbelt.judo.meta.script.ScriptDeclaration
 import hu.blackbelt.judo.meta.script.ScriptDeleteStatement
-import hu.blackbelt.judo.meta.script.ScriptExpression
 import hu.blackbelt.judo.meta.script.ScriptExpressionReference
 import hu.blackbelt.judo.meta.script.ScriptForStatement
 import hu.blackbelt.judo.meta.script.ScriptReference
@@ -405,10 +404,6 @@ class Script2JavaGenerator {
         '''
     }
 
-    def dispatch String assignableText(ScriptExpression scriptExpression) {
-        scriptExpression.expression.assignableText
-    }
-
     def dispatch String assignableText(ScriptExpressionReference reference) {
         reference.expression.assignableText
     }
@@ -449,7 +444,7 @@ class Script2JavaGenerator {
         return exp.assignableText + ".refresh().payload"
     }
 
-    def dispatch String asPayload(ScriptExpression scriptExpression, boolean embedded) {
+    def dispatch String asPayload(ScriptExpressionReference scriptExpression, boolean embedded) {
         scriptExpression.expression.asPayload(embedded)
     }
 
@@ -463,7 +458,7 @@ class Script2JavaGenerator {
         '''
     }
 
-    def dispatch String expressionText(ScriptExpression exp) {
+    def dispatch String expressionText(ScriptExpressionReference exp) {
         return exp.expression.expressionText
     }
 
@@ -643,7 +638,7 @@ class Script2JavaGenerator {
         var String referenceName
         switch (ref) {
             ScriptExpressionReference: {
-                val exp = ref.expression.expression;
+                val exp = ref.expression;
                 switch (exp) {
                     CollectionNavigationFromObjectExpression: {
                         referenceName = exp.referenceName
@@ -704,7 +699,7 @@ class Script2JavaGenerator {
 
     def dispatch String generateStatement(AssignStatement assignment) {
         if (assignment.reference instanceof ScriptExpressionReference) {
-            val expression = (assignment.reference as ScriptExpressionReference).expression.expression;
+            val expression = (assignment.reference as ScriptExpressionReference).expression;
             if (expression instanceof AttributeSelector) {
                 val attributeName = expression.attributeName
                 val baseString = expression.objectExpression.lookupObjectExpression
@@ -776,8 +771,8 @@ class Script2JavaGenerator {
     def dispatch String generateStatement(AddStatement statement) {
         if (statement.reference instanceof ScriptExpressionReference) {
             var ref = statement.reference as ScriptExpressionReference
-            if (ref.expression.expression instanceof CollectionVariableReference) {
-                val varName = "var_" + (ref.expression.expression as CollectionVariableReference).variableName +
+            if (ref.expression instanceof CollectionVariableReference) {
+                val varName = "var_" + (ref.expression as CollectionVariableReference).variableName +
                     ".value";
                 return '''«varName».add(«statement.value.assignableText»)'''
             }
@@ -857,7 +852,7 @@ class Script2JavaGenerator {
 
     def String asIdCollection(Assignable assignable) {
         switch (assignable) {
-            ScriptExpression: {
+            ScriptExpressionReference: {
                 val exp = assignable.expression
                 switch (exp) {
                     ObjectVariableReference:
