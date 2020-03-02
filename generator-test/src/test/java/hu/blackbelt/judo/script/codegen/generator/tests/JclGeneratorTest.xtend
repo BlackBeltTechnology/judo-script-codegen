@@ -263,6 +263,7 @@ class JclGeneratorTest {
             var northwind::types::Integer i := 0
             var northwind::types::Double j := 1.1 * 2.2 * i + 4
             if (i < j) { j := j+1 }
+            if (i > j) j := j - 1
         '''.generate
     }
 
@@ -329,7 +330,7 @@ class JclGeneratorTest {
             product.category := category
             category.products += product
             category.products += new northwind::services::ProductInfo()
-            category.products -= product 
+            if (true) category.products -= product 
             return product
         '''.generate
     }
@@ -340,7 +341,44 @@ class JclGeneratorTest {
             return new northwind::services::CategoryInfo()
         '''.generate
     }
-
+    
+    @Test
+    def void testReturnObjectNavigation() {
+        '''
+            var northwind::services::ProductInfo product := new northwind::services::ProductInfo()
+            return product.category
+        '''.generate
+    }
+    
+    @Test
+    def void testReturnCollection() {
+        '''
+        var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
+        var northwind::services::ProductInfo[] products
+        products := category.products
+        return products
+        '''.generate
+    }
+    
+    @Test
+    def void testReturnCollectionNavigation() {
+        '''
+        var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
+        return category.products
+        '''.generate
+    }
+    
+    @Test
+    def void testReturnIf() {
+        '''
+            if (true) {
+                return 1
+            } else {
+                return 2
+            }
+        '''.generate
+    }
+    
     @Test
     def void testReferenceNavigation() {
         '''
