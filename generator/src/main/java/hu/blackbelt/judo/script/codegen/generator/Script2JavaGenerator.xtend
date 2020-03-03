@@ -147,6 +147,8 @@ class Script2JavaGenerator {
                 private AsmUtils asmUtils;
                 
                 private String outputName;
+                private int outputLowerBound;
+                private int outputUpperBound;
             
                 public «operationBinding.operationName.generateClassName»() {}
 
@@ -190,14 +192,28 @@ class Script2JavaGenerator {
                 
                 @Override
                 public Payload apply(Payload exchange) {
-                    «IF script.output !== null»return doApply(exchange);
+                    Holder<Payload> outputHolder = new Holder<>();
+                    doApply(exchange, outputHolder);
+                    «IF script.output !== null»
+                        if (outputHolder.value == null) {
+                            if (this.outputLowerBound != 0) {
+                                throw new RuntimeException("Script output is not set (missing return statement).");
+                            } else {
+                                if (this.outputUpperBound == 1) {
+                                    outputHolder.value = Payload.map(this.outputName, Payload.empty());
+                                } else {
+                                    outputHolder.value = Payload.map(this.outputName, new HashSet<Payload>());
+                                }
+                            }
+                            
+                        }
+                        return outputHolder.value;
                     «ELSE»
-                    doApply(exchange);
-                    return null;
+                        return null;
                     «ENDIF»
                 }
                 
-                private «IF script.output !== null»Payload«ELSE»void«ENDIF» doApply(Payload exchange) {
+                private void doApply(Payload exchange, Holder<Payload> outputHolder) {
                     «FOR input : script.inputs»
                         Holder<Container> var_«input.name» = new Holder<>();
                         var_«input.name».value = new Container();
@@ -216,6 +232,8 @@ class Script2JavaGenerator {
                     «ENDIF»
                     «IF script.output !== null»
                         this.outputName = "«script.output.name»";
+                        this.outputLowerBound = «script.output.lowerBound»;
+                        this.outputUpperBound = «script.output.upperBound»;
                     «ENDIF»
             ''')
 
@@ -928,7 +946,10 @@ class Script2JavaGenerator {
 
     def dispatch String generateStatement(ScriptReturnStatement statement) {
         '''
-            return Payload.map(this.outputName, «statement.value.asPayload(true)»);
+            «IF statement.value !== null»
+            outputHolder.value = Payload.map(this.outputName, «statement.value.asPayload(true)»);
+            «ENDIF» 
+            return; 
         '''
     }
 

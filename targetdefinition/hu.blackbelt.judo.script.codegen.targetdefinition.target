@@ -47,8 +47,8 @@
 		  <unit id="hu.blackbelt.judo.meta.expression.builder.jql.feature.feature.group" version="1.0.0.20200302_202319_9dc50a7_develop"/>
 	  </location>
       <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-        <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.0.20200302_203353_5823b31_develop"/>
-        <unit id="hu.blackbelt.judo.meta.script.feature.feature.group" version="1.0.0.20200302_203353_5823b31_develop"/>
+        <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.0.20200303_121536_4e6fd19_develop"/>
+        <unit id="hu.blackbelt.judo.meta.script.feature.feature.group" version="1.0.0.20200303_121536_4e6fd19_develop"/>
       </location>
       <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
           <unit id="hu.blackbelt.judo.meta.jql.feature.feature.group" version="1.0.0.20200224_223129_7311db3_develop"/>
