@@ -41,18 +41,18 @@
 		  <repository location="https://nexus.judo.technology/repository/p2/epsilon-runtime-eclipse/1.2.0"/>
 	  </location>
 	  <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-		  <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression/1.0.0.20200303_143433_51d6639_develop"/>
-		  <unit id="hu.blackbelt.judo.meta.expression.feature.feature.group" version="1.0.0.20200303_143433_51d6639_develop"/>
-		  <unit id="hu.blackbelt.judo.meta.expression.adapter.asm.feature.feature.group" version="1.0.0.20200303_143433_51d6639_develop"/>
-		  <unit id="hu.blackbelt.judo.meta.expression.builder.jql.feature.feature.group" version="1.0.0.20200303_143433_51d6639_develop"/>
+		  <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression/1.0.0.20200304_092134_5e5a7d5_develop"/>
+		  <unit id="hu.blackbelt.judo.meta.expression.feature.feature.group" version="1.0.0.20200304_092134_5e5a7d5_develop"/>
+		  <unit id="hu.blackbelt.judo.meta.expression.adapter.asm.feature.feature.group" version="1.0.0.20200304_092134_5e5a7d5_develop"/>
+		  <unit id="hu.blackbelt.judo.meta.expression.builder.jql.feature.feature.group" version="1.0.0.20200304_092134_5e5a7d5_develop"/>
 	  </location>
       <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-        <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.0.20200303_144620_8628db9_develop"/>
-        <unit id="hu.blackbelt.judo.meta.script.feature.feature.group" version="1.0.0.20200303_144620_8628db9_develop"/>
+        <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.0.20200304_093607_08d5b26_develop"/>
+        <unit id="hu.blackbelt.judo.meta.script.feature.feature.group" version="1.0.0.20200304_093607_08d5b26_develop"/>
       </location>
       <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-          <unit id="hu.blackbelt.judo.meta.jql.feature.feature.group" version="1.0.0.20200224_223129_7311db3_develop"/>
-          <repository location="https://nexus.judo.technology/repository/p2/judo-meta-jql/1.0.0.20200224_223129_7311db3_develop"/>
+          <unit id="hu.blackbelt.judo.meta.jql.feature.feature.group" version="1.0.0.20200304_090520_ff76625_develop"/>
+          <repository location="https://nexus.judo.technology/repository/p2/judo-meta-jql/1.0.0.20200304_090520_ff76625_develop"/>
       </location>      
       <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
           <unit id="hu.blackbelt.judo.meta.asm.feature.feature.group" version="1.0.0.20200303_141511_f595531_develop"/>
