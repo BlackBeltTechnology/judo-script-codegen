@@ -59,27 +59,27 @@ class JclGeneratorTest {
     @Test
     def void testIntegerAssignment() {
         '''
-            var northwind::types::Integer i := 0
-            var northwind::types::Integer j := -10 + (1 + 3) * (4 - 2)
-            var northwind::types::Integer s := 'Test'!length()
-            var northwind::types::Integer c := s + 'A'!length() + j * 2
+            var northwind::types::Integer i = 0
+            var northwind::types::Integer j = -10 + (1 + 3) * (4 - 2)
+            var northwind::types::Integer s = 'Test'!length()
+            var northwind::types::Integer c = s + 'A'!length() + j * 2
         '''.generate
     }
 
     @Test
     def void testStringAssignment() {
         '''
-            var northwind::types::String s := 'Test'
-            var northwind::types::String s2 := s + 'Test2'
+            var northwind::types::String s = 'Test'
+            var northwind::types::String s2 = s + 'Test2'
         '''.generate
     }
 
     @Test
     def void testAttributeAssignment() {
         '''
-            var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
-            var northwind::services::CategoryInfo category2 := new northwind::services::CategoryInfo(categoryName := 'categoryName2')
-            category.categoryName := category2.categoryName
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
+            var northwind::services::CategoryInfo category2 = new northwind::services::CategoryInfo(categoryName = 'categoryName2')
+            category.categoryName = category2.categoryName
         '''.generate
     }
 
@@ -87,17 +87,17 @@ class JclGeneratorTest {
     def void testConstruct() {
         '''
         new northwind::services::CategoryInfo()
-        new northwind::services::CategoryInfo(categoryName := 'categoryName')
-        var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
-        var northwind::services::CategoryInfo category2 := new northwind::services::CategoryInfo(categoryName := 'categoryName2')'''.
+        new northwind::services::CategoryInfo(categoryName = 'categoryName')
+        var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
+        var northwind::services::CategoryInfo category2 = new northwind::services::CategoryInfo(categoryName = 'categoryName2')'''.
             generate
     }
 
     @Test
     def void testEmbeddedSingle() {
         '''
-            var northwind::services::OrderInfo oi := new northwind::services::OrderInfo(
-                comments := new northwind::services::Comment(note := 'commentText')
+            var northwind::services::OrderInfo oi = new northwind::services::OrderInfo(
+                comments = new northwind::services::Comment(note = 'commentText')
             )
         '''.generate
     }
@@ -105,8 +105,8 @@ class JclGeneratorTest {
     @Test
     def void assignEmbeddedSingle() {
         '''
-            var northwind::services::OrderInfo oi := new northwind::services::OrderInfo();
-            oi.comments := new northwind::services::Comment(note := 'commentText')
+            var northwind::services::OrderInfo oi = new northwind::services::OrderInfo();
+            oi.comments = new northwind::services::Comment(note = 'commentText')
         '''.generate
     }
 
@@ -120,23 +120,30 @@ class JclGeneratorTest {
     @Test
     def void testCollectionAssign() {
         '''
-            var northwind::services::OrderInfo[] orders1 := new northwind::services::OrderInfo[] { }
-            var northwind::services::OrderInfo[] orders2 := new northwind::services::OrderInfo[] { new northwind::services::OrderInfo() }
+            var northwind::services::OrderInfo[] orders1 = new northwind::services::OrderInfo[] { }
+            var northwind::services::OrderInfo[] orders2 = new northwind::services::OrderInfo[] { new northwind::services::OrderInfo() }
         '''.generate
     }
     
     @Test
     def void testHeadTail() {
         '''
-            var northwind::services::OrderInfo[] orders1 := new northwind::services::OrderInfo[] { }
-            var northwind::services::OrderInfo order := orders1!sort()!head()
+            var northwind::services::OrderInfo[] orders1 = new northwind::services::OrderInfo[] { }
+            var northwind::services::OrderInfo order = orders1!sort()!head()
         '''.generate
     }
     
     @Test
     def void testCollectionSelectAll() {
         '''
-            var northwind::entities::Order[] orders1 := northwind::entities::Order
+            var northwind::entities::Order[] orders1 = northwind::entities::Order
+        '''.generate
+    }
+    
+    @Test
+    def void testForSelectAll() {
+        '''
+            for (orders in northwind::entities::Order) { }
         '''.generate
     }
 
@@ -144,25 +151,26 @@ class JclGeneratorTest {
     def void testCollectionNavigationAssign() {
         '''
             var northwind::services::CategoryInfo category
-            var northwind::services::ProductInfo[] products := category.products
+            var northwind::services::ProductInfo[] products = category.products
         '''.generate
     }
 
     @Test
     def void testCollectionAdd() {
         '''
-            var northwind::services::OrderInfo[] orders1 := new northwind::services::OrderInfo[] { }
-            orders1 += new northwind::services::OrderInfo()
+            var northwind::services::OrderInfo[] orders1 = new northwind::services::OrderInfo[] { }
+            var northwind::services::ShipperInfo shipper = new northwind::services::ShipperInfo()
+            orders1 += new northwind::services::OrderInfo(shipper = shipper)
         '''.generate
     }
 
     @Test
     def void testEmbeddedMulti() {
         '''
-            var northwind::services::OrderInfo oi := new northwind::services::OrderInfo(
-                comments := new northwind::services::Comment[] {
-                    new northwind::services::Comment(note := 'commentText1'),
-                    new northwind::services::Comment(note := 'commentText2')
+            var northwind::services::OrderInfo oi = new northwind::services::OrderInfo(
+                comments = new northwind::services::Comment[] {
+                    new northwind::services::Comment(note = 'commentText1'),
+                    new northwind::services::Comment(note = 'commentText2')
                 }
             )
         '''.generate
@@ -171,16 +179,17 @@ class JclGeneratorTest {
     @Test
     def void testAddToThis() {
         '''
-            this.items += new northwind::entities::OrderDetail()
+            var northwind::entities::Product product = new northwind::entities::Product()
+            this.items += new northwind::entities::OrderDetail(product = product)
         '''.generate
     }
 
     @Test
     def void testCreateWithRelationMulti() {
         '''
-            var northwind::services::ProductInfo product1 := new northwind::services::ProductInfo()
-            var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo(
-                 products := new northwind::services::ProductInfo[] { product1, new northwind::services::ProductInfo() }
+            var northwind::services::ProductInfo product1 = new northwind::services::ProductInfo()
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo(
+                 products = new northwind::services::ProductInfo[] { product1, new northwind::services::ProductInfo() }
             )
         '''.generate
     }
@@ -188,17 +197,17 @@ class JclGeneratorTest {
     @Test
     def void testAssignCollectionReference() {
         '''
-            var northwind::services::ProductInfo[] products := new northwind::services::ProductInfo[] { }
-            var northwind::services::ProductInfo[] products2 := products
-            products := products2
+            var northwind::services::ProductInfo[] products = new northwind::services::ProductInfo[] { }
+            var northwind::services::ProductInfo[] products2 = products
+            products = products2
         '''.generate
     }
     
     @Test
     def void testAssignNavigation() {
         '''
-            var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
-            var northwind::entities::OrderDetail orderDetail := new northwind::entities::OrderDetail()
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
+            var northwind::entities::OrderDetail orderDetail = new northwind::entities::OrderDetail()
             category.products += orderDetail.product
         '''.generate
     }
@@ -206,16 +215,16 @@ class JclGeneratorTest {
     @Test
     def void testAddReferenceInForLoop() {
         '''
-            var northwind::services::ProductInfo[] products := new northwind::services::ProductInfo[] {}
-            var northwind::services::ProductInfo product1 := new northwind::services::ProductInfo()
+            var northwind::services::ProductInfo[] products = new northwind::services::ProductInfo[] {}
+            var northwind::services::ProductInfo product1 = new northwind::services::ProductInfo()
             products += product1
             products += new northwind::services::ProductInfo()
-            var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
             for (product in products) {
                 category.products += product;
                 category.products -= product;
             }
-            var northwind::services::CategoryInfo category2 := new northwind::services::CategoryInfo()
+            var northwind::services::CategoryInfo category2 = new northwind::services::CategoryInfo()
             for (product in category.products) {
                 category2.products += product
             }
@@ -225,42 +234,43 @@ class JclGeneratorTest {
     @Test
     def void testBoolean() {
         '''
-            var northwind::types::Boolean b := true
-            b := 1 < 2
-            b := 'TEST'!length() >= 100
-            b := 3.14 < 4
-            b := 3.14 >= 2.99
-            b := 'A' = 'a'!upperCase()
+            var northwind::types::Boolean b = true
+            b = 1 < 2
+            b = 'TEST'!length() >= 100
+            b = 3.14 < 4
+            b = 3.14 >= 2.99
+            b = 'A' == 'a'!upperCase()
         '''.generate
     }
 
     @Test
     def void testTimestamp() {
         '''
-            var northwind::types::Timestamp a := `2007-12-03T10:15:30+01:00`
+            var northwind::types::Timestamp a = `2007-12-03T10:15:30+01:00`
         '''.generate
     }
 
     @Test
     def void testDate() {
         '''
-            var northwind::types::Date d := `2007-12-03`
+            var northwind::types::Date d = `2007-12-03`
         '''.generate
     }
 
     @Test
     def void testTernary() {
         '''
-            var northwind::types::Double d := true ? 1 : 0.5
+            var northwind::types::Double d = true ? 1 : 0.5
         '''.generate
     }
 
     @Test
     def void testIf() {
         '''
-            var northwind::types::Integer i := 0
-            var northwind::types::Double j := 1.1 * 2.2 * i + 4
-            if (i < j) { j := j+1 }
+            var northwind::types::Integer i = 0
+            var northwind::types::Double j = 1.1 * 2.2 * i + 4
+            if (i < j) { j = j+1 }
+            if (i > j) j = j - 1
         '''.generate
     }
 
@@ -269,52 +279,52 @@ class JclGeneratorTest {
         '''
             var northwind::types::Boolean b
             var northwind::types::Boolean a
-            b := 1 < 2 and 2 > 1
-            a := a implies b or a
+            b = 1 < 2 and 2 > 1
+            a = a implies b or a
         '''.generate
     }
 
     @Test
     def void testWhile() {
         '''
-            var northwind::types::Integer i := 0
-            var northwind::types::Double j := 1.1 * 2.2 * i + 4
-            while (i <> j) { j := j+1 }
+            var northwind::types::Integer i = 0
+            var northwind::types::Double j = 1.1 * 2.2 * i + 4
+            while (i != j) { j = j+1 }
         '''.generate
     }
     
     @Test
     def void testArithmeticTypeChange() {
         '''
-            var northwind::types::Integer i := 2
-            var northwind::types::Double j := i * 3.14
+            var northwind::types::Integer i = 2
+            var northwind::types::Double j = i * 3.14
         '''.generate
     }
 
     @Test
     def void updateAttribute() {
         '''
-            var northwind::services::Comment comment := new northwind::services::Comment(note := 'commentText')
-            comment.note := 'commentText_modified'
+            var northwind::services::Comment comment = new northwind::services::Comment(note = 'commentText')
+            comment.note = 'commentText_modified'
         '''.generate
     }
 
     @Test
     def void updateRelationAttribute() {
         '''
-            var northwind::entities::Product product := new northwind::entities::Product()
-            product.category.categoryName := 'categoryName_modified'
-            var northwind::entities::OrderDetail orderItem := new northwind::entities::OrderDetail();
-            orderItem.product.category.categoryName := 'categoryName_modified2' 
+            var northwind::entities::Product product = new northwind::entities::Product()
+            product.category.categoryName = 'categoryName_modified'
+            var northwind::entities::OrderDetail orderItem = new northwind::entities::OrderDetail();
+            orderItem.product.category.categoryName = 'categoryName_modified2' 
         '''.generate
     }
 
     @Test
     def void createWithReference() {
         '''
-            var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo(categoryName := 'categoryNameValue')
-            var northwind::services::ProductInfo product := new northwind::services::ProductInfo(
-                category := category
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo(categoryName = 'categoryNameValue')
+            var northwind::services::ProductInfo product = new northwind::services::ProductInfo(
+                category = category
             )
         '''.generate
     }
@@ -322,12 +332,12 @@ class JclGeneratorTest {
     @Test
     def void testReferenceAddRemove() {
         '''
-            var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
-            var northwind::services::ProductInfo product := new northwind::services::ProductInfo()
-            product.category := category
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
+            var northwind::services::ProductInfo product = new northwind::services::ProductInfo()
+            product.category = category
             category.products += product
             category.products += new northwind::services::ProductInfo()
-            category.products -= product 
+            if (true) category.products -= product 
             return product
         '''.generate
     }
@@ -338,12 +348,49 @@ class JclGeneratorTest {
             return new northwind::services::CategoryInfo()
         '''.generate
     }
-
+    
+    @Test
+    def void testReturnObjectNavigation() {
+        '''
+            var northwind::services::ProductInfo product = new northwind::services::ProductInfo()
+            return product.category
+        '''.generate
+    }
+    
+    @Test
+    def void testReturnCollection() {
+        '''
+        var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
+        var northwind::services::ProductInfo[] products
+        products = category.products
+        return products
+        '''.generate
+    }
+    
+    @Test
+    def void testReturnCollectionNavigation() {
+        '''
+        var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
+        return category.products
+        '''.generate
+    }
+    
+    @Test
+    def void testReturnIf() {
+        '''
+            if (true) {
+                return 1
+            } else {
+                return 2
+            }
+        '''.generate
+    }
+    
     @Test
     def void testReferenceNavigation() {
         '''
-            var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
-            var northwind::services::ProductInfo product := new northwind::services::ProductInfo()
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
+            var northwind::services::ProductInfo product = new northwind::services::ProductInfo()
             product.category.products += category
             return product
         '''.generate
@@ -353,11 +400,11 @@ class JclGeneratorTest {
     @Disabled
     def void testNavigationSet() {
         '''
-            var northwind::services::ProductInfo product := new northwind::services::ProductInfo()
-            var northwind::services::OrderItem orderItem := new northwind::services::OrderItem()
-            orderItem.product := product
-            var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
-            orderItem.product.category := category
+            var northwind::services::ProductInfo product = new northwind::services::ProductInfo()
+            var northwind::services::OrderItem orderItem = new northwind::services::OrderItem()
+            orderItem.product = product
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
+            orderItem.product.category = category
             return product
         '''.generate
     }
@@ -365,9 +412,9 @@ class JclGeneratorTest {
     @Test
     def void testUnset() {
         '''
-            var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
-            var northwind::services::ProductInfo product := new northwind::services::ProductInfo()
-            product.category := category
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
+            var northwind::services::ProductInfo product = new northwind::services::ProductInfo()
+            product.category = category
             unset product.category
         '''.generate
     }
@@ -375,7 +422,7 @@ class JclGeneratorTest {
     @Test
     def void testDeleteInstance() {
         '''
-            var northwind::services::CategoryInfo category := new northwind::services::CategoryInfo()
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
             delete category
         '''.generate
     }
