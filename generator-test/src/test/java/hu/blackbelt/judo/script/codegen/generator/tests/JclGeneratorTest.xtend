@@ -56,7 +56,7 @@ class JclGeneratorTest {
     @Test
     def void testOperationCall() {
         '''
-            this._createCustomer()
+           var northwind::entities::Customer result = this._createCustomer()
         '''.generate
     }
 

@@ -82,6 +82,8 @@ import hu.blackbelt.judo.meta.expression.numeric.RoundExpression
 import hu.blackbelt.judo.meta.expression.CollectionExpression
 import hu.blackbelt.judo.meta.script.CallStatement
 import hu.blackbelt.judo.meta.script.operation.BoundOperationCall
+import hu.blackbelt.judo.meta.script.operation.ScriptOperationCall
+import hu.blackbelt.judo.meta.script.operation.TypedOperationCall
 
 class Script2JavaGenerator {
 
@@ -153,7 +155,7 @@ class Script2JavaGenerator {
             
                 public «operationBinding.operationName.generateClassName»() {}
 
-                private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(«operationBinding.operationName.generateClassName».class);            
+                private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger("hu.blackbelt.judo.script.generated."+«operationBinding.operationName.generateClassName».class.getName());            
                 
                 public void setDao(DAO dao) {
                   this.dao = dao;
@@ -398,6 +400,32 @@ class Script2JavaGenerator {
 
     def dispatch String assignableText(Expression expression) {
         expression.expressionText
+    }
+    
+    def dispatch String assignableText(ScriptOperationCall operationCall) {
+        val operationFqName = String.format("%s::%s#%s", operationCall.namespace, operationCall.name, operationCall.operationName).replaceSeparator
+        val operationCallParam = operationCall.input
+        val uuid = uuid()        
+        '''
+            ((Supplier<Container>) () -> {
+             Payload payload_«uuid» = Payload.empty();
+            «IF operationCallParam !== null»                
+                payload_«uuid».put("«operationCallParam.name»", «operationCallParam.value.asPayload(false)»);
+            «ENDIF»
+            «IF operationCall instanceof BoundOperationCall»
+                payload_«uuid».put("__identifier", «operationCall.subject.asPayload(false)».get("__identifier"));
+            «ENDIF»
+            Payload result_«uuid» = Payload.asPayload(dispatcher.callOperation("«operationFqName»", payload_«uuid»));
+            Container container_«uuid» = new Container();
+            «IF operationCall instanceof TypedOperationCall»
+                container_«uuid».payload = (Payload) result_«uuid».get("«operationCall.outputName»");
+                container_«uuid».uuid = (UUID) container_«uuid».payload.get("__identifier");
+                container_«uuid».clazz = asmUtils.getClassByFQName("«getFqName(operationCall.namespace, operationCall.name).replaceSeparator»").get();
+            «ENDIF»
+            return container_«uuid»;
+            }).get()
+        '''
+
     }
 
     def dispatch String assignableText(ObjectSelectorExpression exp) {
@@ -669,19 +697,8 @@ class Script2JavaGenerator {
     }
     
     def dispatch String generateStatement(CallStatement statement) {
-        val operationCall = statement.call;
-        val operationFqName = String.format("%s::%s#%s", operationCall.namespace, operationCall.name, operationCall.operationName).replaceSeparator
-        val uuid = uuid()        
-        '''
-             Payload payload_«uuid» = Payload.empty();
-            «IF operationCall.input !== null»
-                payload_«uuid».put("input", «operationCall.input.asPayload(false)»;
-            «ENDIF»
-            «IF operationCall instanceof BoundOperationCall»
-                payload_«uuid».put("__identifier", «operationCall.subject.asPayload(false)».get("__identifier"));
-            «ENDIF»
-            dispatcher.callOperation("«operationFqName»", payload_«uuid»);
-        '''
+        val operationCall = statement.call
+        '''«operationCall.assignableText»;'''
     }
 
     def dispatch String generateStatement(ScriptIfStatement statement) {
