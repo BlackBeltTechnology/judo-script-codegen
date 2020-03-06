@@ -80,6 +80,8 @@ import hu.blackbelt.judo.meta.expression.object.ObjectSelectorExpression
 import hu.blackbelt.judo.meta.expression.collection.SortExpression
 import hu.blackbelt.judo.meta.expression.numeric.RoundExpression
 import hu.blackbelt.judo.meta.expression.CollectionExpression
+import hu.blackbelt.judo.meta.script.CallStatement
+import hu.blackbelt.judo.meta.script.operation.BoundOperationCall
 
 class Script2JavaGenerator {
 
@@ -154,7 +156,11 @@ class Script2JavaGenerator {
                 private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(«operationBinding.operationName.generateClassName».class);            
                 
                 public void setDao(DAO dao) {
-                this.dao = dao;
+                  this.dao = dao;
+                }
+                
+                public void setDispatcher(Dispatcher dispatcher) {
+                    this.dispatcher = dispatcher;
                 }
             
                 public void setIdProvider(IdentifierProvider idProvider) {
@@ -660,6 +666,22 @@ class Script2JavaGenerator {
 
     def dispatch String generateStatement(ScriptStatement statement) {
         generationError(statement);
+    }
+    
+    def dispatch String generateStatement(CallStatement statement) {
+        val operationCall = statement.call;
+        val operationFqName = String.format("%s::%s#%s", operationCall.namespace, operationCall.name, operationCall.operationName).replaceSeparator
+        val uuid = uuid()        
+        '''
+             Payload payload_«uuid» = Payload.empty();
+            «IF operationCall.input !== null»
+                payload_«uuid».put("input", «operationCall.input.asPayload(false)»;
+            «ENDIF»
+            «IF operationCall instanceof BoundOperationCall»
+                payload_«uuid».put("__identifier", «operationCall.subject.asPayload(false)».get("__identifier"));
+            «ENDIF»
+            dispatcher.callOperation("«operationFqName»", payload_«uuid»);
+        '''
     }
 
     def dispatch String generateStatement(ScriptIfStatement statement) {

@@ -16,11 +16,15 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
+import org.slf4j.LoggerFactory
+import org.slf4j.Logger
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class JclGeneratorTest {
 
     var JclScriptBuilder scriptBuilder;
+
+    val Logger logger = LoggerFactory.getLogger(JclGeneratorTest)
 
     @BeforeAll
     def void startTests() throws Exception {
@@ -36,7 +40,6 @@ class JclGeneratorTest {
             measureModelResourceSupport.getResourceSet());
         val expressionBuilder = new JqlExpressionBuilder(modelAdapter, expressionModelResourceSupport.getResource());
         scriptBuilder = new JclScriptBuilder(expressionBuilder, new AsmScriptModelAdapter(modelAdapter));
-
     }
 
     def void generate(CharSequence body) {
@@ -46,7 +49,8 @@ class JclGeneratorTest {
         val binding = BindingBuilders.newOperationBindingBuilder().withTypeName(typeName).withOperationName(
             "_createCustomer").build();
         val script = scriptBuilder.createScript(body.toString, typeName, "_createCustomer")
-        print(generator.generate(script, binding))
+        val generatedText = generator.generate(script, binding);
+        logger.debug(generatedText)
     }
     
     @Test
@@ -397,7 +401,7 @@ class JclGeneratorTest {
     }
 
     @Test
-    @Disabled
+    @Disabled("deprecated model")
     def void testNavigationSet() {
         '''
             var northwind::services::ProductInfo product = new northwind::services::ProductInfo()
