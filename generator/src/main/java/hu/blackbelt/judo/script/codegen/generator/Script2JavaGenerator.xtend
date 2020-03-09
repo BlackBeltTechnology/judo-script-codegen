@@ -412,7 +412,7 @@ class Script2JavaGenerator {
             «IF operationCallParam !== null»                
                 payload_«uuid».put("«operationCallParam.name»", «operationCallParam.value.asPayload(false)»);
             «ENDIF»
-            «IF operationCall instanceof BoundOperationCall»
+            «IF operationCall instanceof BoundOperationCall /* add this' id */»                
                 payload_«uuid».put("__identifier", «operationCall.subject.asPayload(false)».get("__identifier"));
             «ENDIF»
             Payload result_«uuid» = Payload.asPayload(dispatcher.callOperation("«operationFqName»", payload_«uuid»));
@@ -544,6 +544,10 @@ class Script2JavaGenerator {
         '''
                 «containerList».stream().map(container -> container.getPayload()).collect(Collectors.toSet())                
         '''
+    }
+    
+    def dispatch String asPayload(ScriptOperationCall operationCall, boolean embedded) {
+        '''«operationCall.assignableText».payload'''
     }
 
     def dispatch String expressionText(ScriptExpressionReference exp) {
