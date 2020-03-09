@@ -84,6 +84,9 @@ import hu.blackbelt.judo.meta.script.CallStatement
 import hu.blackbelt.judo.meta.script.operation.BoundOperationCall
 import hu.blackbelt.judo.meta.script.operation.ScriptOperationCall
 import hu.blackbelt.judo.meta.script.operation.TypedOperationCall
+import hu.blackbelt.judo.meta.expression.logical.NegationExpression
+import hu.blackbelt.judo.meta.expression.logical.UndefinedAttributeComparison
+import hu.blackbelt.judo.meta.expression.logical.UndefinedNavigationComparison
 
 class Script2JavaGenerator {
 
@@ -133,6 +136,7 @@ class Script2JavaGenerator {
             import java.util.stream.Collectors;
             
             import java.util.function.Function;
+            import java.util.function.BiFunction;
             import java.util.function.Supplier;
             
             import org.eclipse.emf.ecore.EClass;
@@ -246,7 +250,7 @@ class Script2JavaGenerator {
 
         for (statement : block.statements) {
             result.append("/* " + statement + " */\n")
-            result.append('''log.debug("«statement.toString.replaceAll('"', '\\"').replaceAll('\n', '\\n')»");'''+"\n");
+            result.append(statement.generateLog);
             result.append(statement.generateStatement)
             result.append("\n")
         }
@@ -256,6 +260,10 @@ class Script2JavaGenerator {
 
         log.debug(result.toString)
         return result.toString;
+    }
+    
+    def String generateLog(ScriptStatement statement) {
+        '''log.debug("«statement.toString.replaceAll('"', '\\"').replaceAll('\n', ' ')»");'''+"\n"
     }
 
     def dispatch String referenceText(ScriptReference scriptReference) {
@@ -569,32 +577,51 @@ class Script2JavaGenerator {
                 generationError(exp)
         }
     }
-
+    
+    def String wrapUndefined(CharSequence operation, String left, String right, String type, String leftType, String rightType) {
+        val uuid = uuid()
+        '''
+        ((BiFunction<«leftType», «rightType», «type»>) (left_«uuid», right_«uuid») -> {
+            return ((Objects.isNull(left_«uuid») || Objects.isNull(right_«uuid»)) ? null : («operation.toString().replaceAll("left", "left_"+uuid).replaceAll("right", "right_"+uuid)»)); 
+        }).apply((«leftType»)«left», («rightType»)«right»)
+        '''
+    }
+    
+        def String wrapUndefined(CharSequence operation, String left, String type, String leftType) {
+        val uuid = uuid()
+        '''
+        ((Function<«leftType», «type»>) (left_«uuid») -> {
+            return ((Objects.isNull(left_«uuid») ? null : («operation.toString().replaceAll("left", "left_"+uuid)»))); 
+        }).apply((«leftType»)«left»)
+        '''
+    }
+    
+    
     def dispatch String expressionText(LogicalExpression exp) {
         switch (exp) {
             BooleanConstant: '''Boolean.valueOf(«exp.isValue»)'''
             IntegerComparison: {
                 val left = exp.left.expressionText
-                val right = exp.right.expressionText
+                val right = exp.right.expressionText                                                               
                 switch (exp.operator) {
-                    case EQUAL: '''«left».compareTo(«right») == 0'''
-                    case GREATER_OR_EQUAL: '''«left».compareTo(«right») >= 0'''
-                    case GREATER_THAN: '''«left».compareTo(«right») > 0'''
-                    case LESS_OR_EQUAL: '''«left».compareTo(«right») <= 0'''
-                    case LESS_THAN: '''«left».compareTo(«right») < 0'''
-                    case NOT_EQUAL: '''«left».compareTo(«right») != 0'''
+                    case EQUAL: '''left.compareTo(right) == 0'''.wrapUndefined(left, right, "Boolean", "BigInteger", "BigInteger")
+                    case GREATER_OR_EQUAL: '''left.compareTo(right) >= 0'''.wrapUndefined(left, right, "Boolean", "BigInteger", "BigInteger")
+                    case GREATER_THAN: '''left.compareTo(right) > 0'''.wrapUndefined(left, right, "Boolean", "BigInteger", "BigInteger")
+                    case LESS_OR_EQUAL: '''left.compareTo(right) <= 0'''.wrapUndefined(left, right, "Boolean", "BigInteger", "BigInteger")
+                    case LESS_THAN: '''left.compareTo(right) < 0'''.wrapUndefined(left, right, "Boolean", "BigInteger", "BigInteger")
+                    case NOT_EQUAL: '''left.compareTo(right) != 0'''.wrapUndefined(left, right, "Boolean", "BigInteger", "BigInteger")
                 }
             }
             DecimalComparison: {
                 val left = exp.left.expressionText
                 val right = exp.right.expressionText
                 switch (exp.operator) {
-                    case EQUAL: '''«left».compareTo(new BigDecimal(String.valueOf(«right»))) == 0'''
-                    case GREATER_OR_EQUAL: '''«left».compareTo(new BigDecimal(String.valueOf(«right»))) >= 0'''
-                    case GREATER_THAN: '''«left».compareTo(new BigDecimal(String.valueOf(«right»))) > 0'''
-                    case LESS_OR_EQUAL: '''«left».compareTo(new BigDecimal(String.valueOf(«right»))) <= 0'''
-                    case LESS_THAN: '''«left».compareTo(new BigDecimal(String.valueOf(«right»))) < 0'''
-                    case NOT_EQUAL: '''«left».compareTo(new BigDecimal(String.valueOf(«right»))) != 0'''
+                    case EQUAL: '''left.compareTo(new BigDecimal(String.valueOf(right))) == 0'''.wrapUndefined(left, right, "Boolean", "Comparable", "Object")
+                    case GREATER_OR_EQUAL: '''left.compareTo(new BigDecimal(String.valueOf(right))) >= 0'''.wrapUndefined(left, right, "Boolean", "Comparable", "Object")
+                    case GREATER_THAN: '''left.compareTo(new BigDecimal(String.valueOf(right))) > 0'''.wrapUndefined(left, right, "Boolean", "Comparable", "Object")
+                    case LESS_OR_EQUAL: '''left.compareTo(new BigDecimal(String.valueOf(right))) <= 0'''.wrapUndefined(left, right, "Boolean", "Comparable", "Object")
+                    case LESS_THAN: '''left.compareTo(new BigDecimal(String.valueOf(right))) < 0'''.wrapUndefined(left, right, "Boolean", "Comparable", "Object")
+                    case NOT_EQUAL: '''left.compareTo(new BigDecimal(String.valueOf(right))) != 0'''.wrapUndefined(left, right, "Boolean", "Comparable", "Object")
                 }
             }
             BooleanVariableReference: {
@@ -604,24 +631,40 @@ class Script2JavaGenerator {
                 val left = exp.left.expressionText
                 val right = exp.right.expressionText
                 switch (exp.operator) {
-                    case EQUAL: '''(«left».equals(«right»))'''
-                    case NOT_EQUAL: '''(!«left».equals(«right»))'''
-                    case GREATER_OR_EQUAL: '''(«left».compareTo(«right») >= 0)'''
-                    case GREATER_THAN: '''(«left».compareTo(«right») > 0)'''
-                    case LESS_OR_EQUAL: '''(«left».compareTo(«right») <= 0)'''
-                    case LESS_THAN: '''(«left».compareTo(«right») < 0)'''
+                    case EQUAL: '''(left.equals(right))'''.wrapUndefined(left, right, "Boolean", "String", "Object")
+                    case NOT_EQUAL: '''(!left.equals(right))'''.wrapUndefined(left, right, "Boolean", "String", "Object")
+                    case GREATER_OR_EQUAL: '''(left.compareTo(right) >= 0)'''.wrapUndefined(left, right, "Boolean", "String", "Object")
+                    case GREATER_THAN: '''(left».compareTo(right) > 0)'''.wrapUndefined(left, right, "Boolean", "String", "Object")
+                    case LESS_OR_EQUAL: '''(left».compareTo(right) <= 0)'''.wrapUndefined(left, right, "Boolean", "String", "Object")
+                    case LESS_THAN: '''(left.compareTo(right) < 0)'''.wrapUndefined(left, right, "Boolean", "String", "Object")
                 }
             }
             KleeneExpression: {
                 val left = exp.left.expressionText
                 val right = exp.right.expressionText
                 switch (exp.operator) {
-                    case AND: '''(«left» && «right»)'''
-                    case OR: '''(«left» || «right»)'''
-                    case IMPLIES: '''(!«left» || «right»)'''
-                    case XOR: '''(«left» && !«right») || (!«left» && «right»)'''
+                    case AND: '''(«left» && «right»)'''.wrapUndefined(left, right, "Boolean", "Boolean", "Boolean")
+                    case OR: '''(«left» || «right»)'''.wrapUndefined(left, right, "Boolean", "Boolean", "Boolean")
+                    case IMPLIES: '''(!«left» || «right»)'''.wrapUndefined(left, right, "Boolean", "Boolean", "Boolean")
+                    case XOR: '''(«left» && !«right») || (!«left» && «right»)'''.wrapUndefined(left, right, "Boolean", "Boolean", "Boolean")
                 }
             }
+            NegationExpression: {
+                '''(!(left))'''.wrapUndefined(exp.expression.expressionText, "Boolean", "Boolean")
+            }
+            UndefinedAttributeComparison: {
+                '''Objects.isNull(«exp.attributeSelector.objectExpression.lookupObjectExpression.key».getPayload().get("«exp.attributeSelector.attributeName»"))'''
+            }
+            UndefinedNavigationComparison: {
+                val lookup = exp.objectNavigationExpression.lookupObjectExpression
+                '''
+                ((Supplier<Boolean>) () -> {
+                    «lookup.value»
+                    return Objects.isNull(«lookup.key»);
+                }).get()
+                '''
+            }
+            
             default:
                 generationError(exp)
         }
@@ -636,10 +679,10 @@ class Script2JavaGenerator {
                     case MULTIPLY: 'multiply'
                     case DIVIDE: 'divide'
                 }
-                '''new BigDecimal(String.valueOf(«exp.left.expressionText»)).«operandText»(new BigDecimal(String.valueOf(«exp.right.expressionText»)))'''
+                '''new BigDecimal(String.valueOf(left)).«operandText»(new BigDecimal(String.valueOf(right)))'''.wrapUndefined(exp.left.expressionText, exp.right.expressionText, "BigDecimal", "Object", "Object")
             }
             DecimalConstant: '''BigDecimal.valueOf(«exp.value.toString»)'''
-            DecimalOppositeExpression: '''«exp.expression.expressionText».negate()'''
+            DecimalOppositeExpression: '''left.negate()'''.wrapUndefined(exp.expression.expressionText, "BigDecimal", "BigDecimal")
             DecimalVariableReference: '''var_«exp.variableName».value'''
             DecimalSwitchExpression: '''(
                 «FOR switchCase : exp.cases SEPARATOR ':'»
@@ -649,7 +692,7 @@ class Script2JavaGenerator {
                 : («exp.defaultExpression.expressionText»)
                 )
             '''
-            DecimalAttribute: '''(new BigDecimal(«exp.objectExpression.lookupObjectExpression.key».getPayload().get("«exp.attributeName»").toString()))'''
+            DecimalAttribute: '''(new BigDecimal(left.toString()))'''.wrapUndefined('''«exp.objectExpression.lookupObjectExpression.key».getPayload().get("«exp.attributeName»")''', "BigDecimal", "Object")
             default:
                 generationError(exp)
         }
@@ -665,15 +708,15 @@ class Script2JavaGenerator {
                     case MULTIPLY: 'multiply'
                     case DIVIDE: 'divide'
                 }
-                '''«exp.left.expressionText».«operandText»(«exp.right.expressionText»)'''
+                '''left.«operandText»(right)'''.wrapUndefined(exp.left.expressionText, exp.right.expressionText, "BigInteger", "BigInteger", "BigInteger")
             }
             IntegerConstant: '''BigInteger.valueOf(«exp.value.toString»)'''
-            IntegerOppositeExpression: '''«exp.expression.expressionText».negate()'''
-            Length: '''BigInteger.valueOf(«exp.expression.expressionText».length())'''
+            IntegerOppositeExpression: '''left.negate()'''.wrapUndefined(exp.expression.expressionText, "BigInteger", "BigInteger")
+            Length: '''BigInteger.valueOf(left.length())'''.wrapUndefined(exp.expression.expressionText, "BigInteger", "String")
             IntegerVariableReference:
                 "var_" + exp.variable.name + ".value"
-            IntegerAttribute: '''(new BigInteger(«exp.objectExpression.lookupObjectExpression.key».getPayload().get("«exp.attributeName»").toString()))'''
-            RoundExpression: '''(«exp.expression.expressionText»).setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger()'''
+            IntegerAttribute: '''(new BigInteger(left.toString()))'''.wrapUndefined('''«exp.objectExpression.lookupObjectExpression.key».getPayload().get("«exp.attributeName»")''', "BigInteger", "Object")
+            RoundExpression: '''(left).setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger()'''.wrapUndefined(exp.expression.expressionText, "BigInteger", "BigDecimal")
             default:
                 generationError(exp)
         }
@@ -683,9 +726,9 @@ class Script2JavaGenerator {
         switch (expression) {
             StringConstant: '''"«expression.value»"'''
             StringVariableReference: '''var_«expression.variable.name».value'''
-            Concatenate: '''(«expression.left.expressionText» + «expression.right.expressionText»)'''
-            UpperCase: '''«expression.expression.expressionText».toUpperCase()'''
-            LowerCase: '''«expression.expression.expressionText».toLowerCase()'''
+            Concatenate: '''(left + right)'''.wrapUndefined(expression.left.expressionText, expression.right.expressionText, "String", "String", "String")
+            UpperCase: '''left.toUpperCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
+            LowerCase: '''left.toLowerCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
             StringAttribute: '''((String)«expression.objectExpression.lookupObjectExpression.key».getPayload().get("«expression.attributeName»"))'''
             default:
                 generationError(expression)
@@ -709,7 +752,7 @@ class Script2JavaGenerator {
         val singleThen = !(statement.ifBranch instanceof ScriptBlock)
         val singleElse = !(statement.elseBranch instanceof ScriptBlock) 
         '''
-            if («statement.condition.expressionText») 
+            if (Boolean.TRUE.equals(«statement.condition.expressionText»)) 
             «IF singleThen»{«ENDIF»
                 «statement.ifBranch.generateStatement»
             «IF singleThen»}«ENDIF»
@@ -727,6 +770,7 @@ class Script2JavaGenerator {
         '''
             while («statement.condition.expressionText»)
             «IF singleStatement»{«ENDIF»
+            «statement.statement.generateLog»
             «statement.statement.generateStatement»
             «IF singleStatement»}«ENDIF»
         '''
@@ -741,9 +785,11 @@ class Script2JavaGenerator {
                 
                 «IF action instanceof ScriptBlock»
                     «FOR actionStatement : action.statements»
+                        «actionStatement.generateLog»
                         «actionStatement.generateStatement»
                     «ENDFOR»
                 «ELSE»
+                    «action.generateLog»
                     «action.generateStatement»
                 «ENDIF»
             }
@@ -795,8 +841,13 @@ class Script2JavaGenerator {
             Container «containerName»;
             EReference «refName» = «s.key».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();            
             if (asmUtils.isMappedTransferObjectType(«s.key».clazz)) {
-            Payload «payloadName» = (Payload) dao.getNavigationResultAt(«s.key».uuid, ref_«randomUuid»).get(0); 
-             «containerName» = new Container(«refName».getEReferenceType(), «payloadName», (UUID) «payloadName».get(idProvider.getName()));
+                List<Payload> «payloadName»s = dao.getNavigationResultAt(«s.key».uuid, ref_«randomUuid»);
+                if («payloadName»s.isEmpty()) {
+                    «containerName» = null;
+                } else {
+                    Payload «payloadName» = «payloadName»s.get(0); 
+                    «containerName» = new Container(«refName».getEReferenceType(), «payloadName», (UUID) «payloadName».get(idProvider.getName()));
+                }
             } else {
                 Payload «payloadName» = (Payload)«s.key».getPayload().get("«exp.referenceName»");
                 «containerName» = new Container(«refName».getEReferenceType(), «payloadName», null);
@@ -1009,6 +1060,7 @@ class Script2JavaGenerator {
     def dispatch String generateStatement(ScriptBlock block) {
         '''{
             «FOR statement : block.statements»
+                «statement.generateLog»
                 «statement.generateStatement»
             «ENDFOR»
           }
