@@ -314,15 +314,17 @@ class Script2JavaGenerator {
 
     def dispatch String asPayload(NewCollection statement, boolean embedded) {
         '''
+            new HashSet<Payload>(
             «IF statement.elements.empty»
-                Payload.empty()
+                
             «ELSE»
-                new HashSet<>(Arrays.asList(
+            Arrays.asList(
                 «FOR element : statement.elements SEPARATOR ',' »
                     «element.asPayload(embedded)»
                 «ENDFOR»
-                ))
+            )
             «ENDIF»
+            )
         '''
     }
 
