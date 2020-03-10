@@ -87,6 +87,9 @@ import hu.blackbelt.judo.meta.script.operation.TypedOperationCall
 import hu.blackbelt.judo.meta.expression.logical.NegationExpression
 import hu.blackbelt.judo.meta.expression.logical.UndefinedAttributeComparison
 import hu.blackbelt.judo.meta.expression.logical.UndefinedNavigationComparison
+import hu.blackbelt.judo.meta.script.operation.BoundCollectionOperationCall
+import hu.blackbelt.judo.meta.script.operation.UnboundCollectionOperationCall
+import hu.blackbelt.judo.meta.script.operation.BoundObjectOperationCall
 
 class Script2JavaGenerator {
 
@@ -237,11 +240,24 @@ class Script2JavaGenerator {
                 
                 private void doApply(Payload exchange, Holder<Payload> outputHolder) {
                     «FOR input : script.inputs»
+                    «IF input.upperBound == 1»
                         Holder<Container> var_«input.name» = new Holder<>();
                         var_«input.name».value = new Container();
                         var_«input.name».value.payload = (Payload) exchange.get("«input.name»");
                         var_«input.name».value.uuid = (UUID) var_«input.name».value.payload.get(idProvider.getName());
                         var_«input.name».value.clazz = asmUtils.getClassByFQName("«getFqName(input.typeName.namespace, input.typeName.name).replaceSeparator»").get();
+                    «ELSE»
+                        Holder<List<Container>> var_«input.name» = new Holder<>();
+                        var_«input.name».value = new ArrayList<>();
+                        for (Object o : (Collection) exchange.get("«input.name»")) {
+                            Payload p = (Payload) o;
+                            Container c = new Container();
+                            c.payload = p;
+                            c.uuid = (UUID) p.get(idProvider.getName());
+                            c.clazz = asmUtils.getClassByFQName("«getFqName(input.typeName.namespace, input.typeName.name).replaceSeparator»").get();
+                            var_«input.name».value.add(c); 
+                        }
+                    «ENDIF»
                     «ENDFOR»
                     Holder<Container> var_this = new Holder<>();
                     var_this.value = new Container();
@@ -372,7 +388,7 @@ class Script2JavaGenerator {
             «IF embedded»
                 «text»
             «ELSE»
-                Payload.map("__identifier", «text».uuid)
+                «text».getPayload()
             «ENDIF»
         '''
     }
@@ -395,9 +411,9 @@ class Script2JavaGenerator {
 
     def dispatch String assignableText(ImmutableCollection exp) {
         val classFqName = getFqName(exp.elementName.namespace, exp.elementName.name).replaceSeparator;
-        val String randomUuid = UUID.randomUUID.toString.replaceAll("-", "");
-        val String payloadName = "payloads_" + randomUuid;
-        val String clazzName = "clazz_" + randomUuid;
+        val String uuid = uuid()
+        val String payloadName = "payloads_" + uuid;
+        val String clazzName = "clazz_" + uuid;
         '''
             ((Supplier<List<Container>>) () -> {
                 List<Container> result = new ArrayList<>();
@@ -425,9 +441,11 @@ class Script2JavaGenerator {
     def dispatch String assignableText(ScriptOperationCall operationCall) {
         val operationFqName = String.format("%s::%s#%s", operationCall.namespace, operationCall.name, operationCall.operationName).replaceSeparator
         val operationCallParam = operationCall.input
-        val uuid = uuid()        
+        val uuid = uuid()
+        val collection = operationCall instanceof BoundCollectionOperationCall || operationCall instanceof UnboundCollectionOperationCall
+        val returnType = collection ? "List<Container>" : "Container"         
         '''
-            ((Supplier<Container>) () -> {
+            ((Supplier<«returnType»>) () -> {
              Payload payload_«uuid» = Payload.empty();
             «IF operationCallParam !== null»                
                 payload_«uuid».put("«operationCallParam.name»", «operationCallParam.value.asPayload(false)»);
@@ -438,11 +456,22 @@ class Script2JavaGenerator {
             Map<String, Object> callResult_«uuid» = dispatcher.callOperation("«operationFqName»", payload_«uuid»);
             write();
             Payload result_«uuid» = Payload.asPayload(callResult_«uuid»);            
-            Container container_«uuid» = new Container();
+            «returnType» container_«uuid» = «IF collection»new ArrayList<>()«ELSE»new Container()«ENDIF»;
             «IF operationCall instanceof TypedOperationCall»
+                «IF !collection»
                 container_«uuid».payload = (Payload) result_«uuid».get("«operationCall.outputName»");
                 container_«uuid».uuid = (UUID) container_«uuid».payload.get("__identifier");
-                container_«uuid».clazz = asmUtils.getClassByFQName("«getFqName(operationCall.namespace, operationCall.name).replaceSeparator»").get();
+                container_«uuid».clazz = asmUtils.getClassByFQName("«getFqName(operationCall.typeName.namespace, operationCall.typeName.name).replaceSeparator»").get();
+                «ELSE»
+                    for (Object o_«uuid» : (Collection) result_«uuid».get("«operationCall.outputName»")) {
+                        Payload p_«uuid» = (Payload)o_«uuid»;
+                        Container c_«uuid» = new Container();
+                        c_«uuid».payload = p_«uuid»;
+                        c_«uuid».uuid = (UUID) c_«uuid».payload.get("__identifier");
+                        c_«uuid».clazz = asmUtils.getClassByFQName("«getFqName(operationCall.typeName.namespace, operationCall.typeName.name).replaceSeparator»").get();
+                        container_«uuid».add(c_«uuid»);
+                    }
+                «ENDIF»
             «ENDIF»
             return container_«uuid»;
             }).get()
@@ -523,22 +552,14 @@ class Script2JavaGenerator {
     }
 
     def dispatch String asPayload(ObjectVariableReference reference, boolean embedded) {
-        if (!embedded) {
-            '''Payload.map("__identifier", var_«reference.variable.name».value.uuid)'''
-        } else {
             '''var_«reference.variable.name».value.getPayload()'''
-        }
     }
     
     def dispatch String asPayload(CollectionVariableReference reference, boolean embedded) {
         '''
             var_«reference.variable.name».value.stream().map(
                     container ->
-            «IF !embedded»
-                Payload.map("__identifier", container.uuid)
-            «ELSE»
-                container.getPayload()
-            «ENDIF»
+            container.getPayload()
             ).collect(Collectors.toSet())
         '''
     }
@@ -569,7 +590,11 @@ class Script2JavaGenerator {
     }
     
     def dispatch String asPayload(ScriptOperationCall operationCall, boolean embedded) {
-        '''«operationCall.assignableText».payload'''
+        if (operationCall instanceof BoundCollectionOperationCall || operationCall instanceof UnboundCollectionOperationCall) {
+            '''«operationCall.assignableText».stream().map(container -> container.getPayload()).collect(Collectors.toSet())'''
+        } else {
+            '''«operationCall.assignableText».getPayload()'''
+        }
     }
 
     def dispatch String expressionText(ScriptExpressionReference exp) {
@@ -1059,7 +1084,7 @@ class Script2JavaGenerator {
     def dispatch String generateStatement(ScriptReturnStatement statement) {
         '''
             «IF statement.value !== null»
-            outputHolder.value = Payload.map(this.outputName, «statement.value.asPayload(true)»);
+            outputHolder.value = Payload.map(this.outputName, «statement.value.asPayload(false)»);
             «ENDIF» 
             return; 
         '''
