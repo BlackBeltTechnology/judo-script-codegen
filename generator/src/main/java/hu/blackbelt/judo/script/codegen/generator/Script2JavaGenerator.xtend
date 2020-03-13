@@ -136,6 +136,7 @@ class Script2JavaGenerator {
             import java.util.ArrayList;
             import java.util.Objects;
             import java.util.Map;
+            import java.util.Set;
             import java.util.Optional;
             import java.util.UUID;
             import java.time.OffsetDateTime;
@@ -148,154 +149,15 @@ class Script2JavaGenerator {
             import org.eclipse.emf.ecore.EClass;
             import org.eclipse.emf.ecore.EReference;
             
-            public class «operationBinding.operationName.generateClassName» implements Function<Payload, Payload> {
-            
-                private static class Holder<T> { T value; }
-            
-                private DAO dao;
-                private Dispatcher dispatcher;
-                private IdentifierProvider idProvider;
-                private AsmModel asmModel;
-                
-                private AsmUtils asmUtils;
-                
-                private String outputName;
-                private int outputLowerBound;
-                private int outputUpperBound;
+            public class «operationBinding.operationName.generateClassName» extends hu.blackbelt.judo.operation.utils.AbstractGeneratedScript {
             
                 public «operationBinding.operationName.generateClassName»() {}
 
                 private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger("hu.blackbelt.judo.script.generated."+«operationBinding.operationName.generateClassName».class.getName());            
                 
-                public void setDao(DAO dao) {
-                  this.dao = dao;
-                }
-                
-                public void setDispatcher(Dispatcher dispatcher) {
-                    this.dispatcher = dispatcher;
-                }
-            
-                public void setIdProvider(IdentifierProvider idProvider) {
-                    this.idProvider = idProvider;
-                }
-            
-                public void setAsmModel(AsmModel asmModel) {
-                    this.asmModel = asmModel;
-                    this.asmUtils = new AsmUtils(asmModel.getResourceSet());
-                }
-                
-                private long lastWrite = System.currentTimeMillis();
-                
-                private void write() { 
-                    lastWrite = System.currentTimeMillis();
-                }
-                
-                private boolean isMappedAttribute(EClass clazz, String name) {
-                    return clazz.getEAllAttributes().stream().filter(r -> Objects.equals(r.getName(), name))
-                    .findAny()
-                    .flatMap(asmUtils::getMappedAttribute)
-                    .isPresent()
-                    ;
-                }
-                
-                private boolean isMappedReference(EClass clazz, String name) {
-                    return clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), name))
-                    .findAny()
-                    .flatMap(asmUtils::getMappedReference)
-                    .isPresent();
-                }
-                
-                private Map<UUID, Map<EClass, Container>> containers = new HashMap<>();
-                
-                private void deleteContainer(UUID id) {                    
-                    containers.get(id).values().stream().forEach(Container::delete);
-                    containers.remove(id);
-                }
-                
-                private Container createContainer(EClass clazz, Payload payload) {
-                    Container result;
-                    if (payload == null) {
-                        result = new Container();
-                    } else {
-                        if (payload.containsKey("__identifier")) {
-                            UUID id = (UUID) payload.get("__identifier");
-                            if (!containers.containsKey(id)) {
-                                containers.put(id, new HashMap<>());
-                            }
-                            Map<EClass, Container> containerMap = containers.get(id);
-                            if (containerMap.containsKey(clazz)) {
-                                Container existingContainer = containerMap.get(clazz);
-                                existingContainer.updatePayload(payload);
-                                result = existingContainer;
-                            } else {
-                                result = new Container(clazz, payload);
-                                containerMap.put(clazz, result);
-                            }
-                        } else {
-                            result = new Container(clazz, payload);
-                        }
-                    }
-                    return result;
-                } 
-                
-                private class Container {
-                    private final Payload payload;
-                    private EClass clazz;
-                    private UUID uuid;
-                    private long lastRefresh;
-                    private boolean deleted;
-                    
-                    public Container(EClass clazz, Payload payload) {
-                        this.clazz = clazz;
-                        this.payload = payload;
-                        this.uuid = (UUID) payload.get(idProvider.getName());
-                    }
-                    public Container() {
-                        payload = null;
-                        clazz = null;
-                        uuid = null; 
-                    }
-                    
-                    public void delete() {
-                        deleted = true;
-                    }
-                    
-                    private void updatePayload(Payload newPayload) {
-                            for (String key : newPayload.keySet()) {
-                                payload.put(key, newPayload.get(key));
-                            }
-                            clazz.getEAllAttributes().stream()
-                                .map(a -> a.getName())
-                                .filter(n -> isMappedAttribute(clazz, n))
-                                .forEach(n -> { if (!newPayload.containsKey(n)) { payload.remove(n); } });
-                            clazz.getEAllReferences().stream()
-                                .map(a -> a.getName())
-                                .filter(n -> isMappedReference(clazz, n))
-                                .forEach(n -> { if (!newPayload.containsKey(n)) { payload.remove(n); } });                                
-                            log.debug(String.format("Payload %s merged as %s", newPayload, payload));
-                    }
-                    
-                    private Container refresh() {
-                        if (lastWrite >= lastRefresh) {
-                            if (uuid != null) {
-                                lastRefresh = System.currentTimeMillis();
-                                Payload newPayload = (Payload) dao.getByIdentifier(clazz, uuid).orElse(Payload.empty());
-                                updatePayload(newPayload);
-                            } else {
-                                
-                            }
-                        }
-                        return this;
-                    }
-                    
-                    private Payload getPayload() {
-                        if (deleted) { return Payload.empty(); } 
-                        else { return refresh().payload; }
-                    }
-                }
-                
                 @Override
                 public Payload apply(Payload exchange) {
+                    log.debug("Operation called with exchange: " + exchange);
                     Holder<Payload> outputHolder = new Holder<>();
                     doApply(exchange, outputHolder);
                     «IF script.output !== null»
@@ -412,7 +274,7 @@ class Script2JavaGenerator {
             '''
                 ((Supplier<Container>) () -> {        
                     EClass clazz_«randomUuid» = asmUtils.getClassByFQName("«fqName.replaceSeparator»").get();
-                    if (asmUtils.isMappedTransferObjectType(clazz_«randomUuid»)) {
+                    if (isMapped(clazz_«randomUuid»)) {
                         Payload payload_«randomUuid» = dao.create(clazz_«randomUuid»,
                         «IF newStatement.parameters.empty»
                             Payload.empty()
@@ -424,6 +286,7 @@ class Script2JavaGenerator {
                             )
                         «ENDIF»
                         );
+                        payload_«randomUuid».put("__toType", AsmUtils.getClassifierFQName(clazz_«randomUuid»));
                         «IF !newStatement.parameters.empty»
                             «FOR param : newStatement.parameters»
                                 if (!isMappedAttribute(clazz_«randomUuid», "«param.name»")) {
@@ -446,6 +309,7 @@ class Script2JavaGenerator {
                             «ENDFOR»
                             )
                         «ENDIF»;
+                        write();
                         return createContainer(clazz_«randomUuid», payload_«randomUuid»);
                     }
                 }).get()
@@ -506,7 +370,8 @@ class Script2JavaGenerator {
                 List<Container> result = new ArrayList<>();
                 EClass «clazzName» = asmUtils.getClassByFQName("«classFqName»").get();
                 List<Payload> «payloadName» = dao.getAllOf(«clazzName»);
-                for (Payload payload : «payloadName») { 
+                for (Payload payload : «payloadName») {
+                    payload.put("__toType", AsmUtils.getClassifierFQName(«clazzName»)); 
                     result.add(
                         createContainer(«clazzName», payload)
                 );
@@ -587,18 +452,27 @@ class Script2JavaGenerator {
         val String payloadName = "payloads_" + randomUuid;
         val String refName = "ref_" + randomUuid;
         '''
-            ((Supplier<List<Container>>) () -> {
-                List<Container> result = new ArrayList<>();
-            EReference «refName» = «from.key».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
-            List<Payload> «payloadName» = dao.getNavigationResultAt(«from.key».uuid, ref_«randomUuid»);
-            for (Payload payload : «payloadName») { 
-                result.add(
-                    createContainer(«refName».getEReferenceType(), payload)
-                );
-            }
-            return result;
-                
-            }).get()
+                ((Supplier<List<Container>>) () -> {
+                    List<Container> result = new ArrayList<>();
+                    EReference «refName» = «from.key».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
+                    List<Payload> «payloadName»;
+                    if (isMapped(«from.key».clazz)) {
+                        «payloadName» = dao.getNavigationResultAt(«from.key».uuid, ref_«randomUuid»);
+                    } else {
+                        log.debug(String.valueOf(«from.key».getPayload()));
+                        «payloadName» = 
+                            «from.key».getPayload().containsKey("«exp.referenceName»") ? 
+                                new ArrayList<>((Collection) «from.key».getPayload().get("«exp.referenceName»")) :
+                                new ArrayList<>()
+                        ;
+                    }
+                    for (Payload payload : «payloadName») { 
+                        result.add(
+                            createContainer(«refName».getEReferenceType(), payload)
+                        );
+                    }
+                    return result;
+                }).get()
         '''
     }
     
@@ -650,7 +524,7 @@ class Script2JavaGenerator {
             var_«reference.variable.name».value.stream().map(
                     container ->
             container.getPayload()
-            ).collect(Collectors.toSet())
+            ).filter(p -> !p.isEmpty()).collect(Collectors.toSet())
         '''
     }
 
@@ -969,7 +843,7 @@ class Script2JavaGenerator {
             «s.value»
             Container «containerName»;
             EReference «refName» = «s.key».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();            
-            if (asmUtils.isMappedTransferObjectType(«s.key».clazz)) {
+            if (isMapped(«s.key».clazz)) {
                 List<Payload> «payloadName»s = dao.getNavigationResultAt(«s.key».uuid, ref_«randomUuid»);
                 if («payloadName»s.isEmpty()) {
                     «containerName» = null;
@@ -1004,7 +878,7 @@ class Script2JavaGenerator {
                 val randomUuid = UUID.randomUUID.toString.replaceAll("-", "")
                 val lookupString = '''
                     Payload instance_«randomUuid»;
-                    if (asmUtils.isMappedTransferObjectType(«base».clazz)) {
+                    if (isMapped(«base».clazz)) {
                         instance_«randomUuid» = (Payload) dao.getByIdentifier(«base».clazz, «base».uuid).get();
                     } else {
                         instance_«randomUuid» = «base».getPayload();
@@ -1012,14 +886,14 @@ class Script2JavaGenerator {
                 '''
                 val updateString = '''
                     instance_«randomUuid».put("«attributeName»", «assignment.value.assignableText»);
-                    if (asmUtils.isMappedTransferObjectType(«base».clazz)) {
+                    if (isMapped(«base».clazz)) {
                         if (isMappedAttribute(«base».clazz, "«attributeName»")) {
                             «base».updatePayload(dao.update(«base».clazz, instance_«randomUuid»));
-                        write();
                         } else {
                             «base».updatePayload(instance_«randomUuid»);
                         }
                     }
+                    write();
                 '''
                 return '''
                     «baseString.value»
@@ -1034,41 +908,43 @@ class Script2JavaGenerator {
                         val uuid = uuid()
                         return '''
                             «refText.value.key»
-                            if (asmUtils.isMappedTransferObjectType(«refText.key».clazz)) {
+                            if (isMapped(«refText.key».clazz)) {
                                 dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «payload»);
-                                write();
                             } else {
                                 String refName_«uuid» = «refText.value.value».getName();
-                                «refText.key».getPayload().put(refName_«uuid», «payload»);
+                                «refText.key».getPayload().put(refName_«uuid», «asPayload(assignment.value, false)»);
                             }
+                            write();
                         '''
                     } else {
                         val uuid = uuid()
                         val loopVar = '''payload_«uuid»'''
                         return '''
-                            if (asmUtils.isMappedTransferObjectType(«refText.key».clazz)) {
+                            if (isMapped(«refText.key».clazz)) {
                                 «refText.value.key»
                                 for (Payload  «loopVar» : «payload») {
                                 dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «loopVar»);
-                                    write();
+                                write();
                                 }
                             } else {
                                 for (Payload  «loopVar» : «payload») {
-                                    «refText.key».getPayload().put(«refText.value.value».getName(), «payload»);
+                                    «refText.key».getPayload().put(«refText.value.value».getName(), «asPayload(assignment.value, false)»);
+                                    write();
                                 }
                             }
+                            
                         '''
                     }
                 } else {
                     val valueText = asIdCollection(assignment.value)
                     return '''
-                        if (asmUtils.isMappedTransferObjectType(«refText.key».clazz)) {
+                        if (isMapped(«refText.key».clazz)) {
                             «refText.value.key»
                             dao.setReference(«refText.value.value», «refText.key».uuid, «valueText»);
-                            write();
                         } else {
                             «refText.key».getPayload().put(«refText.value.value».getName(), «assignment.value.asPayload(false)»);
                         }
+                        write();
                     '''
                 }
             }
@@ -1093,9 +969,8 @@ class Script2JavaGenerator {
                 val uuid = uuid()
                 return '''
                     «refText.value.key»                
-                    if (asmUtils.isMappedTransferObjectType(«refText.key».clazz)) {
+                    if (isMapped(«refText.key».clazz)) {
                         «refText.key».updatePayload(dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «payload»));
-                        write();
                     } else {
                         String refName_«uuid» = «refText.value.value».getName();
                         if (!«refText.key».getPayload().containsKey(refName_«uuid»)) {
@@ -1103,6 +978,7 @@ class Script2JavaGenerator {
                         }
                         ((Collection)«refText.key».payload.get(refName_«uuid»)).add(«payload»);
                     }
+                    write();                    
                 '''
             } else {
                 val loopVar = '''payload_«uuid()»'''
@@ -1118,10 +994,9 @@ class Script2JavaGenerator {
             val valueText = asIdCollection(statement.value)
             val uuid = uuid()
             return '''
-                if (asmUtils.isMappedTransferObjectType(«refText.key».clazz)) {
+                if (isMapped(«refText.key».clazz)) {
                     «refText.value.key»
                     dao.addReferences(«refText.value.value», «refText.key».uuid, «valueText»);
-                    write();
                 } else {
                         String refName_«uuid» = «refText.value.value».getName();
                         if (!«refText.key».getPayload().containsKey(refName_«uuid»)) {
@@ -1129,6 +1004,7 @@ class Script2JavaGenerator {
                         }
                         ((Collection)«refText.key».payload.get(refName_«uuid»)).add(«asPayload(statement.value, true)»);
                 }
+                write();
             '''
         }
     }
@@ -1138,29 +1014,30 @@ class Script2JavaGenerator {
         val valueText = asIdCollection(statement.value)
         val uuid = uuid()
         '''
-            if (asmUtils.isMappedTransferObjectType(«refText.key».clazz)) {
+            if (isMapped(«refText.key».clazz)) {
             «refText.value.key»
             dao.removeReferences(«refText.value.value», «refText.key».uuid, «valueText»);
-            write();
             } else {
                 Payload payload_«uuid» = «asPayload(statement.value, true)»;
                 log.trace("Removing payload: " + payload_«uuid»);
                 String refName_«uuid» = «refText.value.value».getName();
                 ((Collection)«refText.key».getPayload().get(refName_«uuid»)).remove(payload_«uuid»);
             }
+            write();
+            
         '''
     }
 
     def dispatch String generateStatement(ScriptUnsetStatement unsetStatement) {
         val refText = (unsetStatement.reference as ScriptExpressionReference).addRemoveReferenceText
         '''
-            if (asmUtils.isMappedTransferObjectType(«refText.key».clazz)) {
+            if (isMapped(«refText.key».clazz)) {
             «refText.value.key»
             dao.unsetReference(«refText.value.value», «refText.key».uuid);
-            write();
             } else {
                 «refText.key».getPayload().remove(«refText.value.value».getName());
             }
+            write();
         '''
     }
 
@@ -1189,11 +1066,10 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateStatement(ScriptDeleteStatement statement) {
-        val base = statement.reference.toString
+        val uuid = uuid()
         '''
-            dao.delete(var_«base».value.clazz, var_«base».value.uuid);
-            deleteContainer(var_«base».value.uuid);
-            write();
+            Container c_«uuid» = «statement.reference.assignableText»;
+            super.deleteElement(c_«uuid»);
         '''
     }
 
