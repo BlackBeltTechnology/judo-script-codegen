@@ -41,26 +41,26 @@
 		  <repository location="https://nexus.judo.technology/repository/p2/epsilon-runtime-eclipse/1.2.2"/>
 	  </location>
 	  <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-		  <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression/1.0.0.20200316_232605_913bef0_1_0_beta1"/>
-		  <unit id="hu.blackbelt.judo.meta.expression.feature.feature.group" version="1.0.0.20200316_232605_913bef0_1_0_beta1"/>
-		  <unit id="hu.blackbelt.judo.meta.expression.adapter.asm.feature.feature.group" version="1.0.0.20200316_232605_913bef0_1_0_beta1"/>
-		  <unit id="hu.blackbelt.judo.meta.expression.builder.jql.feature.feature.group" version="1.0.0.20200316_232605_913bef0_1_0_beta1"/>
+		  <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression/1.0.0.20200319_195752_0f0eabf_1_0_beta1"/>
+		  <unit id="hu.blackbelt.judo.meta.expression.feature.feature.group" version="1.0.0.20200319_195752_0f0eabf_1_0_beta1"/>
+		  <unit id="hu.blackbelt.judo.meta.expression.adapter.asm.feature.feature.group" version="1.0.0.20200319_195752_0f0eabf_1_0_beta1"/>
+		  <unit id="hu.blackbelt.judo.meta.expression.builder.jql.feature.feature.group" version="1.0.0.20200319_195752_0f0eabf_1_0_beta1"/>
 	  </location>
       <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-        <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.0.20200316_233549_1a908f8_1_0_beta1"/>
-        <unit id="hu.blackbelt.judo.meta.script.feature.feature.group" version="1.0.0.20200316_233549_1a908f8_1_0_beta1"/>
+        <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.0.20200319_200810_a53753e_1_0_beta1"/>
+        <unit id="hu.blackbelt.judo.meta.script.feature.feature.group" version="1.0.0.20200319_200810_a53753e_1_0_beta1"/>
       </location>
       <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-          <unit id="hu.blackbelt.judo.meta.jql.feature.feature.group" version="1.0.0.20200316_230828_16226d5_1_0_beta1"/>
-          <repository location="https://nexus.judo.technology/repository/p2/judo-meta-jql/1.0.0.20200316_230828_16226d5_1_0_beta1"/>
+          <unit id="hu.blackbelt.judo.meta.jql.feature.feature.group" version="1.0.0.20200319_193807_35433d0_1_0_beta1"/>
+          <repository location="https://nexus.judo.technology/repository/p2/judo-meta-jql/1.0.0.20200319_193807_35433d0_1_0_beta1"/>
       </location>      
       <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-          <unit id="hu.blackbelt.judo.meta.asm.feature.feature.group" version="1.0.0.20200316_230812_a5481d4_1_0_beta1"/>
-          <repository location="https://nexus.judo.technology/repository/p2/judo-meta-asm/1.0.0.20200316_230812_a5481d4_1_0_beta1"/>
+          <unit id="hu.blackbelt.judo.meta.asm.feature.feature.group" version="1.0.0.20200319_193759_8111609_1_0_beta1"/>
+          <repository location="https://nexus.judo.technology/repository/p2/judo-meta-asm/1.0.0.20200319_193759_8111609_1_0_beta1"/>
       </location>      
       <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-          <unit id="hu.blackbelt.judo.meta.measure.feature.feature.group" version="1.0.0.20200316_231526_7a4056e_1_0_beta1"/>
-          <repository location="https://nexus.judo.technology/repository/p2/judo-meta-measure/1.0.0.20200316_231526_7a4056e_1_0_beta1"/>
+          <unit id="hu.blackbelt.judo.meta.measure.feature.feature.group" version="1.0.0.20200319_194527_b89d3f7_1_0_beta1"/>
+          <repository location="https://nexus.judo.technology/repository/p2/judo-meta-measure/1.0.0.20200319_194527_b89d3f7_1_0_beta1"/>
       </location>           
     </locations>
   <targetJRE path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-1.8"/>
