@@ -456,7 +456,7 @@ class Script2JavaGenerator {
                     List<Container> result = new ArrayList<>();
                     EReference «refName» = «from.key».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
                     List<Payload> «payloadName»;
-                    if (isMapped(«from.key».clazz)) {
+                    if (isMapped(«from.key».clazz) && isMappedReference(«from.key».clazz, «refName»)) {
                         «payloadName» = dao.getNavigationResultAt(«from.key».uuid, ref_«randomUuid»);
                     } else {
                         log.debug(String.valueOf(«from.key».getPayload()));
@@ -843,7 +843,7 @@ class Script2JavaGenerator {
             «s.value»
             Container «containerName»;
             EReference «refName» = «s.key».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();            
-            if (isMapped(«s.key».clazz)) {
+            if (isMapped(«s.key».clazz) && isMappedReference(«s.key».clazz, «refName».getName())) {
                 List<Payload> «payloadName»s = dao.getNavigationResultAt(«s.key».uuid, ref_«randomUuid»);
                 if («payloadName»s.isEmpty()) {
                     «containerName» = null;
@@ -908,7 +908,7 @@ class Script2JavaGenerator {
                         val uuid = uuid()
                         return '''
                             «refText.value.key»
-                            if (isMapped(«refText.key».clazz)) {
+                            if (isMapped(«refText.key».clazz) && isMappedReference(«refText.key».clazz, «refText.value.value».getName())) {
                                 dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «payload»);
                             } else {
                                 String refName_«uuid» = «refText.value.value».getName();
@@ -920,7 +920,7 @@ class Script2JavaGenerator {
                         val uuid = uuid()
                         val loopVar = '''payload_«uuid»'''
                         return '''
-                            if (isMapped(«refText.key».clazz)) {
+                            if (isMapped(«refText.key».clazz) && isMappedReference(«refText.key».clazz, «refText.value.value».getName())) {
                                 «refText.value.key»
                                 for (Payload  «loopVar» : «payload») {
                                 dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «loopVar»);
@@ -938,7 +938,7 @@ class Script2JavaGenerator {
                 } else {
                     val valueText = asIdCollection(assignment.value)
                     return '''
-                        if (isMapped(«refText.key».clazz)) {
+                        if (isMapped(«refText.key».clazz) && isMappedReference(«refText.key».clazz, «refText.value.value».getName())) {
                             «refText.value.key»
                             dao.setReference(«refText.value.value», «refText.key».uuid, «valueText»);
                         } else {
@@ -969,7 +969,7 @@ class Script2JavaGenerator {
                 val uuid = uuid()
                 return '''
                     «refText.value.key»                
-                    if (isMapped(«refText.key».clazz)) {
+                    if (isMapped(«refText.key».clazz) && isMappedReference(«refText.key».clazz, «refText.value.value».getName())) {
                         «refText.key».updatePayload(dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «payload»));
                     } else {
                         String refName_«uuid» = «refText.value.value».getName();
@@ -994,7 +994,7 @@ class Script2JavaGenerator {
             val valueText = asIdCollection(statement.value)
             val uuid = uuid()
             return '''
-                if (isMapped(«refText.key».clazz)) {
+                if (isMapped(«refText.key».clazz) && isMappedReference(«refText.key».clazz, «refText.value.value».getName())) {
                     «refText.value.key»
                     dao.addReferences(«refText.value.value», «refText.key».uuid, «valueText»);
                 } else {
@@ -1014,7 +1014,7 @@ class Script2JavaGenerator {
         val valueText = asIdCollection(statement.value)
         val uuid = uuid()
         '''
-            if (isMapped(«refText.key».clazz)) {
+            if (isMapped(«refText.key».clazz) && isMappedReference(«refText.key».clazz, «refText.value.value».getName())) {
             «refText.value.key»
             dao.removeReferences(«refText.value.value», «refText.key».uuid, «valueText»);
             } else {
@@ -1031,7 +1031,7 @@ class Script2JavaGenerator {
     def dispatch String generateStatement(ScriptUnsetStatement unsetStatement) {
         val refText = (unsetStatement.reference as ScriptExpressionReference).addRemoveReferenceText
         '''
-            if (isMapped(«refText.key».clazz)) {
+            if (isMapped(«refText.key».clazz) && isMappedReference(«refText.key».clazz, «refText.value.value».getName())) {
             «refText.value.key»
             dao.unsetReference(«refText.value.value», «refText.key».uuid);
             } else {
