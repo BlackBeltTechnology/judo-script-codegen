@@ -289,7 +289,7 @@ class Script2JavaGenerator {
                         payload_«randomUuid».put("__toType", AsmUtils.getClassifierFQName(clazz_«randomUuid»));
                         «IF !newStatement.parameters.empty»
                             «FOR param : newStatement.parameters»
-                                if (!isMappedAttribute(clazz_«randomUuid», "«param.name»")) {
+                                if (!isMappedAttribute(clazz_«randomUuid», "«param.name»") && !isMappedReference(clazz_«randomUuid», "«param.name»")) {
                                     payload_«randomUuid».put(«param.asPayload(embedded)»);
                                 }
                             «ENDFOR»
