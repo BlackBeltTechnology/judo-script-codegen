@@ -270,7 +270,7 @@ class Script2JavaGenerator {
     def String newStatementText(NewStatement newStatement, boolean embedded) {
         if (!embedded) {
             val fqName = getFqName(newStatement.namespace, newStatement.name);
-            val randomUuid = uuid()
+            val randomUuid = newUuid()
             '''
                 ((Supplier<Container>) () -> {        
                     EClass clazz_«randomUuid» = asmUtils.getClassByFQName("«fqName.replaceSeparator»").get();
@@ -289,7 +289,7 @@ class Script2JavaGenerator {
                         payload_«randomUuid».put("__toType", AsmUtils.getClassifierFQName(clazz_«randomUuid»));
                         «IF !newStatement.parameters.empty»
                             «FOR param : newStatement.parameters»
-                                if (!isMappedAttribute(clazz_«randomUuid», "«param.name»")) {
+                                if (!isMappedAttribute(clazz_«randomUuid», "«param.name»") && !isMappedReference(clazz_«randomUuid», "«param.name»")) {
                                     payload_«randomUuid».put(«param.asPayload(embedded)»);
                                 }
                             «ENDFOR»
@@ -329,7 +329,7 @@ class Script2JavaGenerator {
         }
     }
 
-    def uuid() {
+    def newUuid() {
         UUID.randomUUID.toString.replaceAll("-", "")
     }
 
@@ -362,7 +362,7 @@ class Script2JavaGenerator {
 
     def dispatch String assignableText(ImmutableCollection exp) {
         val classFqName = getFqName(exp.elementName.namespace, exp.elementName.name).replaceSeparator;
-        val String uuid = uuid()
+        val String uuid = newUuid()
         val String payloadName = "payloads_" + uuid;
         val String clazzName = "clazz_" + uuid;
         '''
@@ -393,7 +393,7 @@ class Script2JavaGenerator {
     def dispatch String assignableText(ScriptOperationCall operationCall) {
         val operationFqName = String.format("%s::%s#%s", operationCall.namespace, operationCall.name, operationCall.operationName).replaceSeparator
         val operationCallParam = operationCall.input
-        val uuid = uuid()
+        val uuid = newUuid()
         val collection = operationCall instanceof BoundCollectionOperationCall || operationCall instanceof UnboundCollectionOperationCall
         val returnType = collection ? "List<Container>" : "Container"         
         '''
@@ -450,25 +450,25 @@ class Script2JavaGenerator {
         var from = exp.objectExpression.lookupObjectExpression
         val String randomUuid = UUID.randomUUID.toString.replaceAll("-", "");
         val String payloadName = "payloads_" + randomUuid;
-        val String refName = "ref_" + randomUuid;
+        val String eRef = "ref_" + randomUuid;
         '''
                 ((Supplier<List<Container>>) () -> {
                     List<Container> result = new ArrayList<>();
-                    EReference «refName» = «from.key».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
+                    EReference «eRef» = «from.name».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
                     List<Payload> «payloadName»;
-                    if (isMapped(«from.key».clazz)) {
-                        «payloadName» = dao.getNavigationResultAt(«from.key».uuid, ref_«randomUuid»);
+                    if (isMapped(«from.name».clazz) && isMappedReference(«from.name».clazz, «eRef».getName())) {
+                        «payloadName» = dao.getNavigationResultAt(«from.name».uuid, ref_«randomUuid»);
                     } else {
-                        log.debug(String.valueOf(«from.key».getPayload()));
+                        log.debug(String.valueOf(«from.name».getPayload()));
                         «payloadName» = 
-                            «from.key».getPayload().containsKey("«exp.referenceName»") ? 
-                                new ArrayList<>((Collection) «from.key».getPayload().get("«exp.referenceName»")) :
+                            «from.name».getPayload().containsKey("«exp.referenceName»") ? 
+                                new ArrayList<>((Collection) «from.name».getPayload().get("«exp.referenceName»")) :
                                 new ArrayList<>()
                         ;
                     }
                     for (Payload payload : «payloadName») { 
                         result.add(
-                            createContainer(«refName».getEReferenceType(), payload)
+                            createContainer(«eRef».getEReferenceType(), payload)
                         );
                     }
                     return result;
@@ -480,8 +480,8 @@ class Script2JavaGenerator {
         var from = exp.lookupObjectExpression
         return '''
             ((Supplier<Container>) () -> {
-                «from.value»
-                return «from.key»;
+                «from.lookup»
+                return «from.name»;
             }).get()
         '''
     }
@@ -540,8 +540,8 @@ class Script2JavaGenerator {
         val lookup = lookup(objectNavigation);
         '''
             ((Supplier<Container>) () -> {
-                «lookup.value»
-                return «lookup.key»;
+                «lookup.lookup»
+                return «lookup.name»;
             }).get().getPayload()
         '''
     }
@@ -582,7 +582,7 @@ class Script2JavaGenerator {
     }
     
     def String wrapUndefined(CharSequence operation, String left, String right, String type, String leftType, String rightType) {
-        val uuid = uuid()
+        val uuid = newUuid()
         '''
         ((BiFunction<«leftType», «rightType», «type»>) (left_«uuid», right_«uuid») -> {
             return ((Objects.isNull(left_«uuid») || Objects.isNull(right_«uuid»)) ? null : («operation.toString().replaceAll("left", "left_"+uuid).replaceAll("right", "right_"+uuid)»)); 
@@ -591,7 +591,7 @@ class Script2JavaGenerator {
     }
     
         def String wrapUndefined(CharSequence operation, String left, String type, String leftType) {
-        val uuid = uuid()
+        val uuid = newUuid()
         '''
         ((Function<«leftType», «type»>) (left_«uuid») -> {
             return ((Objects.isNull(left_«uuid») ? null : («operation.toString().replaceAll("left", "left_"+uuid)»))); 
@@ -656,14 +656,14 @@ class Script2JavaGenerator {
                 '''(!(left))'''.wrapUndefined(exp.expression.expressionText, "Boolean", "Boolean")
             }
             UndefinedAttributeComparison: {
-                '''Objects.isNull(«exp.attributeSelector.objectExpression.lookupObjectExpression.key».getPayload().get("«exp.attributeSelector.attributeName»"))'''
+                '''Objects.isNull(«exp.attributeSelector.objectExpression.lookupObjectExpression.name».getPayload().get("«exp.attributeSelector.attributeName»"))'''
             }
             UndefinedNavigationComparison: {
                 val lookup = exp.objectNavigationExpression.lookupObjectExpression
                 '''
                 ((Supplier<Boolean>) () -> {
-                    «lookup.value»
-                    return Objects.isNull(«lookup.key»);
+                    «lookup.lookup»
+                    return Objects.isNull(«lookup.name»);
                 }).get()
                 '''
             }
@@ -695,7 +695,7 @@ class Script2JavaGenerator {
                 : («exp.defaultExpression.expressionText»)
                 )
             '''
-            DecimalAttribute: '''(new BigDecimal(left.toString()))'''.wrapUndefined('''«exp.objectExpression.lookupObjectExpression.key».getPayload().get("«exp.attributeName»")''', "BigDecimal", "Object")
+            DecimalAttribute: '''(new BigDecimal(left.toString()))'''.wrapUndefined('''«exp.objectExpression.lookupObjectExpression.name».getPayload().get("«exp.attributeName»")''', "BigDecimal", "Object")
             default:
                 generationError(exp)
         }
@@ -718,7 +718,7 @@ class Script2JavaGenerator {
             Length: '''BigInteger.valueOf(left.length())'''.wrapUndefined(exp.expression.expressionText, "BigInteger", "String")
             IntegerVariableReference:
                 "var_" + exp.variable.name + ".value"
-            IntegerAttribute: '''(new BigInteger(left.toString()))'''.wrapUndefined('''«exp.objectExpression.lookupObjectExpression.key».getPayload().get("«exp.attributeName»")''', "BigInteger", "Object")
+            IntegerAttribute: '''(new BigInteger(left.toString()))'''.wrapUndefined('''«exp.objectExpression.lookupObjectExpression.name».getPayload().get("«exp.attributeName»")''', "BigInteger", "Object")
             RoundExpression: '''(left).setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger()'''.wrapUndefined(exp.expression.expressionText, "BigInteger", "BigDecimal")
             default:
                 generationError(exp)
@@ -732,7 +732,7 @@ class Script2JavaGenerator {
             Concatenate: '''(left + right)'''.wrapUndefined(expression.left.expressionText, expression.right.expressionText, "String", "String", "String")
             UpperCase: '''left.toUpperCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
             LowerCase: '''left.toLowerCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
-            StringAttribute: '''((String)«expression.objectExpression.lookupObjectExpression.key».getPayload().get("«expression.attributeName»"))'''
+            StringAttribute: '''((String)«expression.objectExpression.lookupObjectExpression.name».getPayload().get("«expression.attributeName»"))'''
             default:
                 generationError(expression)
         }
@@ -798,9 +798,29 @@ class Script2JavaGenerator {
             }
         '''
     }
-
-    def Pair<String, Pair<String, String>> addRemoveReferenceText(ScriptReference ref) {
-        var Pair<String, String> base;
+    
+    static class ContainerLookup {
+        
+        val String lookup
+        val String name
+        
+        new(String lookup, String name) {
+            this.lookup = lookup
+            this.name = name
+        }
+    }
+    
+    static class ReferenceLookup {
+        val ContainerLookup container
+        val String ref
+        new (ContainerLookup container, String ref) {
+            this.container = container
+            this.ref = ref
+        }
+    }
+    
+    def ReferenceLookup addRemoveReferenceText(ScriptReference ref) {
+        var ContainerLookup base;
         var String referenceName
         switch (ref) {
             ScriptExpressionReference: {
@@ -819,32 +839,30 @@ class Script2JavaGenerator {
                 }
             }
         }
-        return base.key -> (
-            base.value ->
-            '''«base.key».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«referenceName»")).findAny().get()''');
+        return new ReferenceLookup(base, '''«base.name».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«referenceName»")).findAny().get()''');
 
     }
 
-    def Pair<String, String> lookup(ObjectNavigationExpression exp) {
-        var Pair<String, String> s;
+    def ContainerLookup lookup(ObjectNavigationExpression exp) {
+        var ContainerLookup s;
         var String result = "";
         if (exp.objectExpression instanceof ObjectNavigationExpression) {
             s = lookup(exp.objectExpression as ObjectNavigationExpression)
-            result += s.value;
+            result += s.lookup;
         } else {
             var containerName = exp.objectExpression.variableName;
-            s = "var_" + containerName + ".value" -> "";
+            s = new ContainerLookup("", "var_" + containerName + ".value");
         }
-        val String randomUuid = uuid();
+        val String randomUuid = newUuid();
         var String containerName = "container_" + randomUuid
         val String payloadName = "payload_" + randomUuid;
         val String refName = "ref_" + randomUuid;
         result = '''
-            «s.value»
+            «s.lookup»
             Container «containerName»;
-            EReference «refName» = «s.key».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();            
-            if (isMapped(«s.key».clazz)) {
-                List<Payload> «payloadName»s = dao.getNavigationResultAt(«s.key».uuid, ref_«randomUuid»);
+            EReference «refName» = «s.name».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();            
+            if (isMapped(«s.name».clazz) && isMappedReference(«s.name».clazz, «refName».getName())) {
+                List<Payload> «payloadName»s = dao.getNavigationResultAt(«s.name».uuid, ref_«randomUuid»);
                 if («payloadName»s.isEmpty()) {
                     «containerName» = null;
                 } else {
@@ -852,11 +870,11 @@ class Script2JavaGenerator {
                     «containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
                 }
             } else {
-                Payload «payloadName» = (Payload)«s.key».getPayload().get("«exp.referenceName»");
+                Payload «payloadName» = (Payload)«s.name».getPayload().get("«exp.referenceName»");
                 «containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
             }
         '''
-        return containerName -> result;
+        return new ContainerLookup(result, containerName);
     }
 
     def lookupObjectExpression(ObjectExpression exp) {
@@ -864,7 +882,7 @@ class Script2JavaGenerator {
             return lookup(exp)
         }
         if (exp instanceof ObjectVariableReference) {
-            return "var_" + exp.variableName + ".value" -> ""
+            return new ContainerLookup("", "var_" + exp.variableName + ".value")
         }
     }
 
@@ -873,62 +891,64 @@ class Script2JavaGenerator {
             val expression = (assignment.reference as ScriptExpressionReference).expression;
             if (expression instanceof AttributeSelector) {
                 val attributeName = expression.attributeName
-                val baseString = expression.objectExpression.lookupObjectExpression
-                val base = baseString.key
+                val containerLookup = expression.objectExpression.lookupObjectExpression
+                val containerName = containerLookup.name
                 val randomUuid = UUID.randomUUID.toString.replaceAll("-", "")
                 val lookupString = '''
                     Payload instance_«randomUuid»;
-                    if (isMapped(«base».clazz)) {
-                        instance_«randomUuid» = (Payload) dao.getByIdentifier(«base».clazz, «base».uuid).get();
+                    if (isMapped(«containerName».clazz)) {
+                        instance_«randomUuid» = (Payload) dao.getByIdentifier(«containerName».clazz, «containerName».uuid).get();
                     } else {
-                        instance_«randomUuid» = «base».getPayload();
+                        instance_«randomUuid» = «containerName».getPayload();
                     }
                 '''
                 val updateString = '''
                     instance_«randomUuid».put("«attributeName»", «assignment.value.assignableText»);
-                    if (isMapped(«base».clazz)) {
-                        if (isMappedAttribute(«base».clazz, "«attributeName»")) {
-                            «base».updatePayload(dao.update(«base».clazz, instance_«randomUuid»));
+                    if (isMapped(«containerName».clazz)) {
+                        if (isMappedAttribute(«containerName».clazz, "«attributeName»")) {
+                            «containerName».updatePayload(dao.update(«containerName».clazz, instance_«randomUuid»));
                         } else {
-                            «base».updatePayload(instance_«randomUuid»);
+                            «containerName».updatePayload(instance_«randomUuid»);
                         }
                     }
                     write();
                 '''
                 return '''
-                    «baseString.value»
+                    «containerLookup.lookup»
                     «lookupString»
                     «updateString»
                 '''
             } else if (expression instanceof ReferenceSelector) {
-                val refText = assignment.reference.addRemoveReferenceText
+                val refLookup = assignment.reference.addRemoveReferenceText
                 if (assignment.value instanceof NewStatement || assignment.value instanceof NewCollection) {
                     val payload = asPayload(assignment.value, true);
                     if (assignment.value instanceof NewStatement) {
-                        val uuid = uuid()
+                        val uuid = newUuid()
                         return '''
-                            «refText.value.key»
-                            if (isMapped(«refText.key».clazz)) {
-                                dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «payload»);
+                            «refLookup.container.lookup»
+                            if (isMapped(«refLookup.container.name».clazz) && isMappedReference(«refLookup.container.name».clazz, «refLookup.ref».getName())) {
+                                dao.createNavigationInstanceAt(«refLookup.container.name».uuid, «refLookup.ref», «payload»);
                             } else {
-                                String refName_«uuid» = «refText.value.value».getName();
-                                «refText.key».getPayload().put(refName_«uuid», «asPayload(assignment.value, false)»);
+                                String refName_«uuid» = «refLookup.ref».getName();
+                                «refLookup.container.name».getPayload().put(refName_«uuid», «asPayload(assignment.value, false)»);
                             }
                             write();
                         '''
                     } else {
-                        val uuid = uuid()
+                        val uuid = newUuid()
                         val loopVar = '''payload_«uuid»'''
                         return '''
-                            if (isMapped(«refText.key».clazz)) {
-                                «refText.value.key»
+                            if (isMapped(«refLookup.container.name».clazz) && isMappedReference(«refLookup.container.name».clazz, «refLookup.ref».getName())) {
+                                «refLookup.container.lookup»
                                 for (Payload  «loopVar» : «payload») {
-                                dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «loopVar»);
+                                dao.createNavigationInstanceAt(«refLookup.container.name».uuid, «refLookup.ref», «loopVar»);
                                 write();
                                 }
                             } else {
-                                for (Payload  «loopVar» : «payload») {
-                                    «refText.key».getPayload().put(«refText.value.value».getName(), «asPayload(assignment.value, false)»);
+                                String refName_«uuid» = «refLookup.ref».getName();
+                                «refLookup.container.name».payload.put(refName_«uuid», new HashSet<Payload>());
+                                for (Payload  «loopVar» : «asPayload(assignment.value, false)») {
+                                    ((Collection)«refLookup.container.name».getPayload().get(refName_«uuid»)).add(«loopVar»);
                                     write();
                                 }
                             }
@@ -938,11 +958,11 @@ class Script2JavaGenerator {
                 } else {
                     val valueText = asIdCollection(assignment.value)
                     return '''
-                        if (isMapped(«refText.key».clazz)) {
-                            «refText.value.key»
-                            dao.setReference(«refText.value.value», «refText.key».uuid, «valueText»);
+                        if (isMapped(«refLookup.container.name».clazz) && isMappedReference(«refLookup.container.name».clazz, «refLookup.ref».getName())) {
+                            «refLookup.container.lookup»
+                            dao.setReference(«refLookup.ref», «refLookup.container.name».uuid, «valueText»);
                         } else {
-                            «refText.key».getPayload().put(«refText.value.value».getName(), «assignment.value.asPayload(false)»);
+                            «refLookup.container.name».getPayload().put(«refLookup.ref».getName(), «assignment.value.asPayload(false)»);
                         }
                         write();
                     '''
@@ -964,45 +984,56 @@ class Script2JavaGenerator {
         }
         val refText = statement.reference.addRemoveReferenceText
         if (statement.value instanceof NewStatement || statement.value instanceof NewCollection) {
-            val payload = asPayload(statement.value, true)
             if (statement.value instanceof NewStatement) {
-                val uuid = uuid()
+                val uuid = newUuid()
                 return '''
-                    «refText.value.key»                
-                    if (isMapped(«refText.key».clazz)) {
-                        «refText.key».updatePayload(dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «payload»));
+                    «refText.container.lookup»                
+                    if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
+                        «refText.container.name».updatePayload(dao.createNavigationInstanceAt(«refText.container.name».uuid, «refText.ref», «asPayload(statement.value, true)»));
                     } else {
-                        String refName_«uuid» = «refText.value.value».getName();
-                        if (!«refText.key».getPayload().containsKey(refName_«uuid»)) {
-                            «refText.key».payload.put(refName_«uuid», new HashSet<Payload>());
+                        String refName_«uuid» = «refText.ref».getName();
+                        if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
+                            «refText.container.name».payload.put(refName_«uuid», new HashSet<Payload>());
                         }
-                        ((Collection)«refText.key».payload.get(refName_«uuid»)).add(«payload»);
+                        ((Collection)«refText.container.name».payload.get(refName_«uuid»)).add(«asPayload(statement.value, false)»);
                     }
                     write();                    
                 '''
             } else {
-                val loopVar = '''payload_«uuid()»'''
+                val uuid = newUuid()
+                val loopVar = '''payload_«newUuid()»'''
                 return '''
-                    «refText.value.key»
-                    for (Payload  «loopVar» : «payload») {
-                    «refText.key».updatePayload(dao.createNavigationInstanceAt(«refText.key».uuid, «refText.value.value», «loopVar»));
-                        write();
+                    if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
+                        «refText.container.lookup»
+                        for (Payload  «loopVar» : «asPayload(statement.value, true)») {
+                            «refText.container.name».updatePayload(dao.createNavigationInstanceAt(«refText.container.name».uuid, «refText.ref», «loopVar»));
+                            write();
+                        }
+                    } else {
+                        String refName_«uuid» = «refText.ref».getName();
+                        if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
+                                «refText.container.name».payload.put(refName_«uuid», new HashSet<Payload>());
+                        }                        
+                        for (Payload  «loopVar» : «asPayload(statement.value, false)») {
+                                ((Collection)«refText.container.name».payload.get(refName_«uuid»)).add(«loopVar»);
+                                write();
+                        }
                     }
                 '''
             }
         } else {
             val valueText = asIdCollection(statement.value)
-            val uuid = uuid()
+            val uuid = newUuid()
             return '''
-                if (isMapped(«refText.key».clazz)) {
-                    «refText.value.key»
-                    dao.addReferences(«refText.value.value», «refText.key».uuid, «valueText»);
+                if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
+                    «refText.container.lookup»
+                    dao.addReferences(«refText.ref», «refText.container.name».uuid, «valueText»);
                 } else {
-                        String refName_«uuid» = «refText.value.value».getName();
-                        if (!«refText.key».getPayload().containsKey(refName_«uuid»)) {
-                            «refText.key».payload.put(refName_«uuid», new HashSet<Payload>());
+                        String refName_«uuid» = «refText.ref».getName();
+                        if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
+                            «refText.container.name».payload.put(refName_«uuid», new HashSet<Payload>());
                         }
-                        ((Collection)«refText.key».payload.get(refName_«uuid»)).add(«asPayload(statement.value, true)»);
+                        ((Collection)«refText.container.name».payload.get(refName_«uuid»)).add(«asPayload(statement.value, true)»);
                 }
                 write();
             '''
@@ -1012,16 +1043,16 @@ class Script2JavaGenerator {
     def dispatch String generateStatement(RemoveStatement statement) {
         val refText = statement.reference.addRemoveReferenceText
         val valueText = asIdCollection(statement.value)
-        val uuid = uuid()
+        val uuid = newUuid()
         '''
-            if (isMapped(«refText.key».clazz)) {
-            «refText.value.key»
-            dao.removeReferences(«refText.value.value», «refText.key».uuid, «valueText»);
+            if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
+            «refText.container.lookup»
+            dao.removeReferences(«refText.ref», «refText.container.name».uuid, «valueText»);
             } else {
                 Payload payload_«uuid» = «asPayload(statement.value, true)»;
                 log.trace("Removing payload: " + payload_«uuid»);
-                String refName_«uuid» = «refText.value.value».getName();
-                ((Collection)«refText.key».getPayload().get(refName_«uuid»)).remove(payload_«uuid»);
+                String refName_«uuid» = «refText.ref».getName();
+                ((Collection)«refText.container.name».getPayload().get(refName_«uuid»)).remove(payload_«uuid»);
             }
             write();
             
@@ -1031,11 +1062,11 @@ class Script2JavaGenerator {
     def dispatch String generateStatement(ScriptUnsetStatement unsetStatement) {
         val refText = (unsetStatement.reference as ScriptExpressionReference).addRemoveReferenceText
         '''
-            if (isMapped(«refText.key».clazz)) {
-            «refText.value.key»
-            dao.unsetReference(«refText.value.value», «refText.key».uuid);
+            if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
+            «refText.container.lookup»
+            dao.unsetReference(«refText.ref», «refText.container.name».uuid);
             } else {
-                «refText.key».getPayload().remove(«refText.value.value».getName());
+                «refText.container.name».getPayload().remove(«refText.ref».getName());
             }
             write();
         '''
@@ -1066,7 +1097,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateStatement(ScriptDeleteStatement statement) {
-        val uuid = uuid()
+        val uuid = newUuid()
         '''
             Container c_«uuid» = «statement.reference.assignableText»;
             super.deleteElement(c_«uuid»);
