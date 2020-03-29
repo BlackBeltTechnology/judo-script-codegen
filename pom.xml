@@ -115,8 +115,8 @@
         <epsilon-runtime-eclipse-version>1.2.2</epsilon-runtime-eclipse-version>
         <judo-meta-asm-version>1.0.0.20200319_193759_8111609_1_0_beta1</judo-meta-asm-version>
         <judo-meta-measure-version>1.0.0.20200319_194527_b89d3f7_1_0_beta1</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.0.20200319_195752_0f0eabf_1_0_beta1</judo-meta-expression-version>
-        <judo-meta-script-version>1.0.0.20200319_200810_a53753e_1_0_beta1</judo-meta-script-version> 
+        <judo-meta-expression-version>1.0.0.20200327_100513_9f9397b_1_0_beta1</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.0.20200329_004924_9c1ff76_1_0_beta1</judo-meta-script-version> 
         <judo-meta-jql-version>1.0.0.20200319_193807_35433d0_1_0_beta1</judo-meta-jql-version>
         <judo-meta-psm-version>1.0.0.20200319_174543_23d04ba_1_0_beta1</judo-meta-psm-version>
 	</properties>
