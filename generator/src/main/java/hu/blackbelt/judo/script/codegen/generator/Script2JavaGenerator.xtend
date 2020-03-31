@@ -920,9 +920,10 @@ class Script2JavaGenerator {
                 '''
             } else if (expression instanceof ReferenceSelector) {
                 val refLookup = assignment.reference.addRemoveReferenceText
-                if (assignment.value instanceof NewStatement || assignment.value instanceof NewCollection) {
-                    val payload = asPayload(assignment.value, true);
-                    if (assignment.value instanceof NewStatement) {
+                if ((assignment.value instanceof ScriptExpressionReference) && 
+                    ((assignment.value as ScriptExpressionReference).expression instanceof NewStatement || (assignment.value as ScriptExpressionReference).expression instanceof NewCollection)) {
+                    val payload = asPayload((assignment.value as ScriptExpressionReference).expression, true);
+                    if ((assignment.value as ScriptExpressionReference).expression instanceof NewStatement) {
                         val uuid = newUuid()
                         return '''
                             «refLookup.container.lookup»
@@ -983,8 +984,9 @@ class Script2JavaGenerator {
             }
         }
         val refText = statement.reference.addRemoveReferenceText
-        if (statement.value instanceof NewStatement || statement.value instanceof NewCollection) {
-            if (statement.value instanceof NewStatement) {
+        if ((statement.value instanceof ScriptExpressionReference) && 
+            ((statement.value as ScriptExpressionReference).expression instanceof NewStatement || (statement.value as ScriptExpressionReference).expression instanceof NewCollection)) {
+            if ((statement.value as ScriptExpressionReference).expression instanceof NewStatement) {
                 val uuid = newUuid()
                 return '''
                     «refText.container.lookup»                
