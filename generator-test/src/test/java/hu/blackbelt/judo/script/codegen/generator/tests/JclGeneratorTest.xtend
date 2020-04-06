@@ -16,8 +16,8 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
-import org.slf4j.LoggerFactory
 import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class JclGeneratorTest {
@@ -36,27 +36,27 @@ class JclGeneratorTest {
                 new File("src/test/model/measure.model")).uri(URI.createURI("urn:test.judo-meta-measure")).build());
         val expressionModelResourceSupport = ExpressionModelResourceSupport.expressionModelResourceSupportBuilder().uri(
             URI.createURI("urn:test.judo-meta-expression")).build();
-        val modelAdapter = new AsmScriptExpressionModelAdapter(asmModelResourceSupport.getResourceSet(),
-            measureModelResourceSupport.getResourceSet());
-        val expressionBuilder = new JqlExpressionBuilder(modelAdapter, expressionModelResourceSupport.getResource());
+        val modelAdapter = new AsmScriptExpressionModelAdapter(
+            asmModelResourceSupport.getResourceSet(), measureModelResourceSupport.getResourceSet());
+        val expressionBuilder = new JqlExpressionBuilder(modelAdapter, expressionModelResourceSupport.resource)
         scriptBuilder = new JclScriptBuilder(expressionBuilder, new AsmScriptModelAdapter(modelAdapter));
     }
 
     def void generate(CharSequence body) {
         var generator = new Script2JavaGenerator;
-        val typeName = ExpressionBuilders.newTypeNameBuilder().withName("Order").withNamespace("northwind::_default_transferobjecttypes::entities").
-            build;
+        val typeName = ExpressionBuilders.newTypeNameBuilder().withName("Order").withNamespace(
+            "northwind::_default_transferobjecttypes::entities").build;
         val binding = BindingBuilders.newOperationBindingBuilder().withTypeName(typeName).withOperationName(
             "_createCustomer").build();
         val script = scriptBuilder.createScript(body.toString, typeName, "_createCustomer")
         val generatedText = generator.generate(script, binding);
         logger.debug(generatedText)
     }
-    
+
     @Test
     def void testOperationCall() {
         '''
-           var northwind::entities::Customer result = this._createCustomer()
+            var northwind::entities::Customer result = this._createCustomer()
         '''.generate
     }
 
@@ -105,12 +105,12 @@ class JclGeneratorTest {
             )
         '''.generate
     }
-    
+
     @Test
     def void assignEmbeddedSingle() {
         '''
             var northwind::services::OrderInfo oi = new northwind::services::OrderInfo();
-            oi.comments = new northwind::services::Comment(note = 'commentText')
+            oi.comments += new northwind::services::Comment(note = 'commentText')
         '''.generate
     }
 
@@ -128,7 +128,7 @@ class JclGeneratorTest {
             var northwind::services::OrderInfo[] orders2 = new northwind::services::OrderInfo[] { new northwind::services::OrderInfo() }
         '''.generate
     }
-    
+
     @Test
     def void testHeadTail() {
         '''
@@ -136,14 +136,14 @@ class JclGeneratorTest {
             var northwind::services::OrderInfo order = orders1!sort()!head()
         '''.generate
     }
-    
+
     @Test
     def void testCollectionSelectAll() {
         '''
             var northwind::entities::Order[] orders1 = northwind::entities::Order
         '''.generate
     }
-    
+
     @Test
     def void testForSelectAll() {
         '''
@@ -206,7 +206,7 @@ class JclGeneratorTest {
             products = products2
         '''.generate
     }
-    
+
     @Test
     def void testAssignNavigation() {
         '''
@@ -296,7 +296,7 @@ class JclGeneratorTest {
             while (i != j) { j = j+1 }
         '''.generate
     }
-    
+
     @Test
     def void testArithmeticTypeChange() {
         '''
@@ -345,14 +345,14 @@ class JclGeneratorTest {
             return product
         '''.generate
     }
-    
+
     @Test
     def void testReturnNew() {
         '''
             return new northwind::services::CategoryInfo()
         '''.generate
     }
-    
+
     @Test
     def void testReturnObjectNavigation() {
         '''
@@ -360,25 +360,25 @@ class JclGeneratorTest {
             return product.category
         '''.generate
     }
-    
+
     @Test
     def void testReturnCollection() {
         '''
-        var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
-        var northwind::services::ProductInfo[] products
-        products = category.products
-        return products
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
+            var northwind::services::ProductInfo[] products
+            products = category.products
+            return products
         '''.generate
     }
-    
+
     @Test
     def void testReturnCollectionNavigation() {
         '''
-        var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
-        return category.products
+            var northwind::services::CategoryInfo category = new northwind::services::CategoryInfo()
+            return category.products
         '''.generate
     }
-    
+
     @Test
     def void testReturnIf() {
         '''
@@ -389,7 +389,7 @@ class JclGeneratorTest {
             }
         '''.generate
     }
-    
+
     @Test
     def void testReferenceNavigation() {
         '''
