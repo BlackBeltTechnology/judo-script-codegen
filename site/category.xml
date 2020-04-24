@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <site>
-   <feature id="hu.blackbelt.judo.script.codegen.feature" version="1.0.0.qualifier">
+   <feature id="hu.blackbelt.judo.script.codegen.feature" version="1.1.0.qualifier">
       <category name="judo_script_codegen_generator"/>
    </feature>
    <category-def name="judo_script_codegen_generator" label="Judo Script Codegen Generator">

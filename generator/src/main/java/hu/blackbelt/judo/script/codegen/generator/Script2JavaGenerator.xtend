@@ -62,7 +62,6 @@ import hu.blackbelt.judo.meta.expression.variable.TimestampVariable
 import hu.blackbelt.judo.meta.expression.variable.Variable
 import hu.blackbelt.judo.meta.script.AddStatement
 import hu.blackbelt.judo.meta.script.AssignStatement
-import hu.blackbelt.judo.meta.script.Assignable
 import hu.blackbelt.judo.meta.script.CallStatement
 import hu.blackbelt.judo.meta.script.NewCollection
 import hu.blackbelt.judo.meta.script.NewStatement
@@ -75,11 +74,9 @@ import hu.blackbelt.judo.meta.script.ScriptDeleteStatement
 import hu.blackbelt.judo.meta.script.ScriptExpressionReference
 import hu.blackbelt.judo.meta.script.ScriptForStatement
 import hu.blackbelt.judo.meta.script.ScriptIfStatement
-import hu.blackbelt.judo.meta.script.ScriptReference
 import hu.blackbelt.judo.meta.script.ScriptReturnStatement
 import hu.blackbelt.judo.meta.script.ScriptStatement
 import hu.blackbelt.judo.meta.script.ScriptUnsetStatement
-import hu.blackbelt.judo.meta.script.ScriptVariableReference
 import hu.blackbelt.judo.meta.script.ScriptWhileStatement
 import hu.blackbelt.judo.meta.script.binding.OperationBinding
 import hu.blackbelt.judo.meta.script.immutable.ImmutableAwareCollectionExpression
@@ -102,14 +99,6 @@ class Script2JavaGenerator {
 
     def generatePackageName(TypeName typeName) {
         (typeName.namespace.replaceAll("::", ".") + "." + typeName.name).toLowerCase
-    }
-
-    def String getFqName(String namespace, String name) {
-        '''«namespace»::«name»'''
-    }
-
-    def String replaceSeparator(String fqName) {
-        fqName.replaceAll("::", ".")
     }
 
     def generate(Script script, OperationBinding operationBinding) {
@@ -161,7 +150,7 @@ class Script2JavaGenerator {
                         «IF input.upperBound == 1»
                             Holder<Container> var_«input.name» = new Holder<>();
                             var_«input.name».value = create«IF input.isImmutable»Immutable«ENDIF»Container(
-                            asmUtils.getClassByFQName("«getFqName(input.typeName.namespace, input.typeName.name).replaceSeparator»").get(),
+                            asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(),
                             (Payload) exchange.get("«input.name»"));
                         «ELSE»
                             Holder<List<Container>> var_«input.name» = new Holder<>();
@@ -169,7 +158,7 @@ class Script2JavaGenerator {
                             for (Object o : (Collection) exchange.get("«input.name»")) {
                                 Payload p = (Payload) o;
                                 Container c = create«IF input.isImmutable»Immutable«ENDIF»Container(
-                                asmUtils.getClassByFQName("«getFqName(input.typeName.namespace, input.typeName.name).replaceSeparator»").get(),
+                                asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(),
                                 p);
                                 var_«input.name».value.add(c); 
                             }
@@ -180,7 +169,7 @@ class Script2JavaGenerator {
                     «IF script.thisInstance !== null»
                         if (exchange != null && exchange.get("__this") != null) {
                             var_this.value = createContainer(
-                            asmUtils.getClassByFQName("«getFqName(script.thisInstance.typeName.namespace, script.thisInstance.typeName.name).replaceSeparator»").get(),
+                            asmUtils.getClassByFQName(super.getFqName("«script.thisInstance.typeName.namespace»", "«script.thisInstance.typeName.name»")).get(),
                             (Payload)exchange.get("__this"));
                         }
                     «ENDIF»
@@ -209,16 +198,8 @@ class Script2JavaGenerator {
         '''log.debug("«statement.toString.replaceAll('"', '\\"').replaceAll('\n', ' ')»");''' + "\n"
     }
 
-    def dispatch String referenceText(ScriptReference scriptReference) {
-        scriptReference.toString
-    }
-
-    def dispatch String referenceText(ScriptExpressionReference scriptExpressionReference) {
+    def String referenceText(ScriptExpressionReference scriptExpressionReference) {
         scriptExpressionReference.expression.expressionText
-    }
-
-    def dispatch String referenceText(ScriptVariableReference variableReference) {
-        "var_" + variableReference.variable.toString + ".value"
     }
 
     def dispatch String asPayload(NewStatementParameter parameter, boolean embedded) {
@@ -246,11 +227,11 @@ class Script2JavaGenerator {
 
     def String newStatementText(NewStatement newStatement, boolean embedded) {
         if (!embedded) {
-            val fqName = getFqName(newStatement.namespace, newStatement.name);
+            val fqName = '''super.getFqName("«newStatement.namespace»", "«newStatement.name»")''';
             val randomUuid = newUuid()
             '''
                 ((Supplier<Container>) () -> {        
-                    EClass clazz_«randomUuid» = asmUtils.getClassByFQName("«fqName.replaceSeparator»").get();
+                    EClass clazz_«randomUuid» = asmUtils.getClassByFQName(«fqName»).get();
                     if (isMapped(clazz_«randomUuid»)) {
                         Payload payload_«randomUuid» = dao.create(clazz_«randomUuid»,
                         «IF newStatement.parameters.empty»
@@ -338,29 +319,9 @@ class Script2JavaGenerator {
     }
 
     def dispatch String assignableText(ImmutableCollection exp) {
-        val classFqName = getFqName(exp.elementName.namespace, exp.elementName.name).replaceSeparator;
-        val String uuid = newUuid()
-        val String payloadName = "payloads_" + uuid;
-        val String clazzName = "clazz_" + uuid;
-        '''
-            ((Supplier<List<Container>>) () -> {
-                List<Container> result = new ArrayList<>();
-                EClass «clazzName» = asmUtils.getClassByFQName("«classFqName»").get();
-                List<Payload> «payloadName» = dao.getAllOf(«clazzName»);
-                for (Payload payload : «payloadName») {
-                    payload.put(TO_TYPE, AsmUtils.getClassifierFQName(«clazzName»)); 
-                    result.add(
-                        createContainer(«clazzName», payload)
-                );
-            }
-            return result;
-            }).get()
-        '''
-
-    }
-
-    def dispatch String assignableText(Assignable assignable) {
-        generationError(assignable)
+    	'''
+    		super.containersForAll("«exp.elementName.namespace»", "«exp.elementName.name»")
+    	'''
     }
 
     def dispatch String assignableText(Expression expression) {
@@ -368,8 +329,8 @@ class Script2JavaGenerator {
     }
 
     def dispatch String assignableText(ScriptOperationCall operationCall) {
-        val operationFqName = String.format("%s::%s#%s", operationCall.namespace, operationCall.name,
-            operationCall.operationName).replaceSeparator
+        val operationFqName = '''super.replaceSeparator(String.format("%s::%s#%s", "«operationCall.namespace»", "«operationCall.name»",
+            "«operationCall.operationName»"))'''
         val operationCallParam = operationCall.input
         val uuid = newUuid()
         val collection = operationCall instanceof BoundCollectionOperationCall ||
@@ -384,21 +345,21 @@ class Script2JavaGenerator {
             «IF operationCall instanceof BoundOperationCall /* add this' id */»                
                 payload_«uuid».put(IDENTIFIER, «operationCall.subject.asPayload(false)».get(IDENTIFIER));
             «ENDIF»           
-            Map<String, Object> callResult_«uuid» = dispatcher.callOperation("«operationFqName»", payload_«uuid»);
+            Map<String, Object> callResult_«uuid» = dispatcher.callOperation(«operationFqName», payload_«uuid»);
             write();           
             «returnType» container_«uuid»;
             «IF operationCall instanceof TypedOperationCall»
                 Payload result_«uuid» = Payload.asPayload(callResult_«uuid»);
                 «IF !collection»
                     container_«uuid» = createContainer(
-                    asmUtils.getClassByFQName("«getFqName(operationCall.typeName.namespace, operationCall.typeName.name).replaceSeparator»").get(),
+                    asmUtils.getClassByFQName(super.getFqName("«operationCall.typeName.namespace»", "«operationCall.typeName.name»")).get(),
                     (Payload) result_«uuid».get("«operationCall.outputName»"));
                 «ELSE»
                     container_«uuid» = new ArrayList<>();
                     for (Object o_«uuid» : (Collection) result_«uuid».get("«operationCall.outputName»")) {
                         Payload p_«uuid» = (Payload)o_«uuid»;
                         Container c_«uuid» = createContainer(
-                        asmUtils.getClassByFQName("«getFqName(operationCall.typeName.namespace, operationCall.typeName.name).replaceSeparator»").get(),
+                        asmUtils.getClassByFQName(super.getFqName("«operationCall.typeName.namespace»", "«operationCall.typeName.name»")).get(),
                         p_«uuid»);
                         container_«uuid».add(c_«uuid»);
                     }
@@ -415,6 +376,7 @@ class Script2JavaGenerator {
 
     def dispatch String assignableText(ObjectSelectorExpression exp) {
         switch (exp.operator) {
+        	case ANY: return '''«exp.collectionExpression.assignableText».get(0)'''
             case HEAD: return '''«exp.collectionExpression.assignableText».get(0)'''
             default: return exp.collectionExpression.assignableText
         }
@@ -477,10 +439,6 @@ class Script2JavaGenerator {
 
     def dispatch String assignableText(ScriptExpressionReference reference) {
         reference.expression.assignableText
-    }
-
-    def dispatch String assignableText(ScriptVariableReference reference) {
-        reference.variable.expressionText
     }
 
     def dispatch String expressionText(Expression expression) {
@@ -806,7 +764,7 @@ class Script2JavaGenerator {
     def dispatch String generateStatement(ScriptForStatement statement) {
         val action = statement.statement;
         '''
-            for (Container var_«statement.variable.name»_value : «statement.references.assignableText») {
+            for (Container var_«statement.variable.name»_value : «statement.reference.assignableText») {
                 Holder<Container> var_«statement.variable.name» = new Holder<>();
                 var_«statement.variable.name».value = var_«statement.variable.name»_value;
                 
@@ -854,7 +812,7 @@ class Script2JavaGenerator {
         }
     }
 
-    def ReferenceLookup addRemoveReferenceText(ScriptReference ref) {
+    def ReferenceLookup addRemoveReferenceText(ScriptExpressionReference ref) {
         var ContainerLookup base;
         var String referenceName
         switch (ref) {
@@ -1119,7 +1077,7 @@ class Script2JavaGenerator {
         '''
     }
 
-    def String asIdCollection(Assignable assignable) {
+    def String asIdCollection(ScriptExpressionReference assignable) {
         val assignableText = assignable.assignableText;
         var collection = false
         if (assignable instanceof ScriptExpressionReference) {

@@ -4,7 +4,7 @@
     <groupId>hu.blackbelt.judo.script</groupId>
     <artifactId>hu.blackbelt.judo.script.codegen</artifactId>
 	<packaging>pom</packaging>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.1.0-SNAPSHOT</version>
 
 	<name>Judo :: Script</name>
 
@@ -115,8 +115,8 @@
         <epsilon-runtime-eclipse-version>1.2.2</epsilon-runtime-eclipse-version>
         <judo-meta-asm-version>1.0.0.20200319_170715_c25fe12_develop</judo-meta-asm-version>
         <judo-meta-measure-version>1.0.0.20200319_171617_08a456f_develop</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.1.20200409_103159_afe6621_develop</judo-meta-expression-version>
-        <judo-meta-script-version>1.0.1.20200406_122441_1010031_develop</judo-meta-script-version> 
+        <judo-meta-expression-version>1.0.1.20200414_113730_99ee410_develop</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.1.20200421_140339_1c6ab57_develop</judo-meta-script-version> 
         <judo-meta-jql-version>1.0.1.20200403_152428_8c86f5e_develop</judo-meta-jql-version>
         <judo-meta-psm-version>1.1.0.20200403_150418_aede6d3_develop</judo-meta-psm-version>
 	</properties>
