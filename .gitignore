@@ -54,3 +54,4 @@ local.properties
 wercker.env
 /**/.wercker
 /**/xtend-gen
+.settings
