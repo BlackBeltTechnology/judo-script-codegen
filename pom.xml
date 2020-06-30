@@ -94,7 +94,7 @@
 		<osgi-utils-version>1.0.10</osgi-utils-version>
 		<bouncycastle-karaf-features-version>1.61.2</bouncycastle-karaf-features-version>
 		<tinybundles-karaf-features-version>1.0.0</tinybundles-karaf-features-version>
-		<google-karaf-features-version>1.0.5</google-karaf-features-version>
+		<google-karaf-features-version>1.0.6</google-karaf-features-version>
 		<eclipse-emf-karaf-features-version>1.0.1</eclipse-emf-karaf-features-version>
 		<eclipse-epsilon-karaf-features-version>1.0.3</eclipse-epsilon-karaf-features-version>
 		<eclipse-xtext-karaf-features-version>1.0.2</eclipse-xtext-karaf-features-version>
@@ -106,12 +106,12 @@
 		<log4j.configuration>log4j.properties</log4j.configuration>
 
         <epsilon-runtime-eclipse-version>1.2.2</epsilon-runtime-eclipse-version>
-        <judo-meta-asm-version>1.1.0.20200619_161113_927157f_develop</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.0.20200619_154219_0665452_develop</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.1.20200625_183239_4fc64ff_feature_JNG_1484_fix_expression_builder_and_model_adapter</judo-meta-expression-version>
-        <judo-meta-script-version>1.0.1.20200626_103346_91e2557_feature_JNG_1484_fix_expression_builder_and_model_adapter</judo-meta-script-version>
-        <judo-meta-jql-version>1.0.1.20200619_161236_570d40a_develop</judo-meta-jql-version>
-        <judo-meta-psm-version>1.1.0.20200619_155646_34c22b5_develop</judo-meta-psm-version>
+        <judo-meta-asm-version>1.1.0.20200630_013620_4eb0b43_develop</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.0.20200630_014254_d7bdaac_develop</judo-meta-measure-version>
+        <judo-meta-expression-version>1.0.1.20200630_020239_546d239_develop</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.1.20200630_023317_6c93873_develop</judo-meta-script-version>
+        <judo-meta-jql-version>1.0.1.20200630_013651_8437b63_develop</judo-meta-jql-version>
+        <judo-meta-psm-version>1.1.0.20200629_201844_9705490_develop</judo-meta-psm-version>
 	</properties>
 
 	<build>
