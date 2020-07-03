@@ -10,7 +10,8 @@
 		<version>1.1.0-SNAPSHOT</version>
 		<relativePath>..</relativePath>
 	</parent>
-	<artifactId>hu.blackbelt.judo.script.codegen.generator.test</artifactId>
+	<artifactId>hu.blackbelt.judo.script.codegen.generator.test
+	</artifactId>
 
 	<name>Judo :: Script :: Codegen :: Generator :: Test</name>
 	<description>Judo Script Codegen Generator Test</description>
@@ -40,7 +41,6 @@
 		<dependency>
 			<groupId>hu.blackbelt.judo.script</groupId>
 			<artifactId>hu.blackbelt.judo.script.codegen.generator</artifactId>
-			<version>${project.version}</version>
 			<scope>test</scope>
 		</dependency>
 
@@ -106,19 +106,29 @@
 			<artifactId>org.eclipse.jdt.debug</artifactId>
 			<version>3.10.1</version>
 		</dependency>
-		
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-log4j12</artifactId>
-            <version>${slf4j-version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-api</artifactId>
-            <version>${slf4j-version}</version>
-            <scope>test</scope>
-        </dependency>
 
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-log4j12</artifactId>
+			<version>${slf4j-version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>${slf4j-version}</version>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-api</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-engine</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 </project>

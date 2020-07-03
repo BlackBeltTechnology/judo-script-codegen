@@ -50,7 +50,7 @@ class JclGeneratorTest {
             "_createCustomer").build();
         val script = scriptBuilder.createScript(body.toString, typeName, "_createCustomer")
         val generatedText = generator.generate(script, binding);
-        logger.debug(generatedText)
+        logger.info(generatedText)
     }
 
     @Test
@@ -420,6 +420,15 @@ class JclGeneratorTest {
             var northwind::services::ProductInfo product = new northwind::services::ProductInfo()
             product.category = category
             unset product.category
+        '''.generate
+    }
+    
+    @Test
+    def void testUnsetAttribute() {
+        '''
+            var northwind::services::ProductInfo product = new northwind::services::ProductInfo()
+            product.productName = 'productName'
+            unset product.productName
         '''.generate
     }
 

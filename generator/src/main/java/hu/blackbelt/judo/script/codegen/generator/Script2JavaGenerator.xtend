@@ -88,6 +88,7 @@ import hu.blackbelt.judo.meta.script.operation.TypedOperationCall
 import hu.blackbelt.judo.meta.script.operation.UnboundCollectionOperationCall
 import java.util.UUID
 import org.slf4j.LoggerFactory
+import hu.blackbelt.judo.meta.expression.DataExpression
 
 class Script2JavaGenerator {
 
@@ -814,26 +815,30 @@ class Script2JavaGenerator {
     def ReferenceLookup addRemoveReferenceText(ScriptExpressionReference ref) {
         var ContainerLookup base;
         var String referenceName
-        switch (ref) {
-            ScriptExpressionReference: {
-                val exp = ref.expression;
-                switch (exp) {
-                    CollectionNavigationFromObjectExpression: {
-                        referenceName = exp.referenceName
-                        base = lookupObjectExpression(exp.objectExpression)
-                    }
-                    ObjectNavigationExpression: {
-                        referenceName = exp.referenceName
-                        base = lookupObjectExpression(exp.objectExpression)
-                    }
-                    default:
-                        generationError(exp)
-                }
+        val exp = ref.expression;
+        var ReferenceLookup result;
+        switch (exp) {
+            AttributeSelector: {
+                referenceName = exp.attributeName
+                base = lookupObjectExpression(exp.objectExpression)
+                result = new ReferenceLookup(base, '''«base.name».clazz.getEAllAttributes().stream().filter(r -> Objects.equals(r.getName(), "«referenceName»")).findAny().get()''');
             }
+            CollectionNavigationFromObjectExpression: {
+                referenceName = exp.referenceName
+                base = lookupObjectExpression(exp.objectExpression)
+                result = new ReferenceLookup(base, '''«base.name».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«referenceName»")).findAny().get()''');
+                
+            }
+            ObjectNavigationExpression: {
+                referenceName = exp.referenceName
+                base = lookupObjectExpression(exp.objectExpression)
+                result = new ReferenceLookup(base, '''«base.name».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«referenceName»")).findAny().get()''');
+                
+            }
+            default:
+                generationError(exp)
         }
-        return new ReferenceLookup(
-            base, '''«base.name».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«referenceName»")).findAny().get()''');
-
+        return result;
     }
 
     def ContainerLookup lookup(ObjectNavigationExpression exp) {
@@ -893,31 +898,9 @@ class Script2JavaGenerator {
             if (expression instanceof AttributeSelector) {
                 val attributeName = expression.attributeName
                 val containerLookup = expression.objectExpression.lookupObjectExpression
-                val containerName = containerLookup.name
-                val randomUuid = UUID.randomUUID.toString.replaceAll("-", "")
-                val lookupString = '''
-                    Payload instance_«randomUuid»;
-                    if (isMapped(«containerName».clazz)) {
-                        instance_«randomUuid» = (Payload) dao.getByIdentifier(«containerName».clazz, «containerName».getId()).get();
-                    } else {
-                        instance_«randomUuid» = «containerName».getPayload();
-                    }
-                '''
-                val updateString = '''
-                    instance_«randomUuid».put("«attributeName»", «assignment.value.assignableText»);
-                    if (isMapped(«containerName».clazz)) {
-                        if (isMappedAttribute(«containerName».clazz, "«attributeName»")) {
-                            «containerName».updatePayload(dao.update(«containerName».clazz, instance_«randomUuid»));
-                        } else {
-                            «containerName».updatePayload(instance_«randomUuid»);
-                        }
-                    }
-                    write();
-                '''
                 return '''
                     «containerLookup.lookup»
-                    «lookupString»
-                    «updateString»
+                    super.updateAttribute(«containerLookup.name», "«attributeName»", «assignment.value.assignableText»);
                 '''
             } else if (expression instanceof ReferenceSelector) {
                 val refLookup = assignment.reference.addRemoveReferenceText
@@ -1064,14 +1047,23 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateStatement(ScriptUnsetStatement unsetStatement) {
-        val refText = (unsetStatement.reference as ScriptExpressionReference).addRemoveReferenceText
+        val reference = unsetStatement.reference as ScriptExpressionReference
+        val refText = reference.addRemoveReferenceText
         '''
-            if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
             «refText.container.lookup»
-            dao.unsetReference(«refText.ref», «refText.container.name».getId());
-            } else {
-                «refText.container.name».getPayload().remove(«refText.ref».getName());
-            }
+            «IF reference.expression instanceof DataExpression»
+                if (isMapped(«refText.container.name».clazz) && isMappedAttribute(«refText.container.name».clazz, «refText.ref».getName())) {            
+                    super.updateAttribute(«refText.container.name», «refText.ref».getName(), null);
+                } else {
+                    «refText.container.name».getPayload().remove(«refText.ref».getName());
+                }
+            «ELSE»
+                if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
+                    dao.unsetReference(«refText.ref», «refText.container.name».getId());
+                } else {
+                    «refText.container.name».getPayload().remove(«refText.ref».getName());
+                }
+            «ENDIF»            
             write();
         '''
     }

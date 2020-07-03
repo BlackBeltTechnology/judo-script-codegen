@@ -88,7 +88,8 @@
 		<emf-mapping-ecore2xml>2.11.0</emf-mapping-ecore2xml>
 		<epsilon-version>1.5.1</epsilon-version>
 		<slf4j-version>1.7.2</slf4j-version>
-
+        <junit-version>5.6.2</junit-version>
+        
 		<!-- Pax exam dependencies -->
 		<karaf-version>4.2.6</karaf-version>
 		<osgi-utils-version>1.0.10</osgi-utils-version>
@@ -496,7 +497,15 @@
                 <version>${xtext-version}</version>
                 <type>pom</type>
                 <scope>import</scope>
-            </dependency>			
+            </dependency>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit-version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+                        
 		</dependencies>
 	</dependencyManagement>
 
@@ -516,18 +525,6 @@
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<version>1.18.12</version>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-api</artifactId>
-			<version>5.3.2</version>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-engine</artifactId>
-			<version>5.3.2</version>
-			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>com.jcabi</groupId>
