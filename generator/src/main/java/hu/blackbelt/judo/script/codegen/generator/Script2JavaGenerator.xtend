@@ -468,21 +468,13 @@ class Script2JavaGenerator {
         '''
     }
 
-    def dispatch String asPayload(CollectionNavigationFromObjectExpression collectionNavigation, boolean embedded) {
+    def dispatch String asPayload(CollectionExpression collectionNavigation, boolean embedded) {
         val containerList = collectionNavigation.assignableText
         '''
             «containerList».stream().map(container -> container.getPayload()).collect(Collectors.toSet())                
         '''
     }
     
-    def dispatch String asPayload(CollectionNavigationFromCollectionExpression collectionNavigation, boolean embedded) {
-        val containerList = collectionNavigation.assignableText
-        '''
-            «containerList».stream().map(container -> container.getPayload()).collect(Collectors.toSet()) 
-        '''
-    }
-    
-
     def dispatch String asPayload(ImmutableCollection collection, boolean embedded) {
         val containerList = collection.assignableText
         '''
