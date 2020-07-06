@@ -89,6 +89,7 @@ import hu.blackbelt.judo.meta.script.operation.UnboundCollectionOperationCall
 import java.util.UUID
 import org.slf4j.LoggerFactory
 import hu.blackbelt.judo.meta.expression.DataExpression
+import hu.blackbelt.judo.meta.expression.collection.CollectionNavigationFromCollectionExpression
 
 class Script2JavaGenerator {
 
@@ -154,7 +155,7 @@ class Script2JavaGenerator {
                             asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(),
                             (Payload) exchange.get("«input.name»"));
                         «ELSE»
-                            Holder<List<Container>> var_«input.name» = new Holder<>();
+                            Holder<Collection<Container>> var_«input.name» = new Holder<>();
                             var_«input.name».value = new ArrayList<>();
                             for (Object o : (Collection) exchange.get("«input.name»")) {
                                 Payload p = (Payload) o;
@@ -308,8 +309,8 @@ class Script2JavaGenerator {
 
     def dispatch String assignableText(NewCollection newCollection) {
         '''
-            ((Supplier<List<Container>>) () -> { 
-                List<Container> result = new ArrayList<>();
+            ((Supplier<Collection<Container>>) () -> { 
+                Collection<Container> result = new ArrayList<>();
                 «FOR elem : newCollection.elements»
                     result.add(«elem.assignableText»);
                 «ENDFOR»
@@ -335,7 +336,7 @@ class Script2JavaGenerator {
         val uuid = newUuid()
         val collection = operationCall instanceof BoundCollectionOperationCall ||
             operationCall instanceof UnboundCollectionOperationCall
-        val returnType = collection ? "List<Container>" : "Container"
+        val returnType = collection ? "Collection<Container>" : "Container"
         '''
             ((Supplier<«returnType»>) () -> {
              Payload payload_«uuid» = Payload.empty();
@@ -376,8 +377,8 @@ class Script2JavaGenerator {
 
     def dispatch String assignableText(ObjectSelectorExpression exp) {
         switch (exp.operator) {
-            case ANY: return '''«exp.collectionExpression.assignableText».get(0)'''
-            case HEAD: return '''«exp.collectionExpression.assignableText».get(0)'''
+            case ANY: return '''«exp.collectionExpression.assignableText».iterator().next()'''
+            case HEAD: return '''«exp.collectionExpression.assignableText».iterator().next()'''
             default: return exp.collectionExpression.assignableText
         }
 
@@ -386,34 +387,16 @@ class Script2JavaGenerator {
     def dispatch String assignableText(SortExpression exp) {
         '''«exp.collectionExpression.assignableText».stream().sorted((c1, c2) -> c1.getId().compareTo(c2.getId())).collect(Collectors.toList())'''
     }
+    
+    def dispatch String assignableText(CollectionNavigationFromCollectionExpression exp) {
+        val baseAssignable = assignableText(exp.collectionExpression); 
+        return '''super.containersFromNavigation(«baseAssignable», "«exp.referenceName»")'''
+    }
 
     def dispatch String assignableText(CollectionNavigationFromObjectExpression exp) {
         var from = exp.objectExpression.lookupObjectExpression
-        val String randomUuid = UUID.randomUUID.toString.replaceAll("-", "");
-        val String payloadName = "payloads_" + randomUuid;
-        val String eRef = "ref_" + randomUuid;
         '''
-            ((Supplier<List<Container>>) () -> {
-                List<Container> result = new ArrayList<>();
-                EReference «eRef» = «from.name».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
-                List<Payload> «payloadName»;
-                if (isMapped(«from.name».clazz) && isMappedReference(«from.name».clazz, «eRef».getName())) {
-                    «payloadName» = dao.getNavigationResultAt(«from.name».getId(), ref_«randomUuid»);
-                } else {
-                    log.debug(String.valueOf(«from.name».getPayload()));
-                    «payloadName» = 
-                        «from.name».getPayload().containsKey("«exp.referenceName»") ? 
-                            new ArrayList<>((Collection) «from.name».getPayload().get("«exp.referenceName»")) :
-                            new ArrayList<>()
-                    ;
-                }
-                for (Payload payload : «payloadName») { 
-                    result.add(
-                        createContainer(«eRef».getEReferenceType(), payload)
-                    );
-                }
-                return result;
-            }).get()
+            super.containersFromNavigation(«from.name», "«exp.referenceName»")
         '''
     }
 
@@ -491,6 +474,14 @@ class Script2JavaGenerator {
             «containerList».stream().map(container -> container.getPayload()).collect(Collectors.toSet())                
         '''
     }
+    
+    def dispatch String asPayload(CollectionNavigationFromCollectionExpression collectionNavigation, boolean embedded) {
+        val containerList = collectionNavigation.assignableText
+        '''
+            «containerList».stream().map(container -> container.getPayload()).collect(Collectors.toSet()) 
+        '''
+    }
+    
 
     def dispatch String asPayload(ImmutableCollection collection, boolean embedded) {
         val containerList = collection.assignableText
@@ -846,7 +837,6 @@ class Script2JavaGenerator {
                 base = lookupObjectExpression(exp.objectExpression)
                 result = new ReferenceLookup(
                     base, '''«base.name».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«referenceName»")).findAny().get()''');
-
             }
             ObjectNavigationExpression: {
                 referenceName = exp.referenceName
@@ -1175,7 +1165,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateDeclaration(CollectionVariable variable) {
-        '''Holder<List<Container>> var_«variable.name»= new Holder<>();'''
+        '''Holder<Collection<Container>> var_«variable.name»= new Holder<>();'''
     }
 
     def dispatch String generateDeclaration(TimestampVariable variable) {
