@@ -1030,6 +1030,13 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateStatement(RemoveStatement statement) {
+        if (statement.reference instanceof ScriptExpressionReference) {
+            var ref = statement.reference as ScriptExpressionReference
+            if (ref.expression instanceof CollectionVariableReference) {
+                val varName = "var_" + (ref.expression as CollectionVariableReference).variableName + ".value";
+                return '''«varName».remove(«statement.value.assignableText»);'''
+            }
+        }        
         val refText = statement.reference.addRemoveReferenceText
         val valueText = asIdCollection(statement.value)
         val uuid = newUuid()
