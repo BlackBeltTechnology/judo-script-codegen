@@ -6,9 +6,9 @@
 	<packaging>pom</packaging>
     <version>1.1.0-SNAPSHOT</version>
 
-	<name>Judo :: Script</name>
+	<name>Judo :: Script Codegen</name>
 
-	<description>Judo Script Parent</description>
+	<description>Judo Script Codegen Parent</description>
 
 	<url>http://github.com/${project-repositoryId}</url>
 
@@ -67,7 +67,7 @@
 
 		<maven.compiler.source>1.8</maven.compiler.source>
 		<maven.compiler.target>1.8</maven.compiler.target>
-		<tycho-version>1.4.0</tycho-version>
+		<tycho-version>1.7.0</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
 		<!-- Xtend / Xcore -->
@@ -109,8 +109,8 @@
         <epsilon-runtime-eclipse-version>1.2.2</epsilon-runtime-eclipse-version>
         <judo-meta-asm-version>1.1.0.20200730_120436_2d4c8e9_develop</judo-meta-asm-version>
         <judo-meta-measure-version>1.0.0.20200730_121243_b5021b0_develop</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.1.20200730_122623_b6f8242_develop</judo-meta-expression-version>
-        <judo-meta-script-version>1.0.1.20200730_124053_f1bb721_develop</judo-meta-script-version>
+        <judo-meta-expression-version>1.0.1.20200731_145047_f1bb501_feature_JNG_1475_PsmJqlExtractor</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.1.20200731_150742_6063ba6_feature_JNG_1475_ModelAdapterRefactor</judo-meta-script-version>
         <judo-meta-jql-version>1.0.1.20200730_120503_5dc3fb9_develop</judo-meta-jql-version>
         <judo-meta-psm-version>1.1.0.20200729_134732_6890b78_develop</judo-meta-psm-version>
 	</properties>
