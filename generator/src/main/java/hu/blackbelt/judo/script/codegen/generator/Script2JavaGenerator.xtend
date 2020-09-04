@@ -90,6 +90,8 @@ import java.util.UUID
 import org.slf4j.LoggerFactory
 import hu.blackbelt.judo.meta.expression.DataExpression
 import hu.blackbelt.judo.meta.expression.collection.CollectionNavigationFromCollectionExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateVariableReference
+import hu.blackbelt.judo.meta.expression.temporal.TimestampVariableReference
 
 class Script2JavaGenerator {
 
@@ -377,8 +379,8 @@ class Script2JavaGenerator {
 
     def dispatch String assignableText(ObjectSelectorExpression exp) {
         switch (exp.operator) {
-            case ANY: return '''«exp.collectionExpression.assignableText».iterator().next()'''
-            case HEAD: return '''«exp.collectionExpression.assignableText».iterator().next()'''
+            case ANY: return '''functionRunner.any(«exp.collectionExpression.assignableText»)'''
+            case HEAD: return '''functionRunner.head(«exp.collectionExpression.assignableText»)'''
             default: return exp.collectionExpression.assignableText
         }
 
@@ -498,6 +500,9 @@ class Script2JavaGenerator {
     def dispatch String expressionText(TimestampExpression exp) {
         switch (exp) {
             TimestampConstant: '''OffsetDateTime.parse("«exp.value»")"'''
+            TimestampVariableReference: {
+                "var_" + exp.variableName + ".value"
+            }                        
             default:
                 generationError(exp)
         }
@@ -506,6 +511,9 @@ class Script2JavaGenerator {
     def dispatch String expressionText(DateExpression exp) {
         switch (exp) {
             DateConstant: '''new Date(«exp.value.time»)'''
+            DateVariableReference: {
+                "var_" + exp.variableName + ".value"
+            }            
             default:
                 generationError(exp)
         }
