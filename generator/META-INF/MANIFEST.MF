@@ -13,6 +13,7 @@ Automatic-Module-Name: hu.blackbelt.judo.script.codegen.generator
 Import-Package: hu.blackbelt.judo.meta.expression,
  hu.blackbelt.judo.meta.expression.collection,
  hu.blackbelt.judo.meta.expression.constant,
+ hu.blackbelt.judo.meta.expression.enumeration, 
  hu.blackbelt.judo.meta.expression.logical,
  hu.blackbelt.judo.meta.expression.numeric,
  hu.blackbelt.judo.meta.expression.object,

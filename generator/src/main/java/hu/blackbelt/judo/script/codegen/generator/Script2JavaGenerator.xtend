@@ -94,6 +94,15 @@ import hu.blackbelt.judo.meta.expression.temporal.DateVariableReference
 import hu.blackbelt.judo.meta.expression.temporal.TimestampVariableReference
 import hu.blackbelt.judo.meta.expression.numeric.CountExpression
 import hu.blackbelt.judo.meta.expression.logical.Empty
+import hu.blackbelt.judo.meta.expression.string.Trim
+import hu.blackbelt.judo.meta.expression.string.SubString
+import hu.blackbelt.judo.meta.expression.string.Replace
+import hu.blackbelt.judo.meta.expression.variable.EnumerationVariable
+import hu.blackbelt.judo.meta.expression.EnumerationExpression
+import hu.blackbelt.judo.meta.expression.enumeration.EnumerationVariableReference
+import hu.blackbelt.judo.meta.expression.constant.Literal
+import hu.blackbelt.judo.meta.expression.enumeration.EnumerationAttribute
+import hu.blackbelt.judo.meta.expression.logical.EnumerationComparison
 
 class Script2JavaGenerator {
 
@@ -331,7 +340,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(Expression expression) {
-        expression.expressionText
+        expression.generationError
     }
 
     def dispatch String expressionText(ScriptOperationCall operationCall) {
@@ -612,6 +621,16 @@ class Script2JavaGenerator {
                         '''(left.compareTo(right) < 0)'''.wrapUndefined(left, right, "Boolean", "String", "Object")
                 }
             }
+            EnumerationComparison: {
+                val left = exp.left.expressionText
+                val right = exp.right.expressionText
+                switch (exp.operator) {
+                    case EQUAL:
+                        '''«left».equals(«right»)'''
+                    case NOT_EQUAL:
+                        '''!«left».equals(«right»)'''
+                }
+            }
             KleeneExpression: {
                 val left = exp.left.expressionText
                 val right = exp.right.expressionText
@@ -725,11 +744,33 @@ class Script2JavaGenerator {
             LowerCase:
                 '''left.toLowerCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
             StringAttribute: '''((String)«expression.objectExpression.lookupObjectExpression.name».getPayload().get("«expression.attributeName»"))'''
+            Trim:
+                "left.trim()".wrapUndefined(expression.expression.expressionText, "String", "String")
+            SubString:
+                '''functionRunner.substring(left, «expression.position.expressionText», «expression.length.expressionText»)'''.wrapUndefined(expression.expression.expressionText, "String", "String")
+            Replace:
+                '''functionRunner.replace(left, «expression.pattern.expressionText», «expression.replacement.expressionText»)'''.wrapUndefined(expression.expression.expressionText, "String", "String")
             default:
                 generationError(expression)
         }
     }
-
+    
+    def dispatch String expressionText(EnumerationExpression expression) {
+        switch (expression) {
+            Literal: {
+                val stringValue = expression.value
+                val enumTypeName = expression.enumeration
+                '''getEnumOrdinal("«enumTypeName.namespace»","«enumTypeName.name»", "«stringValue»")'''
+                }
+            EnumerationAttribute:
+                '''((Integer)«expression.objectExpression.lookupObjectExpression.name».getPayload().get("«expression.attributeName»"))'''
+            EnumerationVariableReference:
+                '''var_«expression.variable.name».value'''
+            default:
+                expression.generationError
+        }
+    }
+    
     def String generationError(Object object) {
         throw new UnsupportedOperationException("Cannot generate text from : " + object + " " + object.class)
     }
@@ -1183,6 +1224,10 @@ class Script2JavaGenerator {
 
     def dispatch String generateDeclaration(DateVariable variable) {
         '''Holder<Date> var_«variable.name»= new Holder<>();'''
+    }
+    
+    def dispatch String generateDeclaration(EnumerationVariable variable) {
+        '''Holder<Integer> var_«variable.name»= new Holder<>();'''
     }
 
 }

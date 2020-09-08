@@ -34,15 +34,18 @@ class JclGeneratorTest {
         var asmModelResourceSupport = AsmModelResourceSupport.asmModelResourceSupportBuilder()
                 .uri(URI.createURI("asm:test"))
                 .build();
+
         val stringType = newEDataTypeBuilder().withName("String").withInstanceClassName("java.lang.String").build();
         val doubleType = newEDataTypeBuilder().withName("Double").withInstanceClassName("java.lang.Double").build();
         val integerType = newEDataTypeBuilder().withName("Integer").withInstanceClassName("java.lang.Integer").build();         
         val timestamp = newEDataTypeBuilder().withName("Timestamp").withInstanceClassName("java.time.OffsetDateTime").build();
         val dateType = newEDataTypeBuilder().withName("Date").withInstanceClassName("java.time.LocalDate").build();
         val booleanType = newEDataTypeBuilder().withName("Boolean").withInstanceClassName("java.lang.Boolean").build(); 
-
+        val countriesEnum = newEEnumBuilder().withName("Country").withELiterals(newEEnumLiteralBuilder().withLiteral("HU").withName("HU").withValue(0).build(),
+                newEEnumLiteralBuilder().withLiteral("AT").withName("AT").withValue(1).build()).build();
+                
         val types = newEPackageBuilder().withName("types")
-                .withEClassifiers(stringType,doubleType,integerType, timestamp, dateType, booleanType)
+                .withEClassifiers(stringType,doubleType,integerType, timestamp, dateType, booleanType, countriesEnum)
                 .withNsURI("http://com.example.test.type")
                 .withNsPrefix("types").build();         
         val categoryRef = newEReferenceBuilder().withName("category").withLowerBound(1).withUpperBound(1).build();
@@ -63,7 +66,8 @@ class JclGeneratorTest {
             .withName("ProductInfo")
             .withEStructuralFeatures(
                 newEAttributeBuilder().withName("productName").withEType(stringType).build(), 
-                categoryRef
+                categoryRef,
+                newEAttributeBuilder().withName("country").withEType(countriesEnum).build()
             )
             .build()
         val comment= newEClassBuilder
@@ -518,6 +522,21 @@ class JclGeneratorTest {
         '''
             var Model::CategoryInfo category = new Model::CategoryInfo()
             delete category
+        '''.generate
+    }
+    
+    @Test
+    def void testEnum() {
+        '''
+        var Model::types::Country country = Model::types::Country#HU
+        var Model::types::Country country2 = Model::types::Country#AT
+        if (country != country2) {
+            country = country2
+        } 
+        var Model::ProductInfo p = new Model::ProductInfo(country = country)
+        if (p.country == Model::types::Country#AT) {
+            p.country = country;
+        }
         '''.generate
     }
 
