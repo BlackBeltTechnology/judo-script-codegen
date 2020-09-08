@@ -103,6 +103,9 @@ import hu.blackbelt.judo.meta.expression.enumeration.EnumerationVariableReferenc
 import hu.blackbelt.judo.meta.expression.constant.Literal
 import hu.blackbelt.judo.meta.expression.enumeration.EnumerationAttribute
 import hu.blackbelt.judo.meta.expression.logical.EnumerationComparison
+import hu.blackbelt.judo.meta.expression.collection.CollectionFilterExpression
+import hu.blackbelt.judo.meta.expression.logical.Exists
+import hu.blackbelt.judo.meta.expression.logical.ForAll
 
 class Script2JavaGenerator {
 
@@ -407,6 +410,21 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(SortExpression exp) {
         '''«exp.collectionExpression.expressionText».stream().sorted((c1, c2) -> c1.getId().compareTo(c2.getId())).collect(Collectors.toList())'''
+    }
+    
+    def dispatch String expressionText(CollectionFilterExpression exp) {
+        val collectionText = exp.collectionExpression.expressionText
+        '''super.filter(«collectionText», var_«exp.variableName» -> «exp.condition.expressionText»)'''
+    }
+    
+    def dispatch String expressionText(Exists exp) {
+        val collectionText = exp.collectionExpression.expressionText
+        '''super.exists(«collectionText», var_«exp.collectionExpression.variableName» -> «exp.condition.expressionText»)'''
+    }
+    
+    def dispatch String expressionText(ForAll exp) {
+        val collectionText = exp.collectionExpression.expressionText
+        '''super.exists(«collectionText», var_«exp.collectionExpression.variableName» -> «exp.condition.expressionText»)'''
     }
     
     def dispatch String expressionText(CollectionNavigationFromCollectionExpression exp) {
