@@ -106,6 +106,9 @@ import hu.blackbelt.judo.meta.expression.logical.EnumerationComparison
 import hu.blackbelt.judo.meta.expression.collection.CollectionFilterExpression
 import hu.blackbelt.judo.meta.expression.logical.Exists
 import hu.blackbelt.judo.meta.expression.logical.ForAll
+import hu.blackbelt.judo.meta.expression.string.StringAggregatedExpression
+import hu.blackbelt.judo.meta.expression.numeric.IntegerAggregatedExpression
+import hu.blackbelt.judo.meta.expression.numeric.DecimalAggregatedExpression
 
 class Script2JavaGenerator {
 
@@ -173,7 +176,6 @@ class Script2JavaGenerator {
                         «ELSE»
                             Holder<Collection<Container>> var_«input.name» = new Holder<>();
                             var_«input.name».value = new ArrayList<>();
-                            System.out.println(exchange);
                             for (Object o : (Collection) exchange.get("«input.name»")) {
                                 Payload p = (Payload) o;
                                 Container c = create«IF input.isImmutable»Immutable«ENDIF»Container(
@@ -414,17 +416,17 @@ class Script2JavaGenerator {
     
     def dispatch String expressionText(CollectionFilterExpression exp) {
         val collectionText = exp.collectionExpression.expressionText
-        '''super.filter(«collectionText», var_«exp.variableName» -> «exp.condition.expressionText»)'''
+        '''functionRunner.filter(«collectionText», var_«exp.variableName» -> «exp.condition.expressionText»)'''
     }
     
     def dispatch String expressionText(Exists exp) {
         val collectionText = exp.collectionExpression.expressionText
-        '''super.exists(«collectionText», var_«exp.collectionExpression.variableName» -> «exp.condition.expressionText»)'''
+        '''functionRunner.exists(«collectionText», var_«exp.collectionExpression.variableName» -> «exp.condition.expressionText»)'''
     }
     
     def dispatch String expressionText(ForAll exp) {
         val collectionText = exp.collectionExpression.expressionText
-        '''super.exists(«collectionText», var_«exp.collectionExpression.variableName» -> «exp.condition.expressionText»)'''
+        '''functionRunner.exists(«collectionText», var_«exp.collectionExpression.variableName» -> «exp.condition.expressionText»)'''
     }
     
     def dispatch String expressionText(CollectionNavigationFromCollectionExpression exp) {
@@ -684,69 +686,86 @@ class Script2JavaGenerator {
         }
     }
 
-    def dispatch String expressionText(NumericExpression exp) {
-        switch (exp) {
+    def dispatch String expressionText(NumericExpression expression) {
+        switch (expression) {
             DecimalArithmeticExpression: {
-                var operandText = switch (exp.operator) {
+                var operandText = switch (expression.operator) {
                     case ADD: 'add'
                     case SUBSTRACT: 'subtract'
                     case MULTIPLY: 'multiply'
                     case DIVIDE: 'divide'
                 }
                 '''new BigDecimal(String.valueOf(left)).«operandText»(new BigDecimal(String.valueOf(right)))'''.
-                    wrapUndefined(exp.left.expressionText, exp.right.expressionText, "BigDecimal", "Object", "Object")
+                    wrapUndefined(expression.left.expressionText, expression.right.expressionText, "BigDecimal", "Object", "Object")
             }
-            DecimalConstant: '''BigDecimal.valueOf(«exp.value.toString»)'''
+            DecimalConstant: '''BigDecimal.valueOf(«expression.value.toString»)'''
             DecimalOppositeExpression:
-                '''left.negate()'''.wrapUndefined(exp.expression.expressionText, "BigDecimal", "BigDecimal")
-            DecimalVariableReference: '''var_«exp.variableName».value'''
+                '''left.negate()'''.wrapUndefined(expression.expression.expressionText, "BigDecimal", "BigDecimal")
+            DecimalVariableReference: '''var_«expression.variableName».value'''
             DecimalSwitchExpression: '''(
-                «FOR switchCase : exp.cases SEPARATOR ':'»
+                «FOR switchCase : expression.cases SEPARATOR ':'»
                     («switchCase.condition.expressionText») ? 
                         new BigDecimal(String.valueOf(«switchCase.expression.expressionText»))
                 «ENDFOR»
-                : («exp.defaultExpression.expressionText»)
+                : («expression.defaultExpression.expressionText»)
                 )
             '''
             DecimalAttribute:
                 '''(new BigDecimal(left.toString()))'''.
-                    wrapUndefined('''«exp.objectExpression.lookupObjectExpression.name».getPayload().get("«exp.attributeName»")''',
+                    wrapUndefined('''«expression.objectExpression.lookupObjectExpression.name».getPayload().get("«expression.attributeName»")''',
                         "BigDecimal", "Object")
+            DecimalAggregatedExpression: {
+                val collectionText = expression.collectionExpression.expressionText
+                var functionName = expression.operator.getName.toLowerCase
+                if (functionName.equals("sum")) {
+                    functionName = "sumDecimal" 
+                }
+                '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> new BigDecimal(String.valueOf(«expression.expression.expressionText»)))'''
+                }
+                        
             default:
-                generationError(exp)
+                generationError(expression)
         }
     }
 
-    def dispatch String expressionText(IntegerExpression exp) {
-        switch (exp) {
+    def dispatch String expressionText(IntegerExpression expression) {
+        switch (expression) {
             IntegerArithmeticExpression: {
-                var operandText = switch (exp.operator) {
+                var operandText = switch (expression.operator) {
                     case ADD: 'add'
                     case SUBSTRACT: 'subtract'
                     case MODULO: 'mod'
                     case MULTIPLY: 'multiply'
                     case DIVIDE: 'divide'
                 }
-                '''left.«operandText»(right)'''.wrapUndefined(exp.left.expressionText, exp.right.expressionText,
+                '''left.«operandText»(right)'''.wrapUndefined(expression.left.expressionText, expression.right.expressionText,
                     "BigInteger", "BigInteger", "BigInteger")
             }
-            IntegerConstant: '''BigInteger.valueOf(«exp.value.toString»)'''
+            IntegerConstant: '''BigInteger.valueOf(«expression.value.toString»)'''
             IntegerOppositeExpression:
-                '''left.negate()'''.wrapUndefined(exp.expression.expressionText, "BigInteger", "BigInteger")
+                '''left.negate()'''.wrapUndefined(expression.expression.expressionText, "BigInteger", "BigInteger")
             Length:
-                '''BigInteger.valueOf(left.length())'''.wrapUndefined(exp.expression.expressionText, "BigInteger",
+                '''BigInteger.valueOf(left.length())'''.wrapUndefined(expression.expression.expressionText, "BigInteger",
                     "String")
             IntegerVariableReference:
-                "var_" + exp.variable.name + ".value"
+                "var_" + expression.variable.name + ".value"
             IntegerAttribute:
                 '''(new BigInteger(left.toString()))'''.
-                    wrapUndefined('''«exp.objectExpression.lookupObjectExpression.name».getPayload().get("«exp.attributeName»")''',
+                    wrapUndefined('''«expression.objectExpression.lookupObjectExpression.name».getPayload().get("«expression.attributeName»")''',
                         "BigInteger", "Object")
             RoundExpression:
                 '''(left).setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger()'''.wrapUndefined(
-                    exp.expression.expressionText, "BigInteger", "BigDecimal")
+                    expression.expression.expressionText, "BigInteger", "BigDecimal")
+            IntegerAggregatedExpression: {
+                val collectionText = expression.collectionExpression.expressionText
+                var functionName = expression.operator.getName.toLowerCase
+                if (functionName.equals("sum")) {
+                    functionName = "sumInteger" 
+                }
+                '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
+                }
             default:
-                generationError(exp)
+                generationError(expression)
         }
     }
 
@@ -768,6 +787,11 @@ class Script2JavaGenerator {
                 '''functionRunner.substring(left, «expression.position.expressionText», «expression.length.expressionText»)'''.wrapUndefined(expression.expression.expressionText, "String", "String")
             Replace:
                 '''functionRunner.replace(left, «expression.pattern.expressionText», «expression.replacement.expressionText»)'''.wrapUndefined(expression.expression.expressionText, "String", "String")
+            StringAggregatedExpression: {
+                val collectionText = expression.collectionExpression.expressionText
+                val functionName = expression.operator.getName.toLowerCase
+                '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
+                }
             default:
                 generationError(expression)
         }
