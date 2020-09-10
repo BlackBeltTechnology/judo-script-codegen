@@ -110,6 +110,7 @@ import hu.blackbelt.judo.meta.expression.string.StringAggregatedExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerAggregatedExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalAggregatedExpression
 import hu.blackbelt.judo.meta.expression.logical.ContainsExpression
+import hu.blackbelt.judo.meta.expression.logical.MemberOfExpression
 
 class Script2JavaGenerator {
 
@@ -683,6 +684,10 @@ class Script2JavaGenerator {
                 '''
             }
             ContainsExpression:
+                {
+                    '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
+                }
+            MemberOfExpression:
                 {
                     '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
                 }
