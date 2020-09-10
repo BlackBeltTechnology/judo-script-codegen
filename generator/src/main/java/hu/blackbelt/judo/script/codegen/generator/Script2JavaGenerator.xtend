@@ -172,9 +172,15 @@ class Script2JavaGenerator {
                     «FOR input : script.inputs»
                         «IF input.upperBound == 1»
                             Holder<Container> var_«input.name» = new Holder<>();
-                            var_«input.name».value = create«IF input.isImmutable»Immutable«ENDIF»Container(
-                            asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(),
-                            (Payload) exchange.get("«input.name»"));
+                            Payload inputPayload = (Payload) exchange.get("«input.name»");
+                            if (inputPayload == null && «input.lowerBound» > 0) {
+                                throw new RuntimeException("Empty input");
+                            }
+                            if (inputPayload != null) {
+                                var_«input.name».value = create«IF input.isImmutable»Immutable«ENDIF»Container(
+                                    asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(),
+                                    inputPayload);
+                            }
                         «ELSE»
                             Holder<Collection<Container>> var_«input.name» = new Holder<>();
                             var_«input.name».value = new ArrayList<>();
@@ -502,8 +508,14 @@ class Script2JavaGenerator {
 
     def dispatch String asPayload(ObjectExpression objectNavigation, boolean embedded) {
         val lookup = lookupObjectExpression(objectNavigation);
+        val uuid = newUuid
         '''
-            «lookup.asContainerSupplier».getPayload()
+            ((Supplier<Payload>) () -> { 
+                Container c_«uuid» = «lookup.asContainerSupplier»;
+                if (c_«uuid» == null) { return null; } 
+                else { return c_«uuid».getPayload(); }
+            }).get()
+            
         '''
     }
 
@@ -1196,9 +1208,13 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateStatement(ScriptReturnStatement statement) {
+        val uuid = newUuid
         '''
             «IF statement.value !== null»
-                outputHolder.value = Payload.map(this.outputName, «statement.value.asPayload(false)»);
+                Object p_«uuid» = «statement.value.asPayload(false)»;
+                if (p_«uuid» != null) {
+                    outputHolder.value = Payload.map(this.outputName, p_«uuid»);
+                }
             «ENDIF» 
             return; 
         '''
