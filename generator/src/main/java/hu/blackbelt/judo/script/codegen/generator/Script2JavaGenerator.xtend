@@ -144,6 +144,7 @@ class Script2JavaGenerator {
             import java.util.Date;
             import java.util.List;
             import java.util.HashSet;
+            import java.util.LinkedHashSet;
             import java.util.HashMap;
             import java.util.Arrays;
             import java.util.ArrayList;
@@ -240,7 +241,7 @@ class Script2JavaGenerator {
 
     def dispatch String asPayload(NewCollection statement, boolean embedded) {
         '''
-            new HashSet<Payload>(
+            new ArrayList<Payload>(
             «IF statement.elements.empty»
                 
             «ELSE»
@@ -393,7 +394,7 @@ class Script2JavaGenerator {
                     }
                 «ENDIF»
             «ELSE»
-                container_«uuid» = «IF !collection»createContainer(null, null)«ELSE»new HashSet<>(Arrays.asList(createContainer(null, null)))«ENDIF»;
+                container_«uuid» = «IF !collection»createContainer(null, null)«ELSE»new LinkedHashSet<>(Arrays.asList(createContainer(null, null)))«ENDIF»;
             «ENDIF»
             
             return container_«uuid»;
@@ -419,7 +420,20 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(SortExpression exp) {
-        '''«exp.collectionExpression.expressionText».stream().sorted((c1, c2) -> c1.getId().compareTo(c2.getId())).collect(Collectors.toList())'''
+        if (exp.orderBy.size > 0) {
+            var orderByList = newArrayList
+            for (orderByItem : exp.orderBy) {
+                var variableName = exp.variableName;
+                if (exp.collectionExpression instanceof CollectionVariableReference) {
+                    variableName = (exp.collectionExpression as CollectionVariableReference).variable.variableName
+                }
+                orderByList += '''new SortOrderBy((Function<Holder<Container>, Object>)var_«variableName» -> «orderByItem.expression.expressionText», «orderByItem.descending»)''';
+            }
+            '''functionRunner.sort(«exp.collectionExpression.expressionText», «orderByList.join(',')»)'''
+        } else {
+            '''functionRunner.sort(«exp.collectionExpression.expressionText»)'''
+        }
+
     }
     
     def dispatch String expressionText(CollectionFilterExpression exp) {
@@ -491,10 +505,10 @@ class Script2JavaGenerator {
 
     def dispatch String asPayload(CollectionVariableReference reference, boolean embedded) {
         '''
-            var_«reference.variable.name».value.stream().map(
+            new ArrayList(var_«reference.variable.name».value.stream().map(
                     container ->
             container.getPayload()
-            ).filter(p -> !p.isEmpty()).collect(Collectors.toSet())
+            ).filter(p -> !p.isEmpty()).collect(Collectors.toCollection(LinkedHashSet::new)))
         '''
     }
 
@@ -522,21 +536,21 @@ class Script2JavaGenerator {
     def dispatch String asPayload(CollectionExpression collectionNavigation, boolean embedded) {
         val containerList = collectionNavigation.expressionText
         '''
-            «containerList».stream().map(container -> container.getPayload()).collect(Collectors.toSet())                
+            new ArrayList(«containerList».stream().map(container -> container.getPayload()).collect(Collectors.toCollection(LinkedHashSet::new)))                
         '''
     }
     
     def dispatch String asPayload(ImmutableCollection collection, boolean embedded) {
         val containerList = collection.expressionText
         '''
-            «containerList».stream().map(container -> container.getPayload()).collect(Collectors.toSet())                
+            new ArrayList(«containerList».stream().map(container -> container.getPayload()).collect(Collectors.toCollection(LinkedHashSet::new)))                
         '''
     }
 
     def dispatch String asPayload(ScriptOperationCall operationCall, boolean embedded) {
         if (operationCall instanceof BoundCollectionOperationCall ||
             operationCall instanceof UnboundCollectionOperationCall) {
-            '''«operationCall.expressionText».stream().map(container -> container.getPayload()).collect(Collectors.toSet())'''
+            '''new ArrayList(«operationCall.expressionText».stream().map(container -> container.getPayload()).collect(Collectors.toCollection(LinkedHashSet::new)))'''
         } else {
             '''«operationCall.expressionText».getPayload()'''
         }
@@ -1049,7 +1063,7 @@ class Script2JavaGenerator {
                                 }
                             } else {
                                 String refName_«uuid» = «refLookup.ref».getName();
-                                «refLookup.container.name».payload.put(refName_«uuid», new HashSet<Payload>());
+                                «refLookup.container.name».payload.put(refName_«uuid», new LinkedHashSet<Payload>());
                                 for (Payload  «loopVar» : «asPayload(assignment.value, false)») {
                                     ((Collection)«refLookup.container.name».getPayload().get(refName_«uuid»)).add(«loopVar»);
                                     write();
@@ -1097,7 +1111,7 @@ class Script2JavaGenerator {
                     } else {
                         String refName_«uuid» = «refText.ref».getName();
                         if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
-                            «refText.container.name».payload.put(refName_«uuid», new HashSet<Payload>());
+                            «refText.container.name».payload.put(refName_«uuid», new LinkedHashSet<Payload>());
                         }
                         ((Collection)«refText.container.name».payload.get(refName_«uuid»)).add(«asPayload(statement.value, false)»);
                     }
@@ -1116,7 +1130,7 @@ class Script2JavaGenerator {
                     } else {
                         String refName_«uuid» = «refText.ref».getName();
                         if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
-                                «refText.container.name».payload.put(refName_«uuid», new HashSet<Payload>());
+                                «refText.container.name».payload.put(refName_«uuid», new LinkedHashSet<Payload>());
                         }                        
                         for (Payload  «loopVar» : «asPayload(statement.value, false)») {
                                 ((Collection)«refText.container.name».payload.get(refName_«uuid»)).add(«loopVar»);
@@ -1135,7 +1149,7 @@ class Script2JavaGenerator {
                 } else {
                         String refName_«uuid» = «refText.ref».getName();
                         if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
-                            «refText.container.name».payload.put(refName_«uuid», new HashSet<Payload>());
+                            «refText.container.name».payload.put(refName_«uuid», new LinkedHashSet<Payload>());
                         }
                         ((Collection)«refText.container.name».payload.get(refName_«uuid»)).add(«asPayload(statement.value, true)»);
                 }
@@ -1201,7 +1215,7 @@ class Script2JavaGenerator {
             }
         }
         if (collection) {
-            return '''«expressionText».stream().map(container -> container.getId()).collect(Collectors.toSet())'''
+            return '''«expressionText».stream().map(container -> container.getId()).collect(Collectors.toCollection(LinkedHashSet::new))'''
         } else {
             return '''Collections.singleton(«expressionText».getId())'''
         }
