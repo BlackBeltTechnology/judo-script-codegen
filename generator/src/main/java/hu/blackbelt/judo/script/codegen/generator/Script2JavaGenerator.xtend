@@ -111,6 +111,7 @@ import hu.blackbelt.judo.meta.expression.numeric.IntegerAggregatedExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalAggregatedExpression
 import hu.blackbelt.judo.meta.expression.logical.ContainsExpression
 import hu.blackbelt.judo.meta.expression.logical.MemberOfExpression
+import hu.blackbelt.judo.meta.script.TypeReference
 
 class Script2JavaGenerator {
 
@@ -457,13 +458,16 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(CollectionNavigationFromObjectExpression exp) {
-        var from = exp.objectExpression.lookupObjectExpression
         '''
-            super.containersFromNavigation(«from.name», "«exp.referenceName»")
+            super.containersFromNavigation(«exp.objectExpression.expressionText», "«exp.referenceName»")
         '''
     }
 
     def dispatch String expressionText(ObjectNavigationExpression exp) {
+        exp.lookupObjectExpression.asContainerSupplier
+    }
+    
+    def dispatch String expressionText(TypeReference exp) {
         exp.lookupObjectExpression.asContainerSupplier
     }
 
@@ -698,7 +702,7 @@ class Script2JavaGenerator {
                 '''(!(left))'''.wrapUndefined(exp.expression.expressionText, "Boolean", "Boolean")
             }
             UndefinedAttributeComparison: {
-                '''Objects.isNull(«exp.attributeSelector.objectExpression.lookupObjectExpression.name».getPayload().get("«exp.attributeSelector.attributeName»"))'''
+                '''Objects.isNull(«exp.attributeSelector.objectExpression.expressionText».getPayload().get("«exp.attributeSelector.attributeName»"))'''
             }
             UndefinedNavigationComparison: {
                 val lookup = exp.objectNavigationExpression.lookupObjectExpression
@@ -748,7 +752,7 @@ class Script2JavaGenerator {
             '''
             DecimalAttribute:
                 '''(new BigDecimal(left.toString()))'''.
-                    wrapUndefined('''«expression.objectExpression.lookupObjectExpression.name».getPayload().get("«expression.attributeName»")''',
+                    wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
                         "BigDecimal", "Object")
             DecimalAggregatedExpression: {
                 val collectionText = expression.collectionExpression.expressionText
@@ -761,6 +765,15 @@ class Script2JavaGenerator {
                         
             default:
                 generationError(expression)
+        }
+    }
+    
+    def String objectAttributePayload(ObjectExpression expression, String attributeName) {
+        if (expression instanceof TypeReference) {
+            var typeRef = expression as TypeReference
+            '''super.getStaticData("«typeRef.typeName.namespace»", "«typeRef.typeName.name»", "«attributeName»")'''
+        } else {
+            '''«expression.expressionText».getPayload()'''
         }
     }
 
@@ -785,10 +798,11 @@ class Script2JavaGenerator {
                     "String")
             IntegerVariableReference:
                 "var_" + expression.variable.name + ".value"
-            IntegerAttribute:
+            IntegerAttribute: {
                 '''(new BigInteger(left.toString()))'''.
-                    wrapUndefined('''«expression.objectExpression.lookupObjectExpression.name».getPayload().get("«expression.attributeName»")''',
+                    wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
                         "BigInteger", "Object")
+            }
             RoundExpression:
                 '''(left).setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger()'''.wrapUndefined(
                     expression.expression.expressionText, "BigInteger", "BigDecimal")
@@ -816,7 +830,7 @@ class Script2JavaGenerator {
                 '''left.toUpperCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
             LowerCase:
                 '''left.toLowerCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
-            StringAttribute: '''((String)«expression.objectExpression.lookupObjectExpression.name».getPayload().get("«expression.attributeName»"))'''
+            StringAttribute: '''((String)«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»"))'''
             Trim:
                 "left.trim()".wrapUndefined(expression.expression.expressionText, "String", "String")
             SubString:
@@ -841,7 +855,7 @@ class Script2JavaGenerator {
                 '''getEnumOrdinal("«enumTypeName.namespace»","«enumTypeName.name»", "«stringValue»")'''
                 }
             EnumerationAttribute:
-                '''((Integer)«expression.objectExpression.lookupObjectExpression.name».getPayload().get("«expression.attributeName»"))'''
+                '''((Integer)«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»"))'''
             EnumerationVariableReference:
                 '''var_«expression.variable.name».value'''
             default:
@@ -978,6 +992,10 @@ class Script2JavaGenerator {
         if (exp.objectExpression instanceof ObjectNavigationExpression) {
             s = lookup(exp.objectExpression as ObjectNavigationExpression)
             result += s.lookup;
+        } else if (exp.objectExpression instanceof TypeReference) {
+            var typeRef = exp.objectExpression as TypeReference
+            var staticContainerName = "container_" + newUuid()
+            s = new ContainerLookup('''Container «staticContainerName» = super.getStaticDataContainer("«typeRef.typeName.namespace»", "«typeRef.typeName.name»");''', staticContainerName);
         } else {
             var containerName = exp.objectExpression.variableName;
             s = new ContainerLookup("", "var_" + containerName + ".value");
@@ -1007,19 +1025,23 @@ class Script2JavaGenerator {
     }
 
     def ContainerLookup lookupObjectExpression(ObjectExpression exp) {
-        if (exp instanceof ObjectNavigationExpression) {
-            return lookup(exp)
-        } else if (exp instanceof ObjectVariableReference) {
-            return new ContainerLookup("", "var_" + exp.variableName + ".value")
-        } else if (exp instanceof ImmutableAwareObjectExpression) {
-            val expressionLookup = exp.expression.lookupObjectExpression
-            val uuid = newUuid
-            return new ContainerLookup(
-                '''Container c_«uuid» = create«IF exp.isImmutable»Immutable«ELSE»Mutable«ENDIF»Container(«expressionLookup.asContainerSupplier»);''',
-                '''c_«uuid»'''
-            )
-        } else {
-            return new ContainerLookup("", exp.expressionText)
+        switch (exp) {
+            ObjectNavigationExpression:
+                return lookup(exp)
+            ObjectVariableReference:
+                new ContainerLookup("", "var_" + exp.variableName + ".value")
+            ImmutableAwareObjectExpression: {
+                val expressionLookup = exp.expression.lookupObjectExpression
+                val uuid = newUuid
+                return new ContainerLookup(
+                '''Container c_«uuid» = create«IF exp.isImmutable»Immutable«ELSE»Mutable«ENDIF»Container(«expressionLookup.asContainerSupplier»);''', '''c_«uuid»''')
+            }
+            TypeReference: {
+                var staticContainerName = "container_" + newUuid()
+                return new ContainerLookup('''Container «staticContainerName» = super.getStaticDataContainer("«exp.typeName.namespace»", "«exp.typeName.name»");''', staticContainerName);
+            }
+            default:
+                return new ContainerLookup("", exp.expressionText)
         }
     }
 
