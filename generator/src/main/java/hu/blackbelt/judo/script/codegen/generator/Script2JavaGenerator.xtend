@@ -112,6 +112,8 @@ import hu.blackbelt.judo.meta.expression.numeric.DecimalAggregatedExpression
 import hu.blackbelt.judo.meta.expression.logical.ContainsExpression
 import hu.blackbelt.judo.meta.expression.logical.MemberOfExpression
 import hu.blackbelt.judo.meta.script.TypeReference
+import hu.blackbelt.judo.meta.script.SpawnExpression
+import hu.blackbelt.judo.meta.script.IsAssignableExpression
 
 class Script2JavaGenerator {
 
@@ -465,6 +467,18 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(ObjectNavigationExpression exp) {
         exp.lookupObjectExpression.asContainerSupplier
+    }
+    
+    def dispatch String expressionText(SpawnExpression exp) {
+        var eClassText = '''asmUtils.getClassByFQName(super.getFqName("«exp.typeName.namespace»", "«exp.typeName.name»")).get()''';
+        var originalContainerText = exp.objectExpression.lookupObjectExpression.asContainerSupplier        
+        return '''super.spawnContainer(«eClassText», «originalContainerText»)'''
+    }
+    
+    def dispatch String expressionText(IsAssignableExpression exp) {
+        var eClassText = '''asmUtils.getClassByFQName(super.getFqName("«exp.elementName.namespace»", "«exp.elementName.name»")).get()''';      
+        var containerText = exp.objectExpression.lookupObjectExpression.asContainerSupplier        
+        return '''functionRunner.isAssignable(«eClassText», «containerText»)'''
     }
     
     def dispatch String expressionText(TypeReference exp) {
