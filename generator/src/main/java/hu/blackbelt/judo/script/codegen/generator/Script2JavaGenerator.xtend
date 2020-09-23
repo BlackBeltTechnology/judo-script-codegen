@@ -114,6 +114,7 @@ import hu.blackbelt.judo.meta.expression.logical.MemberOfExpression
 import hu.blackbelt.judo.meta.script.TypeReference
 import hu.blackbelt.judo.meta.script.SpawnExpression
 import hu.blackbelt.judo.meta.script.IsAssignableExpression
+import hu.blackbelt.judo.meta.expression.string.StringSwitchExpression
 
 class Script2JavaGenerator {
 
@@ -787,7 +788,7 @@ class Script2JavaGenerator {
             var typeRef = expression as TypeReference
             '''super.getStaticData("«typeRef.typeName.namespace»", "«typeRef.typeName.name»", "«attributeName»")'''
         } else {
-            '''«expression.expressionText».getPayload()'''
+            '''(«expression.expressionText» == null ? Payload.empty() : «expression.expressionText».getPayload())'''
         }
     }
 
@@ -856,6 +857,15 @@ class Script2JavaGenerator {
                 val functionName = expression.operator.getName.toLowerCase
                 '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
                 }
+            StringSwitchExpression: '''(
+                «FOR switchCase : expression.cases SEPARATOR ':'»
+                    («switchCase.condition.expressionText») ? 
+                        «switchCase.expression.expressionText»
+                «ENDFOR»
+                : («expression.defaultExpression.expressionText»)
+                )
+            '''
+                
             default:
                 generationError(expression)
         }
