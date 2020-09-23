@@ -112,6 +112,9 @@ import hu.blackbelt.judo.meta.expression.numeric.DecimalAggregatedExpression
 import hu.blackbelt.judo.meta.expression.logical.ContainsExpression
 import hu.blackbelt.judo.meta.expression.logical.MemberOfExpression
 import hu.blackbelt.judo.meta.script.TypeReference
+import hu.blackbelt.judo.meta.script.SpawnExpression
+import hu.blackbelt.judo.meta.script.IsAssignableExpression
+import hu.blackbelt.judo.meta.expression.string.StringSwitchExpression
 
 class Script2JavaGenerator {
 
@@ -467,6 +470,18 @@ class Script2JavaGenerator {
         exp.lookupObjectExpression.asContainerSupplier
     }
     
+    def dispatch String expressionText(SpawnExpression exp) {
+        var eClassText = '''asmUtils.getClassByFQName(super.getFqName("«exp.typeName.namespace»", "«exp.typeName.name»")).get()''';
+        var originalContainerText = exp.objectExpression.lookupObjectExpression.asContainerSupplier        
+        return '''super.spawnContainer(«eClassText», «originalContainerText»)'''
+    }
+    
+    def dispatch String expressionText(IsAssignableExpression exp) {
+        var eClassText = '''asmUtils.getClassByFQName(super.getFqName("«exp.elementName.namespace»", "«exp.elementName.name»")).get()''';      
+        var containerText = exp.objectExpression.lookupObjectExpression.asContainerSupplier        
+        return '''functionRunner.isAssignable(«containerText», «eClassText»)'''
+    }
+    
     def dispatch String expressionText(TypeReference exp) {
         exp.lookupObjectExpression.asContainerSupplier
     }
@@ -773,7 +788,7 @@ class Script2JavaGenerator {
             var typeRef = expression as TypeReference
             '''super.getStaticData("«typeRef.typeName.namespace»", "«typeRef.typeName.name»", "«attributeName»")'''
         } else {
-            '''«expression.expressionText».getPayload()'''
+            '''(«expression.expressionText» == null ? Payload.empty() : «expression.expressionText».getPayload())'''
         }
     }
 
@@ -842,6 +857,15 @@ class Script2JavaGenerator {
                 val functionName = expression.operator.getName.toLowerCase
                 '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
                 }
+            StringSwitchExpression: '''(
+                «FOR switchCase : expression.cases SEPARATOR ':'»
+                    («switchCase.condition.expressionText») ? 
+                        «switchCase.expression.expressionText»
+                «ENDFOR»
+                : («expression.defaultExpression.expressionText»)
+                )
+            '''
+                
             default:
                 generationError(expression)
         }
