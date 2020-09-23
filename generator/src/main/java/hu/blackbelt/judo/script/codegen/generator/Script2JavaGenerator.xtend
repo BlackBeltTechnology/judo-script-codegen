@@ -478,7 +478,7 @@ class Script2JavaGenerator {
     def dispatch String expressionText(IsAssignableExpression exp) {
         var eClassText = '''asmUtils.getClassByFQName(super.getFqName("«exp.elementName.namespace»", "«exp.elementName.name»")).get()''';      
         var containerText = exp.objectExpression.lookupObjectExpression.asContainerSupplier        
-        return '''functionRunner.isAssignable(«eClassText», «containerText»)'''
+        return '''functionRunner.isAssignable(«containerText», «eClassText»)'''
     }
     
     def dispatch String expressionText(TypeReference exp) {
