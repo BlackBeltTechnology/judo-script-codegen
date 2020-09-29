@@ -115,6 +115,7 @@ import hu.blackbelt.judo.meta.script.TypeReference
 import hu.blackbelt.judo.meta.script.SpawnExpression
 import hu.blackbelt.judo.meta.script.IsAssignableExpression
 import hu.blackbelt.judo.meta.expression.string.StringSwitchExpression
+import hu.blackbelt.judo.meta.script.PrincipalExpression
 
 class Script2JavaGenerator {
 
@@ -480,6 +481,11 @@ class Script2JavaGenerator {
         var eClassText = '''asmUtils.getClassByFQName(super.getFqName("«exp.elementName.namespace»", "«exp.elementName.name»")).get()''';      
         var containerText = exp.objectExpression.lookupObjectExpression.asContainerSupplier        
         return '''functionRunner.isAssignable(«containerText», «eClassText»)'''
+    }
+    
+    def dispatch String expressionText(PrincipalExpression exp) {
+        var eClassText = '''asmUtils.getClassByFQName(super.getFqName("«exp.typeName.namespace»", "«exp.typeName.name»")).get()''';
+        '''functionRunner.getPrincipal(«eClassText»)''';
     }
     
     def dispatch String expressionText(TypeReference exp) {
