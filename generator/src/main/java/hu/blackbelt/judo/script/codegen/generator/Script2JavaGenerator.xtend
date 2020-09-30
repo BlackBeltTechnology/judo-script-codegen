@@ -115,6 +115,8 @@ import hu.blackbelt.judo.meta.script.TypeReference
 import hu.blackbelt.judo.meta.script.SpawnExpression
 import hu.blackbelt.judo.meta.script.IsAssignableExpression
 import hu.blackbelt.judo.meta.expression.string.StringSwitchExpression
+import hu.blackbelt.judo.meta.script.PrincipalExpression
+import hu.blackbelt.judo.meta.script.IsCurrentActorExpression
 
 class Script2JavaGenerator {
 
@@ -471,15 +473,25 @@ class Script2JavaGenerator {
     }
     
     def dispatch String expressionText(SpawnExpression exp) {
-        var eClassText = '''asmUtils.getClassByFQName(super.getFqName("«exp.typeName.namespace»", "«exp.typeName.name»")).get()''';
         var originalContainerText = exp.objectExpression.lookupObjectExpression.asContainerSupplier        
-        return '''super.spawnContainer(«eClassText», «originalContainerText»)'''
+        return '''super.spawnContainer(«exp.typeName.toEClass», «originalContainerText»)'''
     }
     
     def dispatch String expressionText(IsAssignableExpression exp) {
-        var eClassText = '''asmUtils.getClassByFQName(super.getFqName("«exp.elementName.namespace»", "«exp.elementName.name»")).get()''';      
         var containerText = exp.objectExpression.lookupObjectExpression.asContainerSupplier        
-        return '''functionRunner.isAssignable(«containerText», «eClassText»)'''
+        return '''functionRunner.isAssignable(«containerText», «exp.elementName.toEClass»)'''
+    }
+    
+    def dispatch String expressionText(PrincipalExpression exp) {
+        '''functionRunner.getPrincipal(«exp.typeName.toEClass»)''';
+    }
+    
+    def dispatch String expressionText(IsCurrentActorExpression exp) {        
+        '''functionRunner.isCurrentActor(«exp.typeName.toEClass»)''';
+    }
+    
+    def String toEClass(TypeName typeName) {
+        '''asmUtils.getClassByFQName(super.getFqName("«typeName.namespace»", "«typeName.name»")).get()''';
     }
     
     def dispatch String expressionText(TypeReference exp) {
