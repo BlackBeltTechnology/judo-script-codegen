@@ -377,8 +377,10 @@ class Script2JavaGenerator {
             «IF operationCallParam !== null»                
                 payload_«uuid».put("«operationCallParam.name»", «operationCallParam.value.asPayload(false)»);
             «ENDIF»
-            «IF operationCall instanceof BoundOperationCall /* add this' id */»                
-                payload_«uuid».put(IDENTIFIER, «operationCall.subject.asPayload(false)».get(IDENTIFIER));
+            «IF operationCall instanceof BoundOperationCall /* add this' id */»
+                Container c_«uuid» = «operationCall.subject.expressionText»;
+                payload_«uuid».put(IDENTIFIER, c_«uuid».getId());
+                payload_«uuid».put(ENTITY_TYPE, c_«uuid».getPayload().getAs(String.class, ENTITY_TYPE));
             «ENDIF»           
             Map<String, Object> callResult_«uuid» = dispatcher.callOperation(«operationFqName», payload_«uuid»);
             write();           
