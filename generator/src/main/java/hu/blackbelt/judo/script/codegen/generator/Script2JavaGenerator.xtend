@@ -381,6 +381,7 @@ class Script2JavaGenerator {
                 Container c_«uuid» = «operationCall.subject.expressionText»;
                 payload_«uuid».put(IDENTIFIER, c_«uuid».getId());
                 payload_«uuid».put(ENTITY_TYPE, c_«uuid».getPayload().getAs(String.class, ENTITY_TYPE));
+                payload_«uuid».put("__this", c_«uuid».getPayload());                
             «ENDIF»           
             Map<String, Object> callResult_«uuid» = dispatcher.callOperation(«operationFqName», payload_«uuid»);
             write();           
