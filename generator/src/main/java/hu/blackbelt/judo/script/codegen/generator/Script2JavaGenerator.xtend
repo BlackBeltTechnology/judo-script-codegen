@@ -122,6 +122,7 @@ import hu.blackbelt.judo.meta.script.ScriptObjectsSelectorExpression
 import hu.blackbelt.judo.meta.expression.collection.OrderByItem
 import java.util.List
 import hu.blackbelt.judo.meta.expression.logical.ObjectComparison
+import hu.blackbelt.judo.meta.expression.logical.LogicalAttribute
 
 class Script2JavaGenerator {
 
@@ -470,14 +471,6 @@ class Script2JavaGenerator {
         }        
     }
 
-    def dispatch String expressionText(CountExpression exp) {
-        '''functionRunner.count(«exp.collectionExpression.expressionText»)'''
-    }
-
-    def dispatch String expressionText(Empty exp) {
-        '''functionRunner.empty(«exp.collectionExpression.expressionText»)'''
-    }
-
     def String orderByList(List<OrderByItem> orderBys, String variableName) {
         var orderByList = newArrayList
         for (orderByItem : orderBys) {
@@ -502,16 +495,6 @@ class Script2JavaGenerator {
         '''functionRunner.filter(«collectionText», var_«exp.collectionExpression.iteratorVariableName» -> «exp.condition.expressionText»)'''
     }
 
-    def dispatch String expressionText(Exists exp) {
-        val collectionText = exp.collectionExpression.expressionText
-        '''functionRunner.exists(«collectionText», var_«exp.collectionExpression.iteratorVariableName» -> «exp.condition.expressionText»)'''
-    }
-
-    def dispatch String expressionText(ForAll exp) {
-        val collectionText = exp.collectionExpression.expressionText
-        '''functionRunner.exists(«collectionText», var_«exp.collectionExpression.iteratorVariableName» -> «exp.condition.expressionText»)'''
-    }
-
     def dispatch String expressionText(CollectionNavigationFromCollectionExpression exp) {
         val baseAssignable = expressionText(exp.collectionExpression);
         return '''super.containersFromNavigation(«baseAssignable», "«exp.referenceName»")'''
@@ -532,17 +515,8 @@ class Script2JavaGenerator {
         return '''super.spawnContainer(«exp.typeName.toEClass», «originalContainerText»)'''
     }
 
-    def dispatch String expressionText(IsAssignableExpression exp) {
-        var containerText = exp.objectExpression.lookupObjectExpression.asContainerSupplier
-        return '''functionRunner.isAssignable(«containerText», «exp.elementName.toEClass»)'''
-    }
-
     def dispatch String expressionText(PrincipalExpression exp) {
         '''functionRunner.getPrincipal(«exp.typeName.toEClass»)''';
-    }
-
-    def dispatch String expressionText(IsCurrentActorExpression exp) {
-        '''functionRunner.isCurrentActor(«exp.typeName.toEClass»)''';
     }
 
     def String toEClass(TypeName typeName) {
@@ -686,29 +660,11 @@ class Script2JavaGenerator {
     def dispatch String expressionText(LogicalExpression exp) {
         switch (exp) {
             BooleanConstant: '''Boolean.valueOf(«exp.isValue»)'''
-            IntegerComparison: {
-                val left = exp.left.expressionText
-                val right = exp.right.expressionText
-                switch (exp.operator) {
-                    case EQUAL:
-                        '''left.compareTo(right) == 0'''.wrapUndefined(left, right, "Boolean", "BigInteger",
-                            "BigInteger")
-                    case GREATER_OR_EQUAL:
-                        '''left.compareTo(right) >= 0'''.wrapUndefined(left, right, "Boolean",
-                            "BigInteger", "BigInteger")
-                    case GREATER_THAN:
-                        '''left.compareTo(right) > 0'''.wrapUndefined(left, right, "Boolean",
-                            "BigInteger", "BigInteger")
-                    case LESS_OR_EQUAL:
-                        '''left.compareTo(right) <= 0'''.wrapUndefined(left, right, "Boolean",
-                            "BigInteger", "BigInteger")
-                    case LESS_THAN:
-                        '''left.compareTo(right) < 0'''.wrapUndefined(left, right, "Boolean", "BigInteger",
-                            "BigInteger")
-                    case NOT_EQUAL:
-                        '''left.compareTo(right) != 0'''.wrapUndefined(left, right, "Boolean", "BigInteger",
-                            "BigInteger")
-                }
+            BooleanVariableReference: {
+                "var_" + exp.variableName + ".value"
+            }
+            ContainsExpression: {
+                '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
             }
             DecimalComparison: {
                 val left = exp.left.expressionText
@@ -734,8 +690,91 @@ class Script2JavaGenerator {
                             "Boolean", "Comparable", "Object")
                 }
             }
-            BooleanVariableReference: {
-                "var_" + exp.variableName + ".value"
+            Empty: {
+                '''functionRunner.empty(«exp.collectionExpression.expressionText»)'''
+            }
+            EnumerationComparison: {
+                val left = exp.left.expressionText
+                val right = exp.right.expressionText
+                switch (exp.operator) {
+                    case EQUAL: '''«left».equals(«right»)'''
+                    case NOT_EQUAL: '''!«left».equals(«right»)'''
+                }
+            }
+            Exists: {
+                val collectionText = exp.collectionExpression.expressionText
+                '''functionRunner.exists(«collectionText», var_«exp.collectionExpression.iteratorVariableName» -> «exp.condition.expressionText»)'''
+            }
+            ForAll: {
+                val collectionText = exp.collectionExpression.expressionText
+                '''functionRunner.exists(«collectionText», var_«exp.collectionExpression.iteratorVariableName» -> «exp.condition.expressionText»)'''
+            }            
+            IntegerComparison: {
+                val left = exp.left.expressionText
+                val right = exp.right.expressionText
+                switch (exp.operator) {
+                    case EQUAL:
+                        '''left.compareTo(right) == 0'''.wrapUndefined(left, right, "Boolean", "BigInteger",
+                            "BigInteger")
+                    case GREATER_OR_EQUAL:
+                        '''left.compareTo(right) >= 0'''.wrapUndefined(left, right, "Boolean",
+                            "BigInteger", "BigInteger")
+                    case GREATER_THAN:
+                        '''left.compareTo(right) > 0'''.wrapUndefined(left, right, "Boolean",
+                            "BigInteger", "BigInteger")
+                    case LESS_OR_EQUAL:
+                        '''left.compareTo(right) <= 0'''.wrapUndefined(left, right, "Boolean",
+                            "BigInteger", "BigInteger")
+                    case LESS_THAN:
+                        '''left.compareTo(right) < 0'''.wrapUndefined(left, right, "Boolean", "BigInteger",
+                            "BigInteger")
+                    case NOT_EQUAL:
+                        '''left.compareTo(right) != 0'''.wrapUndefined(left, right, "Boolean", "BigInteger",
+                            "BigInteger")
+                }
+            }
+            IsAssignableExpression: {
+                var containerText = exp.objectExpression.lookupObjectExpression.asContainerSupplier
+                '''functionRunner.isAssignable(«containerText», «exp.elementName.toEClass»)'''
+            }
+            IsCurrentActorExpression: {
+                '''functionRunner.isCurrentActor(«exp.typeName.toEClass»)'''
+            }
+            KleeneExpression: {
+                val left = exp.left.expressionText
+                val right = exp.right.expressionText
+                switch (exp.operator) {
+                    case AND:
+                        '''(«left» && «right»)'''.wrapUndefined(left, right, "Boolean", "Boolean", "Boolean")
+                    case OR:
+                        '''(«left» || «right»)'''.wrapUndefined(left, right, "Boolean", "Boolean", "Boolean")
+                    case IMPLIES:
+                        '''(!«left» || «right»)'''.wrapUndefined(left, right, "Boolean", "Boolean", "Boolean")
+                    case XOR:
+                        '''(«left» && !«right») || (!«left» && «right»)'''.wrapUndefined(left, right, "Boolean",
+                            "Boolean", "Boolean")
+                }
+            }
+            LogicalAttribute: {
+                '''(left)'''.
+                    wrapUndefined('''«objectAttributePayload(exp.objectExpression, exp.attributeName)».get("«exp.attributeName»")''',
+                        "Boolean", "Boolean")
+            }
+            MemberOfExpression: {
+                '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
+            }
+            NegationExpression: {
+                '''(!(left))'''.wrapUndefined(exp.expression.expressionText, "Boolean", "Boolean")
+            }
+            ObjectComparison: {
+                val left = exp.left.expressionText
+                val right = exp.right.expressionText
+                switch (exp.operator) {
+                    case EQUAL:
+                        '''java.util.Objects.equals(«left», «right»)'''
+                    case NOT_EQUAL:
+                        '''!java.util.Objects.equals(«left», «right»)'''
+                }
             }
             StringComparison: {
                 val left = exp.left.expressionText
@@ -755,32 +794,6 @@ class Script2JavaGenerator {
                         '''(left.compareTo(right) < 0)'''.wrapUndefined(left, right, "Boolean", "String", "Object")
                 }
             }
-            EnumerationComparison: {
-                val left = exp.left.expressionText
-                val right = exp.right.expressionText
-                switch (exp.operator) {
-                    case EQUAL: '''«left».equals(«right»)'''
-                    case NOT_EQUAL: '''!«left».equals(«right»)'''
-                }
-            }
-            KleeneExpression: {
-                val left = exp.left.expressionText
-                val right = exp.right.expressionText
-                switch (exp.operator) {
-                    case AND:
-                        '''(«left» && «right»)'''.wrapUndefined(left, right, "Boolean", "Boolean", "Boolean")
-                    case OR:
-                        '''(«left» || «right»)'''.wrapUndefined(left, right, "Boolean", "Boolean", "Boolean")
-                    case IMPLIES:
-                        '''(!«left» || «right»)'''.wrapUndefined(left, right, "Boolean", "Boolean", "Boolean")
-                    case XOR:
-                        '''(«left» && !«right») || (!«left» && «right»)'''.wrapUndefined(left, right, "Boolean",
-                            "Boolean", "Boolean")
-                }
-            }
-            NegationExpression: {
-                '''(!(left))'''.wrapUndefined(exp.expression.expressionText, "Boolean", "Boolean")
-            }
             UndefinedAttributeComparison: {
                 '''Objects.isNull(«exp.attributeSelector.objectExpression.expressionText».getPayload().get("«exp.attributeSelector.attributeName»"))'''
             }
@@ -793,22 +806,6 @@ class Script2JavaGenerator {
                     }).get()
                 '''
             }
-            ContainsExpression: {
-                '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
-            }
-            MemberOfExpression: {
-                '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
-            }
-            ObjectComparison: {
-                val left = exp.left.expressionText
-                val right = exp.right.expressionText
-                switch (exp.operator) {
-                    case EQUAL:
-                        '''java.util.Objects.equals(«left», «right»)'''
-                    case NOT_EQUAL:
-                        '''!java.util.Objects.equals(«left», «right»)'''
-                }
-            }
             default:
                 generationError(exp)
         }
@@ -816,6 +813,14 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(NumericExpression expression) {
         switch (expression) {
+            DecimalAggregatedExpression: {
+                val collectionText = expression.collectionExpression.expressionText
+                var functionName = expression.operator.getName.toLowerCase
+                if (functionName.equals("sum")) {
+                    functionName = "sumDecimal"
+                }
+                '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> new BigDecimal(String.valueOf(«expression.expression.expressionText»)))'''
+            }            
             DecimalArithmeticExpression: {
                 var operandText = switch (expression.operator) {
                     case ADD: 'add'
@@ -827,10 +832,14 @@ class Script2JavaGenerator {
                     wrapUndefined(expression.left.expressionText, expression.right.expressionText, "BigDecimal",
                         "Object", "Object")
             }
+            DecimalAttribute: {
+                '''(new BigDecimal(left.toString()))'''.
+                    wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
+                        "BigDecimal", "Object")
+            }            
             DecimalConstant: '''BigDecimal.valueOf(«expression.value.toString»)'''
             DecimalOppositeExpression:
                 '''left.negate()'''.wrapUndefined(expression.expression.expressionText, "BigDecimal", "BigDecimal")
-            DecimalVariableReference: '''var_«expression.variableName».value'''
             DecimalSwitchExpression: '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
                     («switchCase.condition.expressionText») ? 
@@ -839,18 +848,7 @@ class Script2JavaGenerator {
                 : («expression.defaultExpression.expressionText»)
                 )
             '''
-            DecimalAttribute:
-                '''(new BigDecimal(left.toString()))'''.
-                    wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
-                        "BigDecimal", "Object")
-            DecimalAggregatedExpression: {
-                val collectionText = expression.collectionExpression.expressionText
-                var functionName = expression.operator.getName.toLowerCase
-                if (functionName.equals("sum")) {
-                    functionName = "sumDecimal"
-                }
-                '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> new BigDecimal(String.valueOf(«expression.expression.expressionText»)))'''
-            }
+            DecimalVariableReference: '''var_«expression.variableName».value'''
             default:
                 generationError(expression)
         }
@@ -867,6 +865,17 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(IntegerExpression expression) {
         switch (expression) {
+            CountExpression: {
+                '''functionRunner.count(«expression.collectionExpression.expressionText»)'''
+            }
+            IntegerAggregatedExpression: {
+                val collectionText = expression.collectionExpression.expressionText
+                var functionName = expression.operator.getName.toLowerCase
+                if (functionName.equals("sum")) {
+                    functionName = "sumInteger"
+                }
+                '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
+            }            
             IntegerArithmeticExpression: {
                 var operandText = switch (expression.operator) {
                     case ADD: 'add'
@@ -878,30 +887,23 @@ class Script2JavaGenerator {
                 '''left.«operandText»(right)'''.wrapUndefined(expression.left.expressionText,
                     expression.right.expressionText, "BigInteger", "BigInteger", "BigInteger")
             }
-            IntegerConstant: '''BigInteger.valueOf(«expression.value.toString»)'''
-            IntegerOppositeExpression:
-                '''left.negate()'''.wrapUndefined(expression.expression.expressionText, "BigInteger", "BigInteger")
-            Length:
-                '''BigInteger.valueOf(left.length())'''.wrapUndefined(expression.expression.expressionText,
-                    "BigInteger", "String")
-            IntegerVariableReference:
-                "var_" + expression.variable.name + ".value"
             IntegerAttribute: {
                 '''(new BigInteger(left.toString()))'''.
                     wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
                         "BigInteger", "Object")
-            }
+            }            
+            IntegerConstant: '''BigInteger.valueOf(«expression.value.toString»)'''
+            IntegerOppositeExpression:
+                '''left.negate()'''.wrapUndefined(expression.expression.expressionText, "BigInteger", "BigInteger")
+            IntegerVariableReference:
+                "var_" + expression.variable.name + ".value"                
+            Length:
+                '''BigInteger.valueOf(left.length())'''.wrapUndefined(expression.expression.expressionText,
+                    "BigInteger", "String")
             RoundExpression:
                 '''(left).setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger()'''.wrapUndefined(
                     expression.expression.expressionText, "BigInteger", "BigDecimal")
-            IntegerAggregatedExpression: {
-                val collectionText = expression.collectionExpression.expressionText
-                var functionName = expression.operator.getName.toLowerCase
-                if (functionName.equals("sum")) {
-                    functionName = "sumInteger"
-                }
-                '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
-            }
+
             default:
                 generationError(expression)
         }
@@ -909,21 +911,11 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(StringExpression expression) {
         switch (expression) {
-            StringConstant: '''"«expression.value»"'''
-            StringVariableReference: '''var_«expression.variable.name».value'''
             Concatenate:
                 '''(left + right)'''.wrapUndefined(expression.left.expressionText, expression.right.expressionText,
                     "String", "String", "String")
-            UpperCase:
-                '''left.toUpperCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
             LowerCase:
                 '''left.toLowerCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
-            StringAttribute: '''((String)«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»"))'''
-            Trim:
-                "left.trim()".wrapUndefined(expression.expression.expressionText, "String", "String")
-            SubString:
-                '''functionRunner.substring(left, «expression.position.expressionText», «expression.length.expressionText»)'''.
-                    wrapUndefined(expression.expression.expressionText, "String", "String")
             Replace:
                 '''functionRunner.replace(left, «expression.pattern.expressionText», «expression.replacement.expressionText»)'''.
                     wrapUndefined(expression.expression.expressionText, "String", "String")
@@ -932,6 +924,8 @@ class Script2JavaGenerator {
                 val functionName = expression.operator.getName.toLowerCase
                 '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
             }
+            StringAttribute: '''((String)«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»"))'''
+            StringConstant: '''"«expression.value»"'''
             StringSwitchExpression: '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
                     («switchCase.condition.expressionText») ? 
@@ -940,6 +934,14 @@ class Script2JavaGenerator {
                 : («expression.defaultExpression.expressionText»)
                 )
             '''
+            StringVariableReference: '''var_«expression.variable.name».value'''
+            SubString:
+                '''functionRunner.substring(left, «expression.position.expressionText», «expression.length.expressionText»)'''.
+                    wrapUndefined(expression.expression.expressionText, "String", "String")
+            Trim:
+                "left.trim()".wrapUndefined(expression.expression.expressionText, "String", "String")
+            UpperCase:
+                '''left.toUpperCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
             default:
                 generationError(expression)
         }
@@ -947,13 +949,13 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(EnumerationExpression expression) {
         switch (expression) {
+            EnumerationAttribute: '''((Integer)«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»"))'''
+            EnumerationVariableReference: '''var_«expression.variable.name».value'''
             Literal: {
                 val stringValue = expression.value
                 val enumTypeName = expression.enumeration
                 '''getEnumOrdinal("«enumTypeName.namespace»","«enumTypeName.name»", "«stringValue»")'''
             }
-            EnumerationAttribute: '''((Integer)«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»"))'''
-            EnumerationVariableReference: '''var_«expression.variable.name».value'''
             default:
                 expression.generationError
         }
