@@ -23,7 +23,7 @@
 				<artifactId>xtend-maven-plugin</artifactId>
 				<executions>
 					<execution>
-						<phase>test</phase>
+						<phase>generate-test-sources</phase>
 					</execution>
 				</executions>
 			</plugin>

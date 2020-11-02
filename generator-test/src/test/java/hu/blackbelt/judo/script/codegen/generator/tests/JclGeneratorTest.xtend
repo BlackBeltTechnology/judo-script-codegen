@@ -61,6 +61,12 @@ class JclGeneratorTest {
         val orderItem = newEClassBuilder
             .withName("OrderItem")
             .withEStructuralFeatures(productRef)
+            .build()
+        val order= newEClassBuilder
+            .withName("Order")
+            .build()            
+        val orderInfo = newEClassBuilder
+            .withName("OrderInfo")
             .build()            
         val productInfo = newEClassBuilder
             .withName("ProductInfo")
@@ -108,10 +114,12 @@ class JclGeneratorTest {
                 .withName("Model")
                 .withNsPrefix("test")
                 .withNsURI("http:///com.example.test.ecore")
-                .withEClassifiers(Arrays.asList(a1, categoryInfo, productInfo, comment, orderItem))
+                .withEClassifiers(Arrays.asList(a1, categoryInfo, productInfo, comment, orderItem, order, orderInfo))
                 .withESubpackages(Arrays.asList(types))
                 .build();                 
         asmModelResourceSupport.addContent(model);
+        AsmUtils.addExtensionAnnotation(order, "entity", Boolean.TRUE.toString());
+        AsmUtils.addExtensionAnnotation(orderInfo, "mappedEntityType", AsmUtils.getClassifierFQName(order));
         var measureModelResourceSupport = MeasureModelResourceSupport.loadMeasure(
             MeasureModelResourceSupport.LoadArguments.measureLoadArgumentsBuilder().file(
                 new File("src/test/model/measure.model")).uri(URI.createURI("urn:test.judo-meta-measure")).build());
@@ -224,7 +232,7 @@ class JclGeneratorTest {
     @Test
     def void testCollectionSelectAll() {
         '''
-            var Model::OrderItem[] orders1 = Model::OrderItem
+            var Model::OrderInfo[] orders1 = Model::OrderInfo
         '''.generate
     }
 
