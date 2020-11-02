@@ -524,6 +524,15 @@ class JclGeneratorTest {
             unset product.productName
         '''.generate
     }
+    
+    @Test
+    def void testObjectComparison() {
+        '''
+            var Model::ProductInfo product = new Model::ProductInfo()
+            if (product == product) { }
+        '''.generate
+    }
+    
 
     @Test
     def void testDeleteInstance() {

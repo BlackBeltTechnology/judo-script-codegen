@@ -121,6 +121,7 @@ import hu.blackbelt.judo.meta.script.ScriptObjectSelectorExpression
 import hu.blackbelt.judo.meta.script.ScriptObjectsSelectorExpression
 import hu.blackbelt.judo.meta.expression.collection.OrderByItem
 import java.util.List
+import hu.blackbelt.judo.meta.expression.logical.ObjectComparison
 
 class Script2JavaGenerator {
 
@@ -797,6 +798,16 @@ class Script2JavaGenerator {
             }
             MemberOfExpression: {
                 '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
+            }
+            ObjectComparison: {
+                val left = exp.left.expressionText
+                val right = exp.right.expressionText
+                switch (exp.operator) {
+                    case EQUAL:
+                        '''java.util.Objects.equals(«left», «right»)'''
+                    case NOT_EQUAL:
+                        '''!java.util.Objects.equals(«left», «right»)'''
+                }
             }
             default:
                 generationError(exp)
