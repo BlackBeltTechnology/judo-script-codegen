@@ -123,6 +123,12 @@ import hu.blackbelt.judo.meta.expression.collection.OrderByItem
 import java.util.List
 import hu.blackbelt.judo.meta.expression.logical.ObjectComparison
 import hu.blackbelt.judo.meta.expression.logical.LogicalAttribute
+import hu.blackbelt.judo.meta.expression.logical.TimestampComparison
+import hu.blackbelt.judo.meta.expression.temporal.TimestampAttribute
+import hu.blackbelt.judo.meta.expression.logical.DateComparison
+import hu.blackbelt.judo.meta.expression.temporal.DateAttribute
+import java.time.format.DateTimeFormatter
+import hu.blackbelt.judo.meta.expression.logical.Matches
 
 class Script2JavaGenerator {
 
@@ -153,7 +159,7 @@ class Script2JavaGenerator {
             import java.math.BigDecimal;
             import java.util.Collections;
             import java.util.Collection;
-            import java.util.Date;
+            import java.time.LocalDate;
             import java.util.List;
             import java.util.HashSet;
             import java.util.LinkedHashSet;
@@ -618,7 +624,12 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(TimestampExpression exp) {
         switch (exp) {
-            TimestampConstant: '''OffsetDateTime.parse("«exp.value»")'''
+            TimestampAttribute: {
+                '''(left)'''.
+                    wrapUndefined('''«objectAttributePayload(exp.objectExpression, exp.attributeName)».get("«exp.attributeName»")''',
+                        "OffsetDateTime", "OffsetDateTime")
+            }                
+            TimestampConstant: '''OffsetDateTime.parse("«exp.value.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)»")'''
             TimestampVariableReference: {
                 "var_" + exp.variableName + ".value"
             }
@@ -629,7 +640,12 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(DateExpression exp) {
         switch (exp) {
-            DateConstant: '''new Date(«exp.value.time»)'''
+            DateAttribute: {
+                '''(left)'''.
+                    wrapUndefined('''«objectAttributePayload(exp.objectExpression, exp.attributeName)».get("«exp.attributeName»")''',
+                        "LocalDate", "LocalDate")
+            }                            
+            DateConstant: '''LocalDate.parse("«exp.value.toString»")'''
             DateVariableReference: {
                 "var_" + exp.variableName + ".value"
             }
@@ -666,6 +682,24 @@ class Script2JavaGenerator {
             ContainsExpression: {
                 '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
             }
+            DateComparison: {
+                val left = exp.left.expressionText
+                val right = exp.right.expressionText
+                switch (exp.operator) {
+                    case EQUAL:
+                        '''left.compareTo(right) == 0'''.wrapUndefined(left, right, "Boolean", "LocalDate", "LocalDate")
+                    case GREATER_OR_EQUAL:
+                        '''left.compareTo(right) >= 0'''.wrapUndefined(left, right, "Boolean", "LocalDate", "LocalDate")
+                    case GREATER_THAN:
+                        '''left.compareTo(right) > 0'''.wrapUndefined(left, right, "Boolean", "LocalDate", "LocalDate")
+                    case LESS_OR_EQUAL:
+                        '''left.compareTo(right) <= 0'''.wrapUndefined(left, right, "Boolean", "LocalDate", "LocalDate")
+                    case LESS_THAN:
+                        '''left.compareTo(right) < 0'''.wrapUndefined(left, right, "Boolean", "LocalDate", "LocalDate")
+                    case NOT_EQUAL:
+                        '''left.compareTo(right) != 0'''.wrapUndefined(left, right, "Boolean", "LocalDate", "LocalDate")
+                }
+            }            
             DecimalComparison: {
                 val left = exp.left.expressionText
                 val right = exp.right.expressionText
@@ -760,6 +794,9 @@ class Script2JavaGenerator {
                     wrapUndefined('''«objectAttributePayload(exp.objectExpression, exp.attributeName)».get("«exp.attributeName»")''',
                         "Boolean", "Boolean")
             }
+            Matches: {
+                '''functionRunner.matches(«exp.expression.expressionText», «exp.pattern.expressionText»)'''
+            }
             MemberOfExpression: {
                 '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
             }
@@ -794,6 +831,31 @@ class Script2JavaGenerator {
                         '''(left.compareTo(right) < 0)'''.wrapUndefined(left, right, "Boolean", "String", "Object")
                 }
             }
+            TimestampComparison: {
+                val left = exp.left.expressionText
+                val right = exp.right.expressionText
+                switch (exp.operator) {
+                    case EQUAL:
+                        '''left.compareTo(right) == 0'''.wrapUndefined(left, right, "Boolean", "OffsetDateTime",
+                            "OffsetDateTime")
+                    case GREATER_OR_EQUAL:
+                        '''left.compareTo(right) >= 0'''.wrapUndefined(left, right, "Boolean",
+                            "OffsetDateTime", "OffsetDateTime")
+                    case GREATER_THAN:
+                        '''left.compareTo(right) > 0'''.wrapUndefined(left, right, "Boolean",
+                            "OffsetDateTime", "OffsetDateTime")
+                    case LESS_OR_EQUAL:
+                        '''left.compareTo(right) <= 0'''.wrapUndefined(left, right, "Boolean",
+                            "OffsetDateTime", "OffsetDateTime")
+                    case LESS_THAN:
+                        '''left.compareTo(right) < 0'''.wrapUndefined(left, right, "Boolean", "OffsetDateTime",
+                            "OffsetDateTime")
+                    case NOT_EQUAL:
+                        '''left.compareTo(right) != 0'''.wrapUndefined(left, right, "Boolean", "OffsetDateTime",
+                            "OffsetDateTime")
+                }
+            }
+            
             UndefinedAttributeComparison: {
                 '''Objects.isNull(«exp.attributeSelector.objectExpression.expressionText».getPayload().get("«exp.attributeSelector.attributeName»"))'''
             }
@@ -925,7 +987,7 @@ class Script2JavaGenerator {
                 '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
             }
             StringAttribute: '''((String)«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»"))'''
-            StringConstant: '''"«expression.value»"'''
+            StringConstant: '''"«expression.value.replaceAll('\\\\', '\\\\\\\\')»"'''
             StringSwitchExpression: '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
                     («switchCase.condition.expressionText») ? 
