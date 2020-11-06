@@ -129,6 +129,13 @@ import hu.blackbelt.judo.meta.expression.logical.DateComparison
 import hu.blackbelt.judo.meta.expression.temporal.DateAttribute
 import java.time.format.DateTimeFormatter
 import hu.blackbelt.judo.meta.expression.logical.Matches
+import hu.blackbelt.judo.meta.expression.numeric.IntegerSwitchExpression
+import hu.blackbelt.judo.meta.expression.enumeration.EnumerationSwitchExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampSwitchExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateSwitchExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateDifferenceExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateAggregatedExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampAggregatedExpression
 
 class Script2JavaGenerator {
 
@@ -622,35 +629,73 @@ class Script2JavaGenerator {
         }
     }
 
-    def dispatch String expressionText(TimestampExpression exp) {
-        switch (exp) {
+    def dispatch String expressionText(TimestampExpression expression) {
+        switch (expression) {
+            TimestampAggregatedExpression : {
+                val collectionText = expression.collectionExpression.expressionText
+                var functionName = expression.operator.getName.toLowerCase
+                if (functionName.equals("avg")) {
+                    functionName = "avgTimestamp"
+                }
+                '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
+            }            
+            
             TimestampAttribute: {
                 '''(left)'''.
-                    wrapUndefined('''«objectAttributePayload(exp.objectExpression, exp.attributeName)».get("«exp.attributeName»")''',
+                    wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
                         "OffsetDateTime", "OffsetDateTime")
             }                
-            TimestampConstant: '''OffsetDateTime.parse("«exp.value.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)»")'''
+            TimestampConstant: '''OffsetDateTime.parse("«expression.value.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)»")'''
+            TimestampSwitchExpression: {
+                '''(
+                «FOR switchCase : expression.cases SEPARATOR ':'»
+                    («switchCase.condition.expressionText») ? 
+                        («switchCase.expression.expressionText»)
+                «ENDFOR»
+                : («expression.defaultExpression.expressionText»)
+                )
+            '''
+            }
             TimestampVariableReference: {
-                "var_" + exp.variableName + ".value"
+                "var_" + expression.variableName + ".value"
             }
             default:
-                generationError(exp)
+                generationError(expression)
         }
     }
 
-    def dispatch String expressionText(DateExpression exp) {
-        switch (exp) {
+    def dispatch String expressionText(DateExpression expression) {
+        switch (expression) {
+            DateAggregatedExpression: {
+                val collectionText = expression.collectionExpression.expressionText
+                var functionName = expression.operator.getName.toLowerCase
+                if (functionName.equals("avg")) {
+                    functionName = "avgDate"
+                }
+                '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
+            }            
             DateAttribute: {
                 '''(left)'''.
-                    wrapUndefined('''«objectAttributePayload(exp.objectExpression, exp.attributeName)».get("«exp.attributeName»")''',
+                    wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
                         "LocalDate", "LocalDate")
             }                            
-            DateConstant: '''LocalDate.parse("«exp.value.toString»")'''
+            DateConstant: '''LocalDate.parse("«expression.value.toString»")'''
             DateVariableReference: {
-                "var_" + exp.variableName + ".value"
+                "var_" + expression.variableName + ".value"
             }
+            DateSwitchExpression: {
+                '''(
+                «FOR switchCase : expression.cases SEPARATOR ':'»
+                    («switchCase.condition.expressionText») ? 
+                        («switchCase.expression.expressionText»)
+                «ENDFOR»
+                : («expression.defaultExpression.expressionText»)
+                )
+            '''
+            }
+            
             default:
-                generationError(exp)
+                generationError(expression)
         }
     }
 
@@ -905,7 +950,7 @@ class Script2JavaGenerator {
             DecimalSwitchExpression: '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
                     («switchCase.condition.expressionText») ? 
-                        new BigDecimal(String.valueOf(«switchCase.expression.expressionText»))
+                        («switchCase.expression.expressionText»)
                 «ENDFOR»
                 : («expression.defaultExpression.expressionText»)
                 )
@@ -958,7 +1003,15 @@ class Script2JavaGenerator {
             IntegerOppositeExpression:
                 '''left.negate()'''.wrapUndefined(expression.expression.expressionText, "BigInteger", "BigInteger")
             IntegerVariableReference:
-                "var_" + expression.variable.name + ".value"                
+                "var_" + expression.variable.name + ".value"
+            IntegerSwitchExpression: '''(
+                «FOR switchCase : expression.cases SEPARATOR ':'»
+                    («switchCase.condition.expressionText») ? 
+                        («switchCase.expression.expressionText»)
+                «ENDFOR»
+                : («expression.defaultExpression.expressionText»)
+                )
+            '''
             Length:
                 '''BigInteger.valueOf(left.length())'''.wrapUndefined(expression.expression.expressionText,
                     "BigInteger", "String")
@@ -1017,6 +1070,16 @@ class Script2JavaGenerator {
                 val stringValue = expression.value
                 val enumTypeName = expression.enumeration
                 '''getEnumOrdinal("«enumTypeName.namespace»","«enumTypeName.name»", "«stringValue»")'''
+            }
+            EnumerationSwitchExpression: {
+                '''
+                («FOR switchCase : expression.cases SEPARATOR ':'»
+                    («switchCase.condition.expressionText») ? 
+                        («switchCase.expression.expressionText»)
+                «ENDFOR»
+                : («expression.defaultExpression.expressionText»)
+                )
+            '''
             }
             default:
                 expression.generationError
@@ -1507,7 +1570,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateDeclaration(DateVariable variable) {
-        '''Holder<Date> var_«variable.name»= new Holder<>();'''
+        '''Holder<LocalDate> var_«variable.name»= new Holder<>();'''
     }
 
     def dispatch String generateDeclaration(EnumerationVariable variable) {

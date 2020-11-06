@@ -43,9 +43,10 @@ class JclGeneratorTest {
         val booleanType = newEDataTypeBuilder().withName("Boolean").withInstanceClassName("java.lang.Boolean").build(); 
         val countriesEnum = newEEnumBuilder().withName("Country").withELiterals(newEEnumLiteralBuilder().withLiteral("HU").withName("HU").withValue(0).build(),
                 newEEnumLiteralBuilder().withLiteral("AT").withName("AT").withValue(1).build()).build();
+        val customType = newEDataTypeBuilder().withName("GPS").withInstanceClassName("java.lang.Object").build();
                 
         val types = newEPackageBuilder().withName("types")
-                .withEClassifiers(stringType,doubleType,integerType, timestamp, dateType, booleanType, countriesEnum)
+                .withEClassifiers(stringType,doubleType,integerType, timestamp, dateType, booleanType, countriesEnum, customType)
                 .withNsURI("http://com.example.test.type")
                 .withNsPrefix("types").build();         
         val categoryRef = newEReferenceBuilder().withName("category").withLowerBound(1).withUpperBound(1).build();
@@ -554,6 +555,13 @@ class JclGeneratorTest {
         if (p.country == Model::types::Country#AT) {
             p.country = country;
         }
+        '''.generate
+    }
+    
+    @Test
+    def void testCustomType() {
+        '''
+            var Model::types::GPS gps 
         '''.generate
     }
 
