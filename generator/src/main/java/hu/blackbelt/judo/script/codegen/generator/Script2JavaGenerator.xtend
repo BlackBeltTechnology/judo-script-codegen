@@ -195,6 +195,9 @@ class Script2JavaGenerator {
                 private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger("hu.blackbelt.judo.script.generated."+«operationBinding.operationName.generateClassName».class.getName());            
                              
                 protected void doApply(Payload exchange, Holder<Payload> outputHolder) {
+                    if (exchange == null) {
+                            exchange = Payload.empty();
+                    }                    
                     «FOR input : script.inputs»
                         «IF input.upperBound == 1»
                             Holder<Container> var_«input.name» = new Holder<>();
@@ -292,11 +295,14 @@ class Script2JavaGenerator {
                         «IF newStatement.parameters.empty»
                             Payload.empty()
                         «ELSE»
-                            Payload.map(
-                            «FOR param : newStatement.parameters SEPARATOR ', '»
-                                «param.asPayload(embedded)»
-                            «ENDFOR»
-                            )
+                            ((Supplier<Payload>) () -> {
+                                Map<String, Object> paramMap = new java.util.LinkedHashMap<>();
+                                «FOR param : newStatement.parameters»
+                                paramMap.put(«param.asPayload(embedded)»);
+                                «ENDFOR»
+                                paramMap.values().removeIf(java.util.Objects::isNull);
+                                return Payload.asPayload(paramMap);
+                                }).get()
                         «ENDIF»
                         );
                         «IF !newStatement.parameters.empty»
