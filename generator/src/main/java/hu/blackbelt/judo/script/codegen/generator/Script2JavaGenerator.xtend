@@ -136,6 +136,15 @@ import hu.blackbelt.judo.meta.expression.temporal.DateSwitchExpression
 import hu.blackbelt.judo.meta.expression.temporal.DateDifferenceExpression
 import hu.blackbelt.judo.meta.expression.temporal.DateAggregatedExpression
 import hu.blackbelt.judo.meta.expression.temporal.TimestampAggregatedExpression
+import hu.blackbelt.judo.meta.expression.variable.IntegerEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.variable.StringEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.variable.DateEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.variable.TimestampEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.variable.BooleanEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.variable.DecimalEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.variable.MeasuredDecimalEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.CustomExpression
+import hu.blackbelt.judo.meta.expression.variable.LiteralEnvironmentVariable
 
 class Script2JavaGenerator {
 
@@ -634,7 +643,7 @@ class Script2JavaGenerator {
             '''«operationCall.expressionText».getPayload()'''
         }
     }
-
+    
     def dispatch String expressionText(TimestampExpression expression) {
         switch (expression) {
             TimestampAggregatedExpression : {
@@ -665,6 +674,9 @@ class Script2JavaGenerator {
             TimestampVariableReference: {
                 "var_" + expression.variableName + ".value"
             }
+            TimestampEnvironmentVariable:
+                '''((OffsetDateTime)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+            
             default:
                 generationError(expression)
         }
@@ -699,6 +711,9 @@ class Script2JavaGenerator {
                 )
             '''
             }
+            DateEnvironmentVariable:
+                '''((LocalDate)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+            
             
             default:
                 generationError(expression)
@@ -727,6 +742,9 @@ class Script2JavaGenerator {
     def dispatch String expressionText(LogicalExpression exp) {
         switch (exp) {
             BooleanConstant: '''Boolean.valueOf(«exp.isValue»)'''
+            BooleanEnvironmentVariable:
+                '''((Boolean)functionRunner.getVariable("«exp.typeName.namespace»", "«exp.typeName.name»","«exp.category»", "«exp.variableName»"))'''
+            
             BooleanVariableReference: {
                 "var_" + exp.variableName + ".value"
             }
@@ -934,6 +952,9 @@ class Script2JavaGenerator {
                 }
                 '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> new BigDecimal(String.valueOf(«expression.expression.expressionText»)))'''
             }            
+            DecimalEnvironmentVariable:
+                '''((BigDecimal)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+                        
             DecimalArithmeticExpression: {
                 var operandText = switch (expression.operator) {
                     case ADD: 'add'
@@ -962,6 +983,7 @@ class Script2JavaGenerator {
                 )
             '''
             DecimalVariableReference: '''var_«expression.variableName».value'''
+            
             default:
                 generationError(expression)
         }
@@ -1024,7 +1046,8 @@ class Script2JavaGenerator {
             RoundExpression:
                 '''(left).setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger()'''.wrapUndefined(
                     expression.expression.expressionText, "BigInteger", "BigDecimal")
-
+            IntegerEnvironmentVariable:
+                '''((BigInteger)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
             default:
                 generationError(expression)
         }
@@ -1063,6 +1086,9 @@ class Script2JavaGenerator {
                 "left.trim()".wrapUndefined(expression.expression.expressionText, "String", "String")
             UpperCase:
                 '''left.toUpperCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
+            StringEnvironmentVariable:
+                '''((String)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+                
             default:
                 generationError(expression)
         }
@@ -1087,6 +1113,9 @@ class Script2JavaGenerator {
                 )
             '''
             }
+            LiteralEnvironmentVariable:
+                '''((Integer)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+                
             default:
                 expression.generationError
         }
