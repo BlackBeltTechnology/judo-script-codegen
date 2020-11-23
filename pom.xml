@@ -106,13 +106,13 @@
 		<pax-exam-version>4.13.1</pax-exam-version>
 		<log4j.configuration>log4j.properties</log4j.configuration>
 
-        <epsilon-runtime-eclipse-version>1.2.5.20201106_173641_01b36ce_develop</epsilon-runtime-eclipse-version>
-        <judo-meta-asm-version>1.1.0.20201118_105350_5ca3be1_develop</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.0.20201106_191635_909995e_develop</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.1.20201119_173419_13963fa_develop</judo-meta-expression-version>
-        <judo-meta-script-version>1.0.1.20201119_175036_6517909_develop</judo-meta-script-version>
-        <judo-meta-jql-version>1.0.1.20201116_123832_5f6e0e8_develop</judo-meta-jql-version>
-        <judo-meta-psm-version>1.1.0.20201117_091035_b032b49_develop</judo-meta-psm-version>
+        <epsilon-runtime-eclipse-version>1.2.5.20201120_160649_c9b3620_develop</epsilon-runtime-eclipse-version>
+        <judo-meta-asm-version>1.1.0.20201120_164640_704450c_develop</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.0.20201120_165456_7f525b2_develop</judo-meta-measure-version>
+        <judo-meta-expression-version>1.0.1.20201120_170722_5461562_develop</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.1.20201120_172345_5fe0c44_develop</judo-meta-script-version>
+        <judo-meta-jql-version>1.0.1.20201120_164716_21b6945_develop</judo-meta-jql-version>
+        <judo-meta-psm-version>1.1.0.20201120_161007_60d3fac_develop</judo-meta-psm-version>
 	</properties>
 
 	<build>
