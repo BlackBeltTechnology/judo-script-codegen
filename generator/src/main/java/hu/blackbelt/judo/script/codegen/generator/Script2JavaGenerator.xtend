@@ -269,14 +269,14 @@ class Script2JavaGenerator {
         scriptExpressionReference.expression.expressionText
     }
 
-    def dispatch String asPayload(NewStatementParameter parameter, boolean embedded) {
-        var expressionText = parameter.value.asPayload(parameter.embedded)
+    def dispatch String asPayload(NewStatementParameter parameter) {
+        var expressionText = parameter.value.asPayload()
         '''
             "«parameter.name»", «expressionText»
         '''
     }
 
-    def dispatch String asPayload(NewCollection statement, boolean embedded) {
+    def dispatch String asPayload(NewCollection statement) {
         '''
             new ArrayList<Payload>(
             «IF statement.elements.empty»
@@ -284,7 +284,7 @@ class Script2JavaGenerator {
             «ELSE»
                 Arrays.asList(
                     «FOR element : statement.elements SEPARATOR ',' »
-                        «element.asPayload(embedded)»
+                        «element.asPayload()»
                     «ENDFOR»
                 )
             «ENDIF»
@@ -292,8 +292,7 @@ class Script2JavaGenerator {
         '''
     }
 
-    def String newStatementText(NewStatement newStatement, boolean embedded) {
-        if (!embedded) {
+    def String newStatementText(NewStatement newStatement) {
             val fqName = '''super.getFqName("«newStatement.namespace»", "«newStatement.name»")''';
             val randomUuid = newUuid()
             '''
@@ -305,19 +304,19 @@ class Script2JavaGenerator {
                             Payload.empty()
                         «ELSE»
                             ((Supplier<Payload>) () -> {
-                                Map<String, Object> paramMap = new java.util.LinkedHashMap<>();
+                                Map<String, Object> paramMap_«randomUuid» = new java.util.LinkedHashMap<>();
                                 «FOR param : newStatement.parameters»
-                                paramMap.put(«param.asPayload(embedded)»);
+                                paramMap_«randomUuid».put(«param.asPayload()»);
                                 «ENDFOR»
-                                paramMap.values().removeIf(java.util.Objects::isNull);
-                                return Payload.asPayload(paramMap);
+                                paramMap_«randomUuid».values().removeIf(java.util.Objects::isNull);
+                                return Payload.asPayload(paramMap_«randomUuid»);
                                 }).get()
                         «ENDIF»
                         );
                         «IF !newStatement.parameters.empty»
                             «FOR param : newStatement.parameters»
                                 if (!isMappedAttribute(clazz_«randomUuid», "«param.name»") && !isMappedReference(clazz_«randomUuid», "«param.name»")) {
-                                    payload_«randomUuid».put(«param.asPayload(embedded)»);
+                                    payload_«randomUuid».put(«param.asPayload()»);
                                 }
                             «ENDFOR»
                         «ENDIF»
@@ -332,7 +331,7 @@ class Script2JavaGenerator {
                         «ELSE»
                             Payload.map(
                             «FOR param : newStatement.parameters SEPARATOR ', '»
-                                «param.asPayload(embedded)»
+                                «param.asPayload()»
                             «ENDFOR»
                             )
                         «ENDIF»;
@@ -341,38 +340,18 @@ class Script2JavaGenerator {
                     }
                 }).get()
             '''
-        } else {
-            '''
-                «IF newStatement.parameters.empty»
-                    Payload.empty()
-                «ELSE»
-                    Payload.map(
-                    «FOR param : newStatement.parameters SEPARATOR ', '»
-                        "«param.name»", «param.value.asPayload(embedded)»
-                    «ENDFOR»
-                    )
-                «ENDIF»
-            '''
-        }
     }
 
     def newUuid() {
         UUID.randomUUID.toString.replaceAll("-", "")
     }
 
-    def dispatch String asPayload(NewStatement newStatement, boolean embedded) {
-        var text = newStatement.newStatementText(embedded)
-        '''
-            «IF embedded»
-                «text»
-            «ELSE»
-                «text».getPayload()
-            «ENDIF»
-        '''
+    def dispatch String asPayload(NewStatement newStatement) {
+        '''«newStatement.newStatementText()».getPayload()'''
     }
 
     def dispatch String expressionText(NewStatement newStatement) {
-        return newStatementText(newStatement, false);
+        return newStatementText(newStatement);
     }
 
     def dispatch String expressionText(NewCollection newCollection) {
@@ -409,7 +388,7 @@ class Script2JavaGenerator {
             ((Supplier<«returnType»>) () -> {
              Payload payload_«uuid» = Payload.empty();
             «IF operationCallParam !== null»                
-                payload_«uuid».put("«operationCallParam.name»", «operationCallParam.value.asPayload(false)»);
+                payload_«uuid».put("«operationCallParam.name»", «operationCallParam.value.asPayload()»);
             «ENDIF»
             «IF operationCall instanceof BoundOperationCall /* add this' id */»
                 Container c_«uuid» = «operationCall.subject.expressionText»;
@@ -587,11 +566,11 @@ class Script2JavaGenerator {
         return "var_" + expression.variableName + ".value"
     }
 
-    def dispatch String asPayload(Expression expression, boolean embedded) {
+    def dispatch String asPayload(Expression expression) {
         expression.expressionText
     }
 
-    def dispatch String asPayload(CollectionVariableReference reference, boolean embedded) {
+    def dispatch String asPayload(CollectionVariableReference reference) {
         '''
             new ArrayList(var_«reference.variable.name».value.stream().map(
                     container ->
@@ -600,15 +579,15 @@ class Script2JavaGenerator {
         '''
     }
 
-    def dispatch asPayload(ObjectSelectorExpression exp, boolean embedded) {
+    def dispatch asPayload(ObjectSelectorExpression exp) {
         return exp.expressionText + ".getPayload()"
     }
 
-    def dispatch String asPayload(ScriptExpressionReference scriptExpression, boolean embedded) {
-        scriptExpression.expression.asPayload(embedded)
+    def dispatch String asPayload(ScriptExpressionReference scriptExpression) {
+        scriptExpression.expression.asPayload()
     }
 
-    def dispatch String asPayload(ObjectExpression objectNavigation, boolean embedded) {
+    def dispatch String asPayload(ObjectExpression objectNavigation) {
         val lookup = lookupObjectExpression(objectNavigation);
         val uuid = newUuid
         '''
@@ -621,21 +600,21 @@ class Script2JavaGenerator {
         '''
     }
 
-    def dispatch String asPayload(CollectionExpression collectionNavigation, boolean embedded) {
+    def dispatch String asPayload(CollectionExpression collectionNavigation) {
         val containerList = collectionNavigation.expressionText
         '''
             new ArrayList(«containerList».stream().map(container -> container.getPayload()).collect(Collectors.toCollection(LinkedHashSet::new)))                
         '''
     }
 
-    def dispatch String asPayload(ImmutableCollection collection, boolean embedded) {
+    def dispatch String asPayload(ImmutableCollection collection) {
         val containerList = collection.expressionText
         '''
             new ArrayList(«containerList».stream().map(container -> container.getPayload()).collect(Collectors.toCollection(LinkedHashSet::new)))                
         '''
     }
 
-    def dispatch String asPayload(ScriptOperationCall operationCall, boolean embedded) {
+    def dispatch String asPayload(ScriptOperationCall operationCall) {
         if (operationCall instanceof BoundCollectionOperationCall ||
             operationCall instanceof UnboundCollectionOperationCall) {
             '''new ArrayList(«operationCall.expressionText».stream().map(container -> container.getPayload()).collect(Collectors.toCollection(LinkedHashSet::new)))'''
@@ -1327,43 +1306,26 @@ class Script2JavaGenerator {
                 if ((assignment.value instanceof ScriptExpressionReference) &&
                     ((assignment.value as ScriptExpressionReference).expression instanceof NewStatement ||
                         (assignment.value as ScriptExpressionReference).expression instanceof NewCollection)) {
-                    val embeddedPayload = asPayload((assignment.value as ScriptExpressionReference).expression, true);
-                    val precreatedPayload = asPayload((assignment.value as ScriptExpressionReference).expression,
-                        false);
+                    val precreatedPayload = asPayload((assignment.value as ScriptExpressionReference).expression);
                     if ((assignment.value as ScriptExpressionReference).expression instanceof NewStatement) {
                         val uuid = newUuid()
                         return '''
                             /* Assign new container to reference */
                             «refLookup.container.lookup»
-                            if (isMapped(«refLookup.container.name».clazz) && isMappedReference(«refLookup.container.name».clazz, «refLookup.ref».getName())) {
-                                    dao.createNavigationInstanceAt(«refLookup.container.name».getId(), «refLookup.ref», «embeddedPayload»);
-                            } else {
-                                String refName_«uuid» = «refLookup.ref».getName();
-                                «refLookup.container.name».getPayload().put(refName_«uuid», «precreatedPayload»);
-                            }
+                            String refName_«uuid» = «refLookup.ref».getName();
+                            «refLookup.container.name».getPayload().put(refName_«uuid», «precreatedPayload»);
                             write();
                         '''
                     } else {
                         val uuid = newUuid()
                         val loopVar = '''payload_«uuid»'''
                         return '''
-                            /* Assign new container collection to reference */
-                            if (isMapped(«refLookup.container.name».clazz) && isMappedReference(«refLookup.container.name».clazz, «refLookup.ref».getName())) {
-                                «refLookup.container.lookup»
-                                Collection<Payload> payloads_«uuid»;
-                                if (super.isContainment(«refLookup.ref»)) {
-                                    payloads_«uuid» = «embeddedPayload»;
-                                    super.assignNewEmbeddedCollection(«refLookup.container.name», «refLookup.ref», payloads_«uuid»);                                    
-                                } else {
-                                    dao.setReference(«refLookup.ref», «refLookup.container.name».getId(), «(assignment.value as ScriptExpressionReference).asIdCollection»);
-                                }                                
-                            } else {
-                                String refName_«uuid» = «refLookup.ref».getName();
-                                «refLookup.container.name».payload.put(refName_«uuid», new LinkedHashSet<Payload>());
-                                for (Payload  «loopVar» : «asPayload(assignment.value, false)») {
-                                    ((Collection)«refLookup.container.name».getPayload().get(refName_«uuid»)).add(«loopVar»);
-                                    write();
-                                }
+                        /* Assign new container collection to reference */
+                            String refName_«uuid» = «refLookup.ref».getName();
+                            «refLookup.container.name».payload.put(refName_«uuid», new LinkedHashSet<Payload>());
+                            for (Payload  «loopVar» : «asPayload(assignment.value)») {
+                                ((Collection)«refLookup.container.name».getPayload().get(refName_«uuid»)).add(«loopVar»);
+                                write();
                             }
                             
                         '''
@@ -1376,7 +1338,7 @@ class Script2JavaGenerator {
                             «refLookup.container.lookup»
                             dao.setReference(«refLookup.ref», «refLookup.container.name».getId(), «valueText»);
                         } else {
-                            «refLookup.container.name».getPayload().put(«refLookup.ref».getName(), «assignment.value.asPayload(false)»);
+                            «refLookup.container.name».getPayload().put(«refLookup.ref».getName(), «assignment.value.asPayload()»);
                         }
                         write();
                     '''
@@ -1405,13 +1367,13 @@ class Script2JavaGenerator {
                     /* Add new container to reference */
                     «refText.container.lookup»                
                     if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
-                        dao.createNavigationInstanceAt(«refText.container.name».getId(), «refText.ref», «asPayload(statement.value, true)»);
+                        dao.createNavigationInstanceAt(«refText.container.name».getId(), «refText.ref», «asPayload(statement.value)»);
                     } else {
                         String refName_«uuid» = «refText.ref».getName();
                         if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
                             «refText.container.name».payload.put(refName_«uuid», new LinkedHashSet<Payload>());
                         }
-                        ((Collection)«refText.container.name».payload.get(refName_«uuid»)).add(«asPayload(statement.value, false)»);
+                        ((Collection)«refText.container.name».payload.get(refName_«uuid»)).add(«asPayload(statement.value)»);
                     }
                     write();                    
                 '''
@@ -1422,7 +1384,7 @@ class Script2JavaGenerator {
                     /* Add new container collection to reference */
                     if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
                         «refText.container.lookup»
-                        for (Payload  «loopVar» : «asPayload(statement.value, true)») {
+                        for (Payload  «loopVar» : «asPayload(statement.value)») {
                             dao.createNavigationInstanceAt(«refText.container.name».getId(), «refText.ref», «loopVar»);
                             write();
                         }
@@ -1431,7 +1393,7 @@ class Script2JavaGenerator {
                         if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
                                 «refText.container.name».payload.put(refName_«uuid», new LinkedHashSet<Payload>());
                         }                        
-                        for (Payload  «loopVar» : «asPayload(statement.value, false)») {
+                        for (Payload  «loopVar» : «asPayload(statement.value)») {
                                 ((Collection)«refText.container.name».payload.get(refName_«uuid»)).add(«loopVar»);
                                 write();
                         }
@@ -1451,7 +1413,7 @@ class Script2JavaGenerator {
                         if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
                             «refText.container.name».payload.put(refName_«uuid», new LinkedHashSet<Payload>());
                         }
-                        ((Collection)«refText.container.name».payload.get(refName_«uuid»)).add(«asPayload(statement.value, true)»);
+                        ((Collection)«refText.container.name».payload.get(refName_«uuid»)).add(«asPayload(statement.value)»);
                 }
                 write();
             '''
@@ -1474,7 +1436,7 @@ class Script2JavaGenerator {
             «refText.container.lookup»
             dao.removeReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
             } else {
-                Payload payload_«uuid» = «asPayload(statement.value, true)»;
+                Payload payload_«uuid» = «asPayload(statement.value)»;
                 log.trace("Removing payload: " + payload_«uuid»);
                 String refName_«uuid» = «refText.ref».getName();
                 ((Collection)«refText.container.name».getPayload().get(refName_«uuid»)).remove(payload_«uuid»);
@@ -1525,7 +1487,7 @@ class Script2JavaGenerator {
         val uuid = newUuid
         '''
             «IF statement.value !== null»
-                Object p_«uuid» = «statement.value.asPayload(false)»;
+                Object p_«uuid» = «statement.value.asPayload()»;
                 if (p_«uuid» != null) {
                     outputHolder.value = Payload.map(this.outputName, p_«uuid»);
                 }
@@ -1555,7 +1517,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateStatement(NewStatement statement) {
-        '''«newStatementText(statement, false)»;'''
+        '''«newStatementText(statement)»;'''
     }
 
     def dispatch String generateStatement(ScriptBlock block) {
