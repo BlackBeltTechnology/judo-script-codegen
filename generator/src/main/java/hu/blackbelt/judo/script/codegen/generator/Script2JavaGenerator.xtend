@@ -145,6 +145,11 @@ import hu.blackbelt.judo.meta.expression.variable.DecimalEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.MeasuredDecimalEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.CustomExpression
 import hu.blackbelt.judo.meta.expression.variable.LiteralEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.constant.MeasuredDecimal
+import java.math.BigDecimal
+import hu.blackbelt.judo.meta.expression.temporal.DateAdditionExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampAdditionExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampDifferenceExpression
 
 class Script2JavaGenerator {
 
@@ -270,7 +275,10 @@ class Script2JavaGenerator {
     }
 
     def dispatch String asPayload(NewStatementParameter parameter) {
-        var expressionText = parameter.value.asPayload()
+        var expressionText = parameter.value.asPayload().wrapMeasured(parameter.unitDividend, parameter.unitDivisor, false)
+        if (parameter.unitDividend !== null && parameter.isIntegerType) {
+            expressionText = '''«expressionText».toBigInteger()'''
+        }
         '''
             "«parameter.name»", «expressionText»
         '''
@@ -625,6 +633,16 @@ class Script2JavaGenerator {
     
     def dispatch String expressionText(TimestampExpression expression) {
         switch (expression) {
+            TimestampAdditionExpression: {
+                var durationInBaseUnits = expression.duration.expressionText // e.g. 1 minute
+                // in case of minutes, dividend is 60
+                var durationInSeconds = '''«durationInBaseUnits».multiply(new BigDecimal("«expression.secondDividend.toString»")).divide(new BigDecimal("«expression.secondDivisor.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+                var offsetDateTime = expression.timestamp.expressionText
+                switch (expression.operator) {
+                    case ADD: '''(«offsetDateTime»).plus(«durationInSeconds».longValue(), java.time.temporal.ChronoUnit.SECONDS)'''
+                    case SUBSTRACT: '''(«offsetDateTime»).minus(«durationInSeconds».longValue(), java.time.temporal.ChronoUnit.SECONDS)'''
+                }
+            }
             TimestampAggregatedExpression : {
                 val collectionText = expression.collectionExpression.expressionText
                 var functionName = expression.operator.getName.toLowerCase
@@ -663,6 +681,16 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(DateExpression expression) {
         switch (expression) {
+            DateAdditionExpression: {
+                var durationInBaseUnits = expression.duration.expressionText 
+                var durationInDays = '''«durationInBaseUnits».multiply(new BigDecimal("«expression.dayDividend.toString»")).divide(new BigDecimal("«expression.dayDivisor.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+                var localDate = expression.expression.expressionText
+                switch (expression.operator) {
+                    case ADD: '''(«localDate»).plus(«durationInDays».longValue(), java.time.temporal.ChronoUnit.DAYS)'''
+                    case SUBSTRACT: '''(«localDate»).minus(«durationInDays».longValue(), java.time.temporal.ChronoUnit.DAYS)'''
+                }                
+            }
+            
             DateAggregatedExpression: {
                 val collectionText = expression.collectionExpression.expressionText
                 var functionName = expression.operator.getName.toLowerCase
@@ -923,6 +951,11 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(NumericExpression expression) {
         switch (expression) {
+            DateDifferenceExpression: {
+                var from = expression.startDate.expressionText
+                var to = expression.endDate.expressionText
+                '''BigDecimal.valueOf(«from».until(«to», java.time.temporal.ChronoUnit.DAYS)).multiply(new BigDecimal("«expression.dayDivisor.toString»")).divide(new BigDecimal("«expression.dayDividend.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+            }
             DecimalAggregatedExpression: {
                 val collectionText = expression.collectionExpression.expressionText
                 var functionName = expression.operator.getName.toLowerCase
@@ -946,11 +979,17 @@ class Script2JavaGenerator {
                         "Object", "Object")
             }
             DecimalAttribute: {
-                '''(new BigDecimal(left.toString()))'''.
-                    wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
+                "(new BigDecimal(left.toString()))".wrapMeasured(expression.rateDividend, expression.rateDivisor, true)
+                    .wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
                         "BigDecimal", "Object")
-            }            
-            DecimalConstant: '''BigDecimal.valueOf(«expression.value.toString»)'''
+            }
+            MeasuredDecimal: {
+                '''BigDecimal.valueOf(«expression.value.toString»)'''.toString.wrapMeasured(expression.rateDividend, expression.rateDivisor, true)  
+            }          
+            MeasuredDecimalEnvironmentVariable: {
+                '''((BigDecimal)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+            }
+            DecimalConstant: '''(new BigDecimal("«expression.value.toString»"))'''
             DecimalOppositeExpression:
                 '''left.negate()'''.wrapUndefined(expression.expression.expressionText, "BigDecimal", "BigDecimal")
             DecimalSwitchExpression: '''(
@@ -962,10 +1001,27 @@ class Script2JavaGenerator {
                 )
             '''
             DecimalVariableReference: '''var_«expression.variableName».value'''
+            TimestampDifferenceExpression: {
+                var from = expression.startTimestamp.expressionText
+                var to = expression.endTimestamp.expressionText
+                '''BigDecimal.valueOf(«from».until(«to», java.time.temporal.ChronoUnit.MILLIS)).multiply(new BigDecimal("«expression.secondDivisor.toString»")).divide(BigDecimal.valueOf(1000)).divide(new BigDecimal("«expression.secondDividend.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+            }                        
             
             default:
                 generationError(expression)
         }
+    }
+    
+    def String wrapMeasured(String textToWrap, BigDecimal dividend, BigDecimal divisor, boolean toBase) {
+        var textValue = textToWrap
+        if (dividend !== null && !dividend.equals(divisor)) {
+            if (toBase) {
+                textValue = textToWrap + '''.multiply(new BigDecimal(String.valueOf(«dividend»))).divide(new BigDecimal(String.valueOf(«divisor»)), 20, java.math.RoundingMode.HALF_UP)'''
+            } else {
+                textValue = textToWrap + '''.multiply(new BigDecimal(String.valueOf(«divisor»))).divide(new BigDecimal(String.valueOf(«dividend»)), 20, java.math.RoundingMode.HALF_UP)'''
+            }            
+        }
+        return textValue;
     }
 
     def String objectAttributePayload(ObjectExpression expression, String attributeName) {
@@ -1006,7 +1062,7 @@ class Script2JavaGenerator {
                     wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
                         "BigInteger", "Object")
             }            
-            IntegerConstant: '''BigInteger.valueOf(«expression.value.toString»)'''
+            IntegerConstant: '''(new BigInteger("«expression.value.toString»"))'''
             IntegerOppositeExpression:
                 '''left.negate()'''.wrapUndefined(expression.expression.expressionText, "BigInteger", "BigInteger")
             IntegerVariableReference:
@@ -1295,15 +1351,19 @@ class Script2JavaGenerator {
         if (assignment.reference instanceof ScriptExpressionReference) {
             val expression = (assignment.reference as ScriptExpressionReference).expression;
             if (expression instanceof AttributeSelector) {
+                var String valueText = assignment.value.expressionText.wrapMeasured(assignment.unitDividend, assignment.unitDivisor, false)
+                if (assignment.unitDividend !== null && assignment.integerType) {
+                       valueText = '''«valueText».toBigInteger()''';
+                }
                 val attributeName = expression.attributeName
                 val containerLookup = expression.objectExpression.lookupObjectExpression
                 return '''
                     «containerLookup.lookup»
-                    super.updateAttribute(«containerLookup.name», "«attributeName»", «assignment.value.expressionText»);
+                    super.updateAttribute(«containerLookup.name», "«attributeName»", «valueText»);
                 '''
             } else if (expression instanceof ReferenceSelector) {
                 val refLookup = assignment.reference.addRemoveReferenceText
-                val valueText = asIdCollection(assignment.value)
+                var valueText = asIdCollection(assignment.value)
                     return '''
                         /* Set reference */
                         if (isMapped(«refLookup.container.name».clazz) && isMappedReference(«refLookup.container.name».clazz, «refLookup.ref».getName())) {
@@ -1317,7 +1377,9 @@ class Script2JavaGenerator {
             }
         }
         val variableName = assignment.reference.referenceText
+        // for measured values, always store in base units
         '''«variableName» = «assignment.value.expressionText»;'''
+        
     }
 
     def dispatch String generateStatement(AddStatement statement) {
