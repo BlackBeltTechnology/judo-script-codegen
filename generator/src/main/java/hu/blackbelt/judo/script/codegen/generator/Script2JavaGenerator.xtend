@@ -276,8 +276,13 @@ class Script2JavaGenerator {
 
     def dispatch String asPayload(NewStatementParameter parameter) {
         var expressionText = parameter.value.asPayload().wrapMeasured(parameter.unitDividend, parameter.unitDivisor, false)
-        if (parameter.unitDividend !== null && parameter.isIntegerType) {
-            expressionText = '''«expressionText».toBigInteger()'''
+        var newStatement = parameter.eContainer as NewStatement
+        if (parameter.unitDividend !== null) {
+            if (parameter.isIntegerType) {
+                expressionText = '''«expressionText».toBigInteger()'''
+            } else {
+                expressionText = '''super.getScale(super.getClass("«newStatement.namespace»", "«newStatement.name»").get(), "«parameter.name»").map(__scale -> «expressionText».setScale(__scale, java.math.RoundingMode.DOWN)).orElse(«expressionText»)'''
+            }
         }
         '''
             "«parameter.name»", «expressionText»
@@ -1351,12 +1356,17 @@ class Script2JavaGenerator {
         if (assignment.reference instanceof ScriptExpressionReference) {
             val expression = (assignment.reference as ScriptExpressionReference).expression;
             if (expression instanceof AttributeSelector) {
-                var String valueText = assignment.value.expressionText.wrapMeasured(assignment.unitDividend, assignment.unitDivisor, false)
-                if (assignment.unitDividend !== null && assignment.integerType) {
-                       valueText = '''«valueText».toBigInteger()''';
-                }
                 val attributeName = expression.attributeName
                 val containerLookup = expression.objectExpression.lookupObjectExpression
+                
+                var String valueText = assignment.value.expressionText.wrapMeasured(assignment.unitDividend, assignment.unitDivisor, false)
+                if (assignment.unitDividend !== null) {
+                    if (assignment.integerType) {
+                       valueText = '''«valueText».toBigInteger()''';                   
+                   } else {
+                       valueText = '''super.getScale(«containerLookup.name».clazz, "«attributeName»").map(__scale -> «valueText».setScale(__scale, java.math.RoundingMode.DOWN)).orElse(«valueText»)''' 
+                   }
+                }
                 return '''
                     «containerLookup.lookup»
                     super.updateAttribute(«containerLookup.name», "«attributeName»", «valueText»);
