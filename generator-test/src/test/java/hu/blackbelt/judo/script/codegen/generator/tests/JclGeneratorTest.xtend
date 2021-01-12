@@ -49,11 +49,11 @@ class JclGeneratorTest {
                 .withEClassifiers(stringType,doubleType,integerType, timestamp, dateType, booleanType, countriesEnum, customType)
                 .withNsURI("http://com.example.test.type")
                 .withNsPrefix("types").build();         
-        val categoryRef = newEReferenceBuilder().withName("category").withLowerBound(1).withUpperBound(1).build();
+        val categoryRef = newEReferenceBuilder().withName("category").withLowerBound(0).withUpperBound(1).build();
         val categoryComments = newEReferenceBuilder().withName("comments").withContainment(true).withLowerBound(0).withUpperBound(-1).build();                           
         val productsRef = newEReferenceBuilder().withName("products").withLowerBound(0).withUpperBound(-1).build();
         val a1ProductsRef = newEReferenceBuilder().withName("products").withLowerBound(0).withUpperBound(-1).build();        
-        val productRef = newEReferenceBuilder().withName("product").withLowerBound(1).withUpperBound(1).build();
+        val productRef = newEReferenceBuilder().withName("product").withLowerBound(0).withUpperBound(1).build();
         val categoryName = newEAttributeBuilder().withName("categoryName").withEType(stringType).build();                
         val categoryInfo = newEClassBuilder
             .withName("CategoryInfo")
