@@ -55,3 +55,4 @@ wercker.env
 /**/.wercker
 /**/xtend-gen
 .settings
+.release
