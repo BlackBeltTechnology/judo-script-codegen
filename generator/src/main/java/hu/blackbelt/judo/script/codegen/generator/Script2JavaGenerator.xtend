@@ -1314,7 +1314,7 @@ class Script2JavaGenerator {
             «s.lookup»
             Container «containerName»;
             EReference «refName» = «s.name».clazz.getEAllReferences().stream().filter(r -> Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();            
-            if (isMapped(«s.name».clazz) && isMappedReference(«s.name».clazz, «refName».getName())) {
+            if (!«s.name».immutable && isMapped(«s.name».clazz) && isMappedReference(«s.name».clazz, «refName».getName())) {
                 List<Payload> «payloadName»s = dao.getNavigationResultAt(«s.name».getId(), ref_«randomUuid»);
                 if («payloadName»s.isEmpty()) {
                     «containerName» = null;
