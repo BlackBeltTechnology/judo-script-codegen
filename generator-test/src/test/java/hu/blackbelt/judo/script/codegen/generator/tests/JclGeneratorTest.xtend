@@ -369,6 +369,7 @@ class JclGeneratorTest {
             if (i < j) { j = j+1 }
             if (i > j) j = j - 1
             if (input!isDefined()) { }
+            if (Model::types::Boolean!getVariable("ENVIRONMENT", "X")!isDefined()) { }
         '''.generate
     }
 

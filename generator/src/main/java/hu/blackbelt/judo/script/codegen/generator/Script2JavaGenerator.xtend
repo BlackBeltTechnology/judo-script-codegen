@@ -30,6 +30,7 @@ import hu.blackbelt.judo.meta.expression.logical.KleeneExpression
 import hu.blackbelt.judo.meta.expression.logical.NegationExpression
 import hu.blackbelt.judo.meta.expression.logical.StringComparison
 import hu.blackbelt.judo.meta.expression.logical.UndefinedAttributeComparison
+import hu.blackbelt.judo.meta.expression.logical.UndefinedEnvironmentVariableComparison
 import hu.blackbelt.judo.meta.expression.logical.UndefinedNavigationComparison
 import hu.blackbelt.judo.meta.expression.numeric.DecimalArithmeticExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalAttribute
@@ -939,6 +940,9 @@ class Script2JavaGenerator {
             
             UndefinedAttributeComparison: {
                 '''Objects.isNull(«exp.attributeSelector.objectExpression.expressionText».getPayload().get("«exp.attributeSelector.attributeName»"))'''
+            }
+            UndefinedEnvironmentVariableComparison: {
+                '''Objects.isNull(functionRunner.getVariable("«exp.environmentVariable.typeName.namespace»", "«exp.environmentVariable.typeName.name»","«exp.environmentVariable.category»", "«exp.environmentVariable.variableName»"))'''
             }
             UndefinedNavigationComparison: {
                 val lookup = exp.objectNavigationExpression.lookupObjectExpression
