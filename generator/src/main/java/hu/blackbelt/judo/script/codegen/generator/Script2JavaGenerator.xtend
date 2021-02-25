@@ -130,6 +130,7 @@ import hu.blackbelt.judo.meta.expression.logical.DateComparison
 import hu.blackbelt.judo.meta.expression.temporal.DateAttribute
 import java.time.format.DateTimeFormatter
 import hu.blackbelt.judo.meta.expression.logical.Matches
+import hu.blackbelt.judo.meta.expression.logical.Like
 import hu.blackbelt.judo.meta.expression.numeric.IntegerSwitchExpression
 import hu.blackbelt.judo.meta.expression.enumeration.EnumerationSwitchExpression
 import hu.blackbelt.judo.meta.expression.temporal.TimestampSwitchExpression
@@ -878,6 +879,9 @@ class Script2JavaGenerator {
             }
             Matches: {
                 '''functionRunner.matches(«exp.expression.expressionText», «exp.pattern.expressionText»)'''
+            }
+            Like: {
+                '''functionRunner.like(«exp.expression.expressionText», «exp.pattern.expressionText», «exp.caseInsensitive»)'''
             }
             MemberOfExpression: {
                 '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
