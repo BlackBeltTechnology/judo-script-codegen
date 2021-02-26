@@ -96,6 +96,7 @@ import hu.blackbelt.judo.meta.expression.temporal.TimestampVariableReference
 import hu.blackbelt.judo.meta.expression.numeric.CountExpression
 import hu.blackbelt.judo.meta.expression.logical.Empty
 import hu.blackbelt.judo.meta.expression.string.Trim
+import hu.blackbelt.judo.meta.expression.string.AsString
 import hu.blackbelt.judo.meta.expression.string.SubString
 import hu.blackbelt.judo.meta.expression.string.Replace
 import hu.blackbelt.judo.meta.expression.variable.EnumerationVariable
@@ -872,6 +873,9 @@ class Script2JavaGenerator {
                             "Boolean", "Boolean")
                 }
             }
+            Like: {
+                '''functionRunner.like(«exp.expression.expressionText», «exp.pattern.expressionText», «exp.caseInsensitive»)'''
+            }
             LogicalAttribute: {
                 '''(left)'''.
                     wrapUndefined('''«objectAttributePayload(exp.objectExpression, exp.attributeName)».get("«exp.attributeName»")''',
@@ -879,9 +883,6 @@ class Script2JavaGenerator {
             }
             Matches: {
                 '''functionRunner.matches(«exp.expression.expressionText», «exp.pattern.expressionText»)'''
-            }
-            Like: {
-                '''functionRunner.like(«exp.expression.expressionText», «exp.pattern.expressionText», «exp.caseInsensitive»)'''
             }
             MemberOfExpression: {
                 '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
@@ -1136,7 +1137,9 @@ class Script2JavaGenerator {
                 '''left.toUpperCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
             StringEnvironmentVariable:
                 '''((String)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
-                
+            AsString: {
+                '''coerce(«expression.expression.expressionText», String.class)'''
+            }
             default:
                 generationError(expression)
         }
