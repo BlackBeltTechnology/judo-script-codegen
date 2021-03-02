@@ -1137,9 +1137,17 @@ class Script2JavaGenerator {
                 '''left.toUpperCase()'''.wrapUndefined(expression.expression.expressionText, "String", "String")
             StringEnvironmentVariable:
                 '''((String)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
-            AsString: {
-                '''coerce(«expression.expression.expressionText», String.class)'''
-            }
+            AsString: '''
+                «IF expression.expression instanceof EnumerationExpression»
+                    asmUtils.resolve("«expression.enumType.namespace».«expression.enumType.name»".replaceAll("::", "."))
+                        .filter(c -> c instanceof org.eclipse.emf.ecore.EEnum)
+                        .map(c -> ((org.eclipse.emf.ecore.EEnum) c).getEEnumLiteral(coerce(«expression.expression.expressionText», Integer.class)))
+                        .map(l -> l.getLiteral())
+                        .orElse(null)
+                «ELSE»
+                    coerce(«expression.expression.expressionText», String.class)
+                «ENDIF»
+            '''
             default:
                 generationError(expression)
         }
