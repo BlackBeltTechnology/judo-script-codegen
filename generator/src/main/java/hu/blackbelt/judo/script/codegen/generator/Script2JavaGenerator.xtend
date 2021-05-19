@@ -596,7 +596,8 @@ class Script2JavaGenerator {
     }
 
     def dispatch asPayload(ObjectSelectorExpression exp) {
-        return exp.expressionText + ".getPayload()"
+        val t = exp.expressionText;
+        return  '''((Function<Container, Payload>) (c) -> { return c == null ? null : c.getPayload(); }).apply(«t»)'''
     }
 
     def dispatch String asPayload(ScriptExpressionReference scriptExpression) {
