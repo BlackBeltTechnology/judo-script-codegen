@@ -328,7 +328,7 @@ class Script2JavaGenerator {
                                 return Payload.asPayload(paramMap_«randomUuid»);
                                 }).get()
                         «ENDIF»
-                        );
+                        , null);
                         «IF !newStatement.parameters.empty»
                             «FOR param : newStatement.parameters»
                                 if (!isMappedAttribute(clazz_«randomUuid», "«param.name»") && !isMappedReference(clazz_«randomUuid», "«param.name»")) {
