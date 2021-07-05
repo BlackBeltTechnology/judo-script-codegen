@@ -153,7 +153,7 @@ import java.math.BigDecimal
 import hu.blackbelt.judo.meta.expression.temporal.DateAdditionExpression
 import hu.blackbelt.judo.meta.expression.temporal.TimestampAdditionExpression
 import hu.blackbelt.judo.meta.expression.temporal.TimestampDifferenceExpression
-import static hu.blackbelt.judo.meta.expression.runtime.ExpressionUtils.safeName
+import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.safeName
 
 class Script2JavaGenerator {
 

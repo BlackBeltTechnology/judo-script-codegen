@@ -11,6 +11,7 @@ Export-Package: hu.blackbelt.judo.script.codegen.generator
 Bundle-ActivationPolicy: lazy
 Automatic-Module-Name: hu.blackbelt.judo.script.codegen.generator
 Import-Package: com.google.common.base,
+ hu.blackbelt.judo.meta.asm.runtime,
  hu.blackbelt.judo.meta.expression,
  hu.blackbelt.judo.meta.expression.collection,
  hu.blackbelt.judo.meta.expression.constant,
