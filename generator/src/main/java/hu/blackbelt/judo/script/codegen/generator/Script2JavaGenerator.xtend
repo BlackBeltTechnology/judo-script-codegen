@@ -153,19 +153,27 @@ import java.math.BigDecimal
 import hu.blackbelt.judo.meta.expression.temporal.DateAdditionExpression
 import hu.blackbelt.judo.meta.expression.temporal.TimestampAdditionExpression
 import hu.blackbelt.judo.meta.expression.temporal.TimestampDifferenceExpression
+import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.safeName
 
 class Script2JavaGenerator {
 
     val log = LoggerFactory.getLogger(Script2JavaGenerator)
 
     def generateClassName(String operationName) {
-        operationName.substring(0, 1).toUpperCase + operationName.substring(1);
+        safeName(operationName.substring(0, 1).toUpperCase + operationName.substring(1));
     }
 
     def generatePackageName(TypeName typeName) {
-        (typeName.namespace.replaceAll("::", ".") + "." + typeName.name).toLowerCase
+        val tokens = typeName.namespace.split("::")
+        val result = new StringBuilder();
+        for (String s : tokens) {
+            result.append(safeName(s))
+            result.append(".")
+        }
+        result.append(safeName(typeName.name))
+        return result.toString;
     }
-
+    
     def generate(Script script, OperationBinding operationBinding) {
         val block = script.blocks.get(0)
         val result = new StringBuilder();
