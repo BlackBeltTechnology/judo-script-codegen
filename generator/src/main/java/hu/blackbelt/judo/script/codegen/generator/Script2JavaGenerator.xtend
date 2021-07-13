@@ -1423,8 +1423,9 @@ class Script2JavaGenerator {
         val valueText = asIdCollection(statement.value)
         val uuid = newUuid()
         '''
-            if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
+            /* Remove existing container(s) from reference. */
             «refText.container.lookup»
+            if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
             dao.removeReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
             } else {
                 java.lang.Object payload_«uuid» = «asPayload(statement.value)»;
