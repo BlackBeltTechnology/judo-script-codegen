@@ -833,14 +833,13 @@ class Script2JavaGenerator {
                 val right = exp.right.expressionText
                 switch (exp.operator) {
                     case AND:
-                        '''(«left» && «right»)'''.wrapUndefined(left, right, "java.lang.Boolean", "java.lang.Boolean", "java.lang.Boolean")
+                        '''hu.blackbelt.judo.operation.utils.Kleene.and(«left», «right»)'''
                     case OR:
-                        '''(«left» || «right»)'''.wrapUndefined(left, right, "java.lang.Boolean", "java.lang.Boolean", "java.lang.Boolean")
+                        '''hu.blackbelt.judo.operation.utils.Kleene.or(«left», «right»)'''
                     case IMPLIES:
-                        '''(!«left» || «right»)'''.wrapUndefined(left, right, "java.lang.Boolean", "java.lang.Boolean", "java.lang.Boolean")
+                        '''hu.blackbelt.judo.operation.utils.Kleene.implies(«left», «right»)'''
                     case XOR:
-                        '''(«left» && !«right») || (!«left» && «right»)'''.wrapUndefined(left, right, "java.lang.Boolean",
-                            "java.lang.Boolean", "java.lang.Boolean")
+                        '''hu.blackbelt.judo.operation.utils.Kleene.xor(«left», «right»)'''
                 }
             }
             Like: {
@@ -858,7 +857,7 @@ class Script2JavaGenerator {
                 '''functionRunner.contains(«exp.collectionExpression.expressionText», «exp.objectExpression.expressionText»)'''
             }
             NegationExpression: {
-                '''(!(left))'''.wrapUndefined(exp.expression.expressionText, "java.lang.Boolean", "java.lang.Boolean")
+                '''(hu.blackbelt.judo.operation.utils.Kleene.not(«exp.expression.expressionText»))'''
             }
             ObjectComparison: {
                 val left = exp.left.expressionText
