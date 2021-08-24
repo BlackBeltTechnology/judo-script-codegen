@@ -656,7 +656,7 @@ class Script2JavaGenerator {
                 "var_" + expression.variableName + ".value"
             }
             TimestampEnvironmentVariable:
-                '''((java.time.OffsetDateTime)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+                '''((java.time.OffsetDateTime)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
             
             default:
                 generationError(expression)
@@ -703,7 +703,7 @@ class Script2JavaGenerator {
             '''
             }
             DateEnvironmentVariable:
-                '''((java.time.LocalDate)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+                '''((java.time.LocalDate)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
             
             
             default:
@@ -734,7 +734,7 @@ class Script2JavaGenerator {
         switch (exp) {
             BooleanConstant: '''java.lang.Boolean.valueOf(«exp.isValue»)'''
             BooleanEnvironmentVariable:
-                '''((java.lang.Boolean)functionRunner.getVariable("«exp.typeName.namespace»", "«exp.typeName.name»","«exp.category»", "«exp.variableName»"))'''
+                '''((java.lang.Boolean)functionRunner.getVariable("«exp.typeName.namespace»", "«exp.typeName.name»","«exp.category»", «exp.variableName.expressionText»))'''
             
             BooleanVariableReference: {
                 "var_" + exp.variableName + ".value"
@@ -913,7 +913,7 @@ class Script2JavaGenerator {
                 '''java.util.Objects.isNull(«exp.attributeSelector.objectExpression.expressionText».getPayload().get("«exp.attributeSelector.attributeName»"))'''
             }
             UndefinedEnvironmentVariableComparison: {
-                '''java.util.Objects.isNull(functionRunner.getVariable("«exp.environmentVariable.typeName.namespace»", "«exp.environmentVariable.typeName.name»","«exp.environmentVariable.category»", "«exp.environmentVariable.variableName»"))'''
+                '''java.util.Objects.isNull(functionRunner.getVariable("«exp.environmentVariable.typeName.namespace»", "«exp.environmentVariable.typeName.name»","«exp.environmentVariable.category»", «exp.environmentVariable.variableName.expressionText»))'''
             }
             UndefinedNavigationComparison: {
                 val lookup = exp.objectNavigationExpression.lookupObjectExpression
@@ -944,7 +944,7 @@ class Script2JavaGenerator {
                 }
                 '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> new java.math.BigDecimal(java.lang.String.valueOf(«expression.expression.expressionText»)))'''
             }
-            DecimalEnvironmentVariable: '''((java.math.BigDecimal)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+            DecimalEnvironmentVariable: '''((java.math.BigDecimal)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
             DecimalArithmeticExpression: {
                 var operandText = switch (expression.operator) {
                     case ADD: 'add'
@@ -967,7 +967,7 @@ class Script2JavaGenerator {
                     expression.rateDividend, expression.rateDivisor, true)
             }
             MeasuredDecimalEnvironmentVariable: {
-                '''((java.math.BigDecimal)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+                '''((java.math.BigDecimal)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
             }
             DecimalConstant: '''(new java.math.BigDecimal("«expression.value.toString»"))'''
             DecimalOppositeExpression:
@@ -1066,7 +1066,7 @@ class Script2JavaGenerator {
             RoundExpression:
                 '''(left).setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger()'''.wrapUndefined(
                     expression.expression.expressionText, "java.math.BigInteger", "java.math.BigDecimal")
-            IntegerEnvironmentVariable: '''((java.math.BigInteger)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+            IntegerEnvironmentVariable: '''((java.math.BigInteger)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
             default:
                 generationError(expression)
         }
@@ -1105,7 +1105,7 @@ class Script2JavaGenerator {
                 "left.trim()".wrapUndefined(expression.expression.expressionText, "java.lang.String", "java.lang.String")
             UpperCase:
                 '''left.toUpperCase()'''.wrapUndefined(expression.expression.expressionText, "java.lang.String", "java.lang.String")
-            StringEnvironmentVariable: '''((java.lang.String)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+            StringEnvironmentVariable: '''((java.lang.String)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
             AsString: '''
                 «IF expression.expression instanceof EnumerationExpression»
                     asmUtils.resolve("«expression.enumType.namespace».«expression.enumType.name»".replaceAll("::", "."))
@@ -1141,7 +1141,7 @@ class Script2JavaGenerator {
                     )
                 '''
             }
-            LiteralEnvironmentVariable: '''((java.lang.Integer)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", "«expression.variableName»"))'''
+            LiteralEnvironmentVariable: '''((java.lang.Integer)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
             default:
                 expression.generationError
         }

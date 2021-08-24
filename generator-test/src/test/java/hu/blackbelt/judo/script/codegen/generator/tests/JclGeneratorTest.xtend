@@ -490,7 +490,8 @@ class JclGeneratorTest {
         '''
             var Model::CategoryInfo category = new Model::CategoryInfo()
             var Model::ProductInfo product = new Model::ProductInfo()
-            product.category.products += category
+            product.category = category
+            product.category.products += product
             return product
         '''.generate("opReturnProduct")
     }
