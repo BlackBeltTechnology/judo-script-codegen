@@ -275,7 +275,7 @@ class Script2JavaGenerator {
     def String asPayloadEntry(NewStatementParameter parameter) {
         val expressionText = parameter.asNewStatementParameterPayload()
         '''
-            new java.util.AbstractMap.SimpleEntry("«parameter.name»", «expressionText»)
+            hu.blackbelt.judo.dao.api.Payload.entry("«parameter.name»", «expressionText»)
         '''
     }
 
