@@ -252,7 +252,7 @@ class Script2JavaGenerator {
         scriptExpressionReference.expression.expressionText
     }
 
-    def dispatch String asPayload(NewStatementParameter parameter) {
+    def dispatch String expressionText(NewStatementParameter parameter) {
         var expressionText = parameter.value.asPayload().wrapMeasured(parameter.unitDividend, parameter.unitDivisor, false)
         var newStatement = parameter.eContainer as NewStatement
         if (parameter.unitDividend !== null) {
@@ -262,8 +262,20 @@ class Script2JavaGenerator {
                 expressionText = '''super.getScale(super.getClass("«newStatement.namespace»", "«newStatement.name»").get(), "«parameter.name»").map(__scale -> «expressionText».setScale(__scale, java.math.RoundingMode.DOWN)).orElse(«expressionText»)'''
             }
         }
+        return expressionText
+    }
+
+    def dispatch String asPayload(NewStatementParameter parameter) {
+        val expressionText = parameter.expressionText()
         '''
             "«parameter.name»", «expressionText»
+        '''
+    }
+
+    def String asPayloadEntry(NewStatementParameter parameter) {
+        val expressionText = parameter.expressionText()
+        '''
+            hu.blackbelt.judo.dao.api.Payload.entry("«parameter.name»", «expressionText»)
         '''
     }
 
@@ -322,7 +334,7 @@ class Script2JavaGenerator {
                         «ELSE»
                             hu.blackbelt.judo.dao.api.Payload.map(
                             «FOR param : newStatement.parameters SEPARATOR ', '»
-                                «param.asPayload()»
+                                «param.asPayloadEntry()»
                             «ENDFOR»
                             )
                         «ENDIF»;
