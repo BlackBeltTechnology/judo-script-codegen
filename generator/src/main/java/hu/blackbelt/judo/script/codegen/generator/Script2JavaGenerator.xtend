@@ -257,9 +257,9 @@ class Script2JavaGenerator {
         var newStatement = parameter.eContainer as NewStatement
         if (parameter.unitDividend !== null) {
             if (parameter.isIntegerType) {
-                return '''«expressionText».toBigInteger()'''
+                expressionText = '''«expressionText».toBigInteger()'''
             } else {
-                return '''super.getScale(super.getClass("«newStatement.namespace»", "«newStatement.name»").get(), "«parameter.name»").map(__scale -> «expressionText».setScale(__scale, java.math.RoundingMode.DOWN)).orElse(«expressionText»)'''
+                expressionText = '''super.getScale(super.getClass("«newStatement.namespace»", "«newStatement.name»").get(), "«parameter.name»").map(__scale -> «expressionText».setScale(__scale, java.math.RoundingMode.DOWN)).orElse(«expressionText»)'''
             }
         }
         return expressionText
