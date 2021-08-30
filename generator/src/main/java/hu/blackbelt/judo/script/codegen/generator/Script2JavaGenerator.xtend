@@ -252,28 +252,28 @@ class Script2JavaGenerator {
         scriptExpressionReference.expression.expressionText
     }
 
-    def String asNewStatementParameterPayload(NewStatementParameter parameter) {
+    def dispatch String expressionText(NewStatementParameter parameter) {
         var expressionText = parameter.value.asPayload().wrapMeasured(parameter.unitDividend, parameter.unitDivisor, false)
         var newStatement = parameter.eContainer as NewStatement
         if (parameter.unitDividend !== null) {
             if (parameter.isIntegerType) {
-                expressionText = '''«expressionText».toBigInteger()'''
+                return '''«expressionText».toBigInteger()'''
             } else {
-                expressionText = '''super.getScale(super.getClass("«newStatement.namespace»", "«newStatement.name»").get(), "«parameter.name»").map(__scale -> «expressionText».setScale(__scale, java.math.RoundingMode.DOWN)).orElse(«expressionText»)'''
+                return '''super.getScale(super.getClass("«newStatement.namespace»", "«newStatement.name»").get(), "«parameter.name»").map(__scale -> «expressionText».setScale(__scale, java.math.RoundingMode.DOWN)).orElse(«expressionText»)'''
             }
         }
         return expressionText
     }
-	
+
     def dispatch String asPayload(NewStatementParameter parameter) {
-        val expressionText = parameter.asNewStatementParameterPayload()
+        val expressionText = parameter.expressionText()
         '''
             "«parameter.name»", «expressionText»
         '''
-    }	
+    }
 
     def String asPayloadEntry(NewStatementParameter parameter) {
-        val expressionText = parameter.asNewStatementParameterPayload()
+        val expressionText = parameter.expressionText()
         '''
             hu.blackbelt.judo.dao.api.Payload.entry("«parameter.name»", «expressionText»)
         '''
