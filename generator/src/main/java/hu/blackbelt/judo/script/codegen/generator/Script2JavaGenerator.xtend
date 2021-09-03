@@ -1459,14 +1459,18 @@ class Script2JavaGenerator {
         '''
             «refText.container.lookup»
             «IF reference.expression instanceof DataExpression»
-                if (isMapped(«refText.container.name».clazz) && isMappedAttribute(«refText.container.name».clazz, «refText.ref».getName())) {            
+                if (isMapped(«refText.container.name».clazz) && isMappedAttribute(«refText.container.name».clazz, «refText.ref».getName())) {
                     super.updateAttribute(«refText.container.name», «refText.ref».getName(), null);
                 } else {
                     «refText.container.name».getPayload().remove(«refText.ref».getName());
                 }
             «ELSE»
                 if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
-                    dao.unsetReference(«refText.ref», «refText.container.name».getId());
+                	«IF reference.expression instanceof ObjectExpression»
+                	dao.unsetReference(«refText.ref», «refText.container.name».getId());
+                    «ELSE»
+                	dao.removeReferences(«refText.ref», «refText.container.name».getId(), dao.getNavigationResultAt(«refText.container.name».getId(), «refText.ref»).stream().map(p -> (java.util.UUID) p.get(idProvider.getName())).collect(java.util.stream.Collectors.toList()));
+                    «ENDIF»
                 } else {
                     «refText.container.name».getPayload().remove(«refText.ref».getName());
                 }
