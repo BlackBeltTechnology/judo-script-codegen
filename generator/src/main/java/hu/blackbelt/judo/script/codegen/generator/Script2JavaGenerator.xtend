@@ -1466,11 +1466,7 @@ class Script2JavaGenerator {
                 }
             «ELSE»
                 if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
-                    «IF reference.expression instanceof ObjectExpression»
-                    dao.unsetReference(«refText.ref», «refText.container.name».getId());
-                    «ELSE»
-                    dao.removeReferences(«refText.ref», «refText.container.name».getId(), dao.getNavigationResultAt(«refText.container.name».getId(), «refText.ref»).stream().map(p -> (java.util.UUID) p.get(idProvider.getName())).collect(java.util.stream.Collectors.toList()));
-                    «ENDIF»
+                    dao.setReference(«refText.ref», «refText.container.name».getId(), java.util.Collections.emptyList());
                 } else {
                     «refText.container.name».getPayload().remove(«refText.ref».getName());
                 }
