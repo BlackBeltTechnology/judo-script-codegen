@@ -211,9 +211,9 @@ class Script2JavaGenerator {
                                 throw new java.lang.RuntimeException("Empty input");
                             }
                             if (inputPayload != null) {
-                            	for (hu.blackbelt.judo.dao.api.Payload p : inputPayload) {
-                            		var_«input.name».value.add(create«IF input.isImmutable»Immutable«ENDIF»Container(asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(), p));
-                            	}
+                                for (hu.blackbelt.judo.dao.api.Payload p : inputPayload) {
+                                    var_«input.name».value.add(create«IF input.isImmutable»Immutable«ENDIF»Container(asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(), p));
+                                }
                             }
                         «ENDIF»
                     «ENDFOR»
@@ -1489,18 +1489,18 @@ class Script2JavaGenerator {
 
     def String asIdCollection(ScriptExpressionReference assignable) {
         val expressionText = assignable.expressionText;
-		if (assignable.expression instanceof CollectionExpression) {
-		    return '''«expressionText».stream().filter(java.util.Objects::nonNull).map(c -> c.getId()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new))'''
-		} else {
-		    return '''((java.util.function.Supplier<java.util.Collection<java.util.UUID>>) () -> {
-		        hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container container = «expressionText»;
-		        if (container == null) {
-		            return java.util.Collections.emptyList();
-		        } else {
-		            return java.util.Collections.singleton(container.getId());
-		        }
-		    }).get()'''
-		}
+        if (assignable.expression instanceof CollectionExpression) {
+            return '''«expressionText».stream().filter(java.util.Objects::nonNull).map(c -> c.getId()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new))'''
+        } else {
+            return '''((java.util.function.Supplier<java.util.Collection<java.util.UUID>>) () -> {
+                hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container container = «expressionText»;
+                if (container == null) {
+                    return java.util.Collections.emptyList();
+                } else {
+                    return java.util.Collections.singleton(container.getId());
+                }
+            }).get()'''
+        }
     }
 
     def dispatch String generateStatement(ScriptReturnStatement statement) {
