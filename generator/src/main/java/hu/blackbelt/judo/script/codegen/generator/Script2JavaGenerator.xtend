@@ -115,6 +115,7 @@ import hu.blackbelt.judo.meta.expression.logical.ContainsExpression
 import hu.blackbelt.judo.meta.expression.logical.MemberOfExpression
 import hu.blackbelt.judo.meta.script.TypeReference
 import hu.blackbelt.judo.meta.script.SpawnExpression
+import hu.blackbelt.judo.meta.script.SpawnCollectionExpression
 import hu.blackbelt.judo.meta.script.IsAssignableExpression
 import hu.blackbelt.judo.meta.expression.string.StringSwitchExpression
 import hu.blackbelt.judo.meta.script.PrincipalExpression
@@ -518,6 +519,11 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(ObjectNavigationExpression exp) {
         exp.lookupObjectExpression.asContainerSupplier
+    }
+
+    def dispatch String expressionText(SpawnCollectionExpression exp) {
+        var originalContainerText = exp.collectionExpression.expressionText
+        return '''super.spawnContainers(«exp.typeName.toEClass», «originalContainerText»)'''
     }
 
     def dispatch String expressionText(SpawnExpression exp) {
