@@ -206,12 +206,14 @@ class Script2JavaGenerator {
                         «ELSE»
                             hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>> var_«input.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();
                             var_«input.name».value = new java.util.ArrayList<>();
-                            for (java.lang.Object o : (java.util.Collection) exchange.get("«input.name»")) {
-                                hu.blackbelt.judo.dao.api.Payload p = (hu.blackbelt.judo.dao.api.Payload) o;
-                                hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c = create«IF input.isImmutable»Immutable«ENDIF»Container(
-                                asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(),
-                                p);
-                                var_«input.name».value.add(c); 
+                            java.util.Collection<hu.blackbelt.judo.dao.api.Payload> inputPayload = exchange.getAsCollectionPayload("«input.name»");
+                            if (inputPayload == null && «input.lowerBound» > 0) {
+                                throw new java.lang.RuntimeException("Empty input");
+                            }
+                            if (inputPayload != null) {
+                                for (hu.blackbelt.judo.dao.api.Payload p : inputPayload) {
+                                    var_«input.name».value.add(create«IF input.isImmutable»Immutable«ENDIF»Container(asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(), p));
+                                }
                             }
                         «ENDIF»
                     «ENDFOR»
@@ -1487,16 +1489,17 @@ class Script2JavaGenerator {
 
     def String asIdCollection(ScriptExpressionReference assignable) {
         val expressionText = assignable.expressionText;
-        var collection = false
-        if (assignable instanceof ScriptExpressionReference) {
-            if (assignable.expression instanceof CollectionExpression) {
-                collection = true;
-            }
-        }
-        if (collection) {
-            return '''«expressionText».stream().map(container -> container.getId()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new))'''
+        if (assignable.expression instanceof CollectionExpression) {
+            return '''«expressionText».stream().filter(java.util.Objects::nonNull).map(c -> c.getId()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new))'''
         } else {
-            return '''java.util.Collections.singleton(«expressionText».getId())'''
+            return '''((java.util.function.Supplier<java.util.Collection<java.util.UUID>>) () -> {
+                hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container container = «expressionText»;
+                if (container == null) {
+                    return java.util.Collections.emptyList();
+                } else {
+                    return java.util.Collections.singleton(container.getId());
+                }
+            }).get()'''
         }
     }
 
