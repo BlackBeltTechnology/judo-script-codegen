@@ -1,12 +1,12 @@
 Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
-Bundle-Name: %pluginName
+Bundle-Name: JUDO Script Codegen
 Bundle-SymbolicName: hu.blackbelt.judo.script.codegen.generator;singleton:=true
 Bundle-Version: 1.1.0.qualifier
 Bundle-ClassPath: .
-Bundle-Vendor: %providerName
+Bundle-Vendor: BlackBelt Technology
 Bundle-Localization: plugin
-Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-RequiredExecutionEnvironment: JavaSE-11
 Export-Package: hu.blackbelt.judo.script.codegen.generator
 Bundle-ActivationPolicy: lazy
 Automatic-Module-Name: hu.blackbelt.judo.script.codegen.generator
