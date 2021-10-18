@@ -56,3 +56,4 @@ wercker.env
 /**/xtend-gen
 .settings
 .release
+**/.flattened-pom.xml
