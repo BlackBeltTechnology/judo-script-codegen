@@ -35,10 +35,56 @@
                         <configuration>
                             <file>${project.basedir}/category.xml</file>
                             <replacements>
+                            
+                                <!-- EPP Common -->
                                 <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-script-version\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${judo-meta-script-version}"</value>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-epp-common\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-epp-common-version}"</value>
                                 </replacement>
+
+                                <!-- Epsilon Runtime -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(epsilon-runtime-eclipse\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${epsilon-runtime-eclipse-version}"</value>
+                                </replacement>
+
+                                <!-- ASM -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-asm\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-asm-version}"</value>
+                                </replacement>
+
+                                <!-- PSM -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-psm\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-psm-version}"</value>
+                                </replacement>
+
+                                <!-- ESM -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-esm\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-esm-version}"</value>
+                                </replacement>
+
+
+                                <!-- MEASURE -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-measure\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-measure-version}"</value>
+                                </replacement>
+
+                                <!-- JQL -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-jql\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-jql-version}"</value>
+                                </replacement>
+
+                                <!-- Expression -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-expression\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-expression-version}"</value>
+                                </replacement>
+
                             </replacements>
                             <regex>true</regex>
                         </configuration>
@@ -83,31 +129,6 @@
                 </plugin>
             </plugins>
         </pluginManagement>
-        <plugins>
-            <plugin>
-                <groupId>org.jboss.tools.tycho-plugins</groupId>
-                <artifactId>repository-utils</artifactId>
-                <version>${tycho-version}</version>
-                <executions>
-                    <execution>
-                        <id>generate-facade</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>generate-repository-facade</goal>
-                        </goals>
-                        <configuration>
-                            <symbols>
-                                <update.site.name>${project.description} Update site</update.site.name>
-                                <update.site.description>Use this URL in Eclipse to install</update.site.description>
-                            </symbols>
-                            <associateSites>
-                                <site>https://nexus.blackbelt.cloud/repository/p2-judo/judo-script-codegen/${judo-script-codegen-version}/</site>
-                            </associateSites>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
     </build>
 
 </project>
