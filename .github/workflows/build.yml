@@ -95,37 +95,37 @@ jobs:
 #          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
 #          restore-keys: ${{ runner.os }}-m2-
 
-#      - name: Set project version
-#        run: |-
-#          ./mvnw -B -Dstyle.color=always \
-#          -DnewVersion=${{ steps.version.outputs.version }} \
-#          -DgenerateBackupPoms=false \
-#          -Dtycho.mode=maven \
-#          versions:set
-#
-#      - name: Update target definition
-#        run: |-
-#          ./mvnw -B -Dstyle.color=always \
-#          -Dtycho.mode=maven  \
-#          -P update-target-versions \
-#          -f ./targetdefinition/pom.xml \
-#          validate
-#
-#      - name: Update category
-#        run: |-
-#         ./mvnw -B -Dstyle.color=always \
-#          -Dtycho.mode=maven \
-#          -P update-category-versions \
-#          -f ./site/pom.xml \
-#          validate
-#
-#      - name: Set tycho version
-#        run: |-
-#          ./mvnw -B -Dstyle.color=always \
-#          -Dtycho.mode=maven  \
-#          -P update-category-versions \
-#          tycho-versions:update-eclipse-metadata
-#
+      - name: Set project version
+        run: |-
+          ./mvnw -B -Dstyle.color=always \
+          -DnewVersion=${{ steps.version.outputs.version }} \
+          -DgenerateBackupPoms=false \
+          -Dtycho.mode=maven \
+          versions:set
+
+      - name: Update target definition
+        run: |-
+          ./mvnw -B -Dstyle.color=always \
+          -Dtycho.mode=maven  \
+          -P update-target-versions \
+          -f ./targetdefinition/pom.xml \
+          validate
+
+      - name: Update category
+        run: |-
+         ./mvnw -B -Dstyle.color=always \
+          -Dtycho.mode=maven \
+          -P update-category-versions \
+          -f ./site/pom.xml \
+          validate
+
+      - name: Set tycho version
+        run: |-
+          ./mvnw -B -Dstyle.color=always \
+          -Dtycho.mode=maven  \
+          -P update-category-versions \
+          tycho-versions:update-eclipse-metadata
+
       - name: Build with Maven
         run: |-
           ./mvnw -B -Dstyle.color=always \
@@ -133,15 +133,15 @@ jobs:
           -Psign-artifacts,release-judong \
           deploy
 
-#      - name: Release P2
-#        run: |-
-#          ./mvnw -B -Dstyle.color=always \
-#          -Dtycho.mode=maven \
-#          -Prelease-dummy,release-p2-judong \
-#          -DdeployOnly \
-#          -DskipTests=true \
-#          -DskipModules=true \
-#          deploy
+      - name: Release P2
+        run: |-
+          ./mvnw -B -Dstyle.color=always \
+          -Dtycho.mode=maven \
+          -Prelease-dummy,release-p2-judong \
+          -DdeployOnly \
+          -DskipTests=true \
+          -DskipModules=true \
+          deploy
 
       - name: Create success message
         if: ${{ !failure() && !cancelled() }}
