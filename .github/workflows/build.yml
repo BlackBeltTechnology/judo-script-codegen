@@ -113,7 +113,7 @@ jobs:
 
       - name: Update category
         run: |-
-         ./mvnw -B -Dstyle.color=always \
+          ./mvnw -B -Dstyle.color=always \
           -Dtycho.mode=maven \
           -P update-category-versions \
           -f ./site/pom.xml \
