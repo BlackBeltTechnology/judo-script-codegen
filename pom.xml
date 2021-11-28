@@ -85,9 +85,9 @@
         <judo-epp-common-version>4.19.0.20211022_122608_10e6ef76_develop</judo-epp-common-version>
         <judo-meta-asm-version>1.1.0.20211117_100507_15fdc961_feature_JNG_1374_AddTimeDataType</judo-meta-asm-version>
         <judo-meta-measure-version>1.0.0.20211026_000729_5c8e5103_develop</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.1.20211117_164801_a4d64003_feature_JNG_1374_AddTimeType</judo-meta-expression-version>
-        <judo-meta-script-version>1.0.1.20211119_103103_1ab1f03b_feature_JNG_1374_AddTimeType</judo-meta-script-version>
-		<judo-meta-psm-version>1.1.0.20211117_095903_de8ed915_feature_JNG_1374_AddTimeDataType</judo-meta-psm-version>
+        <judo-meta-expression-version>1.0.1.20211128_160705_6a7409d2_feature_JNG_1374_AddTimeType</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.1.20211128_162504_6f0e9733_feature_JNG_1374_AddTimeType</judo-meta-script-version>
+		<judo-meta-psm-version>1.1.0.20211125_145345_98d67be9_feature_JNG_1374_AddTimeDataType</judo-meta-psm-version>
 
     </properties>
 
@@ -415,7 +415,7 @@
 										</goals>
 									</pluginExecutionFilter>
 									<action>
-										<ignore></ignore>
+										<ignore />
 									</action>
 								</pluginExecution>
 								<pluginExecution>
@@ -434,7 +434,7 @@
 										</goals>
 									</pluginExecutionFilter>
 									<action>
-										<ignore></ignore>
+										<ignore />
 									</action>
 								</pluginExecution>
 							</pluginExecutions>
