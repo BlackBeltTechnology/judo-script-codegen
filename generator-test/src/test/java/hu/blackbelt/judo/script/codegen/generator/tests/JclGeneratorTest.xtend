@@ -39,6 +39,7 @@ class JclGeneratorTest {
         val doubleType = newEDataTypeBuilder().withName("Double").withInstanceClassName("java.lang.Double").build();
         val integerType = newEDataTypeBuilder().withName("Integer").withInstanceClassName("java.lang.Integer").build();         
         val timestamp = newEDataTypeBuilder().withName("Timestamp").withInstanceClassName("java.time.OffsetDateTime").build();
+        val time = newEDataTypeBuilder().withName("Time").withInstanceClassName("java.time.LocalTime").build();
         val dateType = newEDataTypeBuilder().withName("Date").withInstanceClassName("java.time.LocalDate").build();
         val booleanType = newEDataTypeBuilder().withName("Boolean").withInstanceClassName("java.lang.Boolean").build(); 
         val countriesEnum = newEEnumBuilder().withName("Country").withELiterals(newEEnumLiteralBuilder().withLiteral("HU").withName("HU").withValue(0).build(),
@@ -46,7 +47,7 @@ class JclGeneratorTest {
         val customType = newEDataTypeBuilder().withName("GPS").withInstanceClassName("java.lang.Object").build();
                 
         val types = newEPackageBuilder().withName("types")
-                .withEClassifiers(stringType,doubleType,integerType, timestamp, dateType, booleanType, countriesEnum, customType)
+                .withEClassifiers(stringType,doubleType,integerType, timestamp, time, dateType, booleanType, countriesEnum, customType)
                 .withNsURI("http://com.example.test.type")
                 .withNsPrefix("types").build();         
         val categoryRef = newEReferenceBuilder().withName("category").withLowerBound(0).withUpperBound(1).build();
@@ -344,6 +345,13 @@ class JclGeneratorTest {
     def void testTimestamp() {
         '''
             var Model::types::Timestamp a = `2007-12-03T10:15:30+01:00`
+        '''.generate
+    }
+
+    @Test
+    def void testTime() {
+        '''
+            var Model::types::Time a = `10:15:30.123`
         '''.generate
     }
 
