@@ -155,6 +155,17 @@ import hu.blackbelt.judo.meta.expression.temporal.DateAdditionExpression
 import hu.blackbelt.judo.meta.expression.temporal.TimestampAdditionExpression
 import hu.blackbelt.judo.meta.expression.temporal.TimestampDifferenceExpression
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.safeName
+import hu.blackbelt.judo.meta.expression.TimeExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeAdditionExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeAggregatedExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeAttribute
+import hu.blackbelt.judo.meta.expression.constant.TimeConstant
+import hu.blackbelt.judo.meta.expression.temporal.TimeSwitchExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeVariableReference
+import hu.blackbelt.judo.meta.expression.variable.TimeEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.logical.TimeComparison
+import hu.blackbelt.judo.meta.expression.temporal.TimeDifferenceExpression
+import hu.blackbelt.judo.meta.expression.variable.TimeVariable
 
 class Script2JavaGenerator {
 
@@ -683,6 +694,54 @@ class Script2JavaGenerator {
         }
     }
 
+    def dispatch String expressionText(TimeExpression expression) {
+        switch (expression) {
+            TimeAdditionExpression: {
+                var durationInBaseUnits = expression.duration.expressionText // e.g. 1 minute
+                // in case of minutes, dividend is 60
+                var durationInSeconds = '''«durationInBaseUnits».multiply(new java.math.BigDecimal("«expression.secondDividend.toString»")).divide(new java.math.BigDecimal("«expression.secondDivisor.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+                var localTime = expression.time.expressionText
+                switch (expression.operator) {
+                    case ADD: '''(«localTime»).plus(«durationInSeconds».longValue(), java.time.temporal.ChronoUnit.SECONDS)'''
+                    case SUBSTRACT: '''(«localTime»).minus(«durationInSeconds».longValue(), java.time.temporal.ChronoUnit.SECONDS)'''
+                }
+            }
+            TimeAggregatedExpression : {
+                val collectionText = expression.collectionExpression.expressionText
+                var functionName = expression.operator.getName.toLowerCase
+                if (functionName.equals("avg")) {
+                    functionName = "avgTime"
+                }
+                '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
+            }            
+            
+            TimeAttribute: {
+                '''(left)'''.
+                    wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
+                        "java.time.LocalTime", "java.time.LocalTime")
+            }                
+            TimeConstant: '''java.time.LocalTime.parse("«expression.value.format(DateTimeFormatter.ISO_LOCAL_TIME)»")'''
+            TimeSwitchExpression: {
+                '''(
+                «FOR switchCase : expression.cases SEPARATOR ':'»
+                    («switchCase.condition.expressionText») ? 
+                        («switchCase.expression.expressionText»)
+                «ENDFOR»
+                : («expression.defaultExpression.expressionText»)
+                )
+            '''
+            }
+            TimeVariableReference: {
+                "var_" + expression.variableName + ".value"
+            }
+            TimeEnvironmentVariable:
+                '''((java.time.LocalTime)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»", "«expression.category»", «expression.variableName.expressionText»))'''
+            
+            default:
+                generationError(expression)
+        }
+    }
+
     def dispatch String expressionText(DateExpression expression) {
         switch (expression) {
             DateAdditionExpression: {
@@ -929,6 +988,30 @@ class Script2JavaGenerator {
                             "java.time.OffsetDateTime", "java.time.OffsetDateTime")
                 }
             }
+            TimeComparison: {
+                val left = exp.left.expressionText
+                val right = exp.right.expressionText
+                switch (exp.operator) {
+                    case EQUAL:
+                        '''left.compareTo(right) == 0'''.wrapUndefined(left, right, "java.lang.Boolean",
+                            "java.time.LocalTime", "java.time.LocalTime")
+                    case GREATER_OR_EQUAL:
+                        '''left.compareTo(right) >= 0'''.wrapUndefined(left, right, "java.lang.Boolean",
+                            "java.time.LocalTime", "java.time.LocalTime")
+                    case GREATER_THAN:
+                        '''left.compareTo(right) > 0'''.wrapUndefined(left, right, "java.lang.Boolean",
+                            "java.time.LocalTime", "java.time.LocalTime")
+                    case LESS_OR_EQUAL:
+                        '''left.compareTo(right) <= 0'''.wrapUndefined(left, right, "java.lang.Boolean",
+                            "java.time.LocalTime", "java.time.LocalTime")
+                    case LESS_THAN:
+                        '''left.compareTo(right) < 0'''.wrapUndefined(left, right, "java.lang.Boolean",
+                            "java.time.LocalTime", "java.time.LocalTime")
+                    case NOT_EQUAL:
+                        '''left.compareTo(right) != 0'''.wrapUndefined(left, right, "java.lang.Boolean",
+                            "java.time.LocalTime", "java.time.LocalTime")
+                }
+            }
             UndefinedAttributeComparison: {
                 '''java.util.Objects.isNull(«exp.attributeSelector.objectExpression.expressionText».getPayload().get("«exp.attributeSelector.attributeName»"))'''
             }
@@ -1005,6 +1088,11 @@ class Script2JavaGenerator {
             TimestampDifferenceExpression: {
                 var from = expression.startTimestamp.expressionText
                 var to = expression.endTimestamp.expressionText
+                '''java.math.BigDecimal.valueOf(«from».until(«to», java.time.temporal.ChronoUnit.MILLIS)).multiply(new java.math.BigDecimal("«expression.secondDivisor.toString»")).divide(java.math.BigDecimal.valueOf(1000)).divide(new java.math.BigDecimal("«expression.secondDividend.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+            }
+            TimeDifferenceExpression: {
+                var from = expression.startTime.expressionText
+                var to = expression.endTime.expressionText
                 '''java.math.BigDecimal.valueOf(«from».until(«to», java.time.temporal.ChronoUnit.MILLIS)).multiply(new java.math.BigDecimal("«expression.secondDivisor.toString»")).divide(java.math.BigDecimal.valueOf(1000)).divide(new java.math.BigDecimal("«expression.secondDividend.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
             }
             default:
@@ -1584,6 +1672,10 @@ class Script2JavaGenerator {
 
     def dispatch String generateDeclaration(TimestampVariable variable) {
         '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.time.OffsetDateTime> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+    }
+
+    def dispatch String generateDeclaration(TimeVariable variable) {
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.time.LocalTime> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(DateVariable variable) {

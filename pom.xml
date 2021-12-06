@@ -83,12 +83,11 @@
 		<log4j.configuration>log4j.properties</log4j.configuration>
 
         <judo-epp-common-version>4.19.0.20211022_122608_10e6ef76_develop</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.0.20211026_223733_0f1423f5_develop</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.0.20211026_224159_45ec6190_develop</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.1.20211122_214546_b96e8eb2_develop</judo-meta-expression-version>
-        <judo-meta-script-version>1.0.1.20211122_215056_63f9adb7_develop</judo-meta-script-version>
-        <judo-meta-jql-version>1.0.1.20211026_224026_a68b257b_develop</judo-meta-jql-version>
-        <judo-meta-psm-version>1.1.0.20211026_224638_3ae34f74_develop</judo-meta-psm-version>
+        <judo-meta-asm-version>1.1.0.20211117_100507_15fdc961_feature_JNG_1374_AddTimeDataType</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.0.20211026_000729_5c8e5103_develop</judo-meta-measure-version>
+        <judo-meta-expression-version>1.0.1.20211128_160705_6a7409d2_feature_JNG_1374_AddTimeType</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.1.20211128_162504_6f0e9733_feature_JNG_1374_AddTimeType</judo-meta-script-version>
+		<judo-meta-psm-version>1.1.0.20211125_145345_98d67be9_feature_JNG_1374_AddTimeDataType</judo-meta-psm-version>
 
     </properties>
 
