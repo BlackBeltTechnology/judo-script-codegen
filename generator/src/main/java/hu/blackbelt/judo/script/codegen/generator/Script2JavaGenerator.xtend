@@ -271,9 +271,9 @@ class Script2JavaGenerator {
         var newStatement = parameter.eContainer as NewStatement
         if (parameter.unitDividend !== null) {
             if (parameter.isIntegerType) {
-                expressionText = '''«expressionText».toBigInteger()'''
+                expressionText = '''«expressionText» != null ? «expressionText».toBigInteger() : «expressionText»'''
             } else {
-                expressionText = '''super.getScale(super.getClass("«newStatement.namespace»", "«newStatement.name»").get(), "«parameter.name»").map(__scale -> «expressionText».setScale(__scale, java.math.RoundingMode.DOWN)).orElse(«expressionText»)'''
+                expressionText = '''super.getScale(super.getClass("«newStatement.namespace»", "«newStatement.name»").get(), "«parameter.name»").map(__scale -> «expressionText» != null ? «expressionText».setScale(__scale, java.math.RoundingMode.DOWN) : null).orElse(«expressionText»)'''
             }
         }
         return expressionText
@@ -1456,9 +1456,9 @@ class Script2JavaGenerator {
                 var String valueText = assignment.value.expressionText.wrapMeasured(assignment.unitDividend, assignment.unitDivisor, false)
                 if (assignment.unitDividend !== null) {
                     if (assignment.integerType) {
-                       valueText = '''«valueText».toBigInteger()''';                   
+                       valueText = '''«valueText» != null ? «valueText».toBigInteger() : «valueText»''';
                    } else {
-                       valueText = '''super.getScale(«containerLookup.name».clazz, "«attributeName»").map(__scale -> «valueText».setScale(__scale, java.math.RoundingMode.DOWN)).orElse(«valueText»)''' 
+                       valueText = '''super.getScale(«containerLookup.name».clazz, "«attributeName»").map(__scale -> «valueText» != null ? «valueText».setScale(__scale, java.math.RoundingMode.DOWN) : null).orElse(«valueText»)'''
                    }
                 }
                 return '''
