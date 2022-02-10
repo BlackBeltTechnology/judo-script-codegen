@@ -85,8 +85,8 @@
         <judo-epp-common-version>4.22.0.20220207_104221_b25849a5_develop</judo-epp-common-version>
         <judo-meta-asm-version>1.1.0.20220208_205620_7d1d86c0_develop</judo-meta-asm-version>
         <judo-meta-measure-version>1.0.0.20220208_205636_94f73b06_develop</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.1.20220208_211010_2ae3982d_develop</judo-meta-expression-version>
-        <judo-meta-script-version>1.0.1.20220208_211444_ddbb2416_develop</judo-meta-script-version>
+        <judo-meta-expression-version>1.0.1.20220210_122151_b130ae4c_feature_JNG_2458_Equals_operator_with_booleans</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.1.20220210_125901_e1778f2a_feature_JNG_2458_Equals_operator_with_booleans</judo-meta-script-version>
 		<judo-meta-psm-version>1.1.0.20220208_205705_ff163ca5_develop</judo-meta-psm-version>
 
     </properties>
