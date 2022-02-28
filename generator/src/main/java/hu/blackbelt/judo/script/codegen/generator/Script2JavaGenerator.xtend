@@ -259,7 +259,13 @@ class Script2JavaGenerator {
     }
 
     def String generateLog(ScriptStatement statement) {
-        '''log.debug("«statement.toString.replaceAll('"', '\\"').replaceAll('\n', ' ')»");''' + "\n"
+        '''log.debug("«statement.toString
+        						.replaceAll("\"", "\\\\\"")
+        						.replaceAll("\n", "\\\\n")
+        						.replaceAll("\b", "\\\\b")
+        						.replaceAll("\t", "\\\\t")
+        						.replaceAll("\f", "\\\\f")
+        						.replaceAll("\r", "\\\\r")»");''' + "\n"
     }
 
     def String referenceText(ScriptExpressionReference scriptExpressionReference) {
@@ -1196,7 +1202,14 @@ class Script2JavaGenerator {
                 '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
             }
             StringAttribute: '''((java.lang.String)«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»"))'''
-            StringConstant: '''"«expression.value.replaceAll('\\\\', '\\\\\\\\')»"'''
+            StringConstant: '''"«expression.value
+            							   .replaceAll("\\\\", "\\\\\\\\")
+				        				   .replaceAll("\"", "\\\\\"")
+				        				   .replaceAll("\n", "\\\\n")
+				        				   .replaceAll("\b", "\\\\b")
+				        				   .replaceAll("\t", "\\\\t")
+				        				   .replaceAll("\f", "\\\\f")
+				        				   .replaceAll("\r", "\\\\r")»"'''
             StringSwitchExpression: '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
                     («switchCase.condition.expressionText») ? 
