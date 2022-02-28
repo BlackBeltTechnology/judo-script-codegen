@@ -1419,19 +1419,21 @@ class Script2JavaGenerator {
         val String refName = "ref_" + randomUuid;
         result = '''
             «s.lookup»
-            hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container «containerName»;
-            org.eclipse.emf.ecore.EReference «refName» = «s.name».clazz.getEAllReferences().stream().filter(r -> java.util.Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
-            if (!«s.name».immutable && isMapped(«s.name».clazz) && isMappedReference(«s.name».clazz, «refName».getName())) {
-                java.util.List<hu.blackbelt.judo.dao.api.Payload> «payloadName»s = dao.getNavigationResultAt(«s.name».getId(), ref_«randomUuid»);
-                if («payloadName»s.isEmpty()) {
-                    «containerName» = null;
-                } else {
-                    hu.blackbelt.judo.dao.api.Payload «payloadName» = «payloadName»s.get(0);
-                    «containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
-                }
-            } else {
-                hu.blackbelt.judo.dao.api.Payload «payloadName» = (hu.blackbelt.judo.dao.api.Payload)«s.name».getPayload().get("«exp.referenceName»");
-                «containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
+            hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container «containerName» = null;
+            if («s.name» != null) {
+            	org.eclipse.emf.ecore.EReference «refName» = «s.name».clazz.getEAllReferences().stream().filter(r -> java.util.Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
+            	if (!«s.name».immutable && isMapped(«s.name».clazz) && isMappedReference(«s.name».clazz, «refName».getName())) {
+                	java.util.List<hu.blackbelt.judo.dao.api.Payload> «payloadName»s = dao.getNavigationResultAt(«s.name».getId(), ref_«randomUuid»);
+                	if («payloadName»s.isEmpty()) {
+                		«containerName» = null;
+                	} else {
+                    	hu.blackbelt.judo.dao.api.Payload «payloadName» = «payloadName»s.get(0);
+                    	«containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
+                	}
+            	} else {
+                	hu.blackbelt.judo.dao.api.Payload «payloadName» = (hu.blackbelt.judo.dao.api.Payload)«s.name».getPayload().get("«exp.referenceName»");
+                	«containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
+            	}
             }
         '''
         return new ContainerLookup(result, containerName);
