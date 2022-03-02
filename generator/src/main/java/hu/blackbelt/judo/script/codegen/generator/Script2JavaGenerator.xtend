@@ -170,6 +170,8 @@ import hu.blackbelt.judo.meta.expression.variable.TimeVariable
 class Script2JavaGenerator {
 
     val log = LoggerFactory.getLogger(Script2JavaGenerator)
+    
+    val divideParameters = ', 20, java.math.RoundingMode.HALF_UP'
 
     def generateClassName(String operationName) {
         safeName(operationName.substring(0, 1).toUpperCase + operationName.substring(1));
@@ -657,7 +659,7 @@ class Script2JavaGenerator {
             TimestampAdditionExpression: {
                 var durationInBaseUnits = expression.duration.expressionText // e.g. 1 minute
                 // in case of minutes, dividend is 60
-                var durationInSeconds = '''«durationInBaseUnits».multiply(new java.math.BigDecimal("«expression.secondDividend.toString»")).divide(new java.math.BigDecimal("«expression.secondDivisor.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+                var durationInSeconds = '''«durationInBaseUnits».multiply(new java.math.BigDecimal("«expression.secondDividend.toString»")).divide(new java.math.BigDecimal("«expression.secondDivisor.toString»")«divideParameters»)'''
                 var offsetDateTime = expression.timestamp.expressionText
                 switch (expression.operator) {
                     case ADD: '''(«offsetDateTime»).plus(«durationInSeconds».longValue(), java.time.temporal.ChronoUnit.SECONDS)'''
@@ -705,7 +707,7 @@ class Script2JavaGenerator {
             TimeAdditionExpression: {
                 var durationInBaseUnits = expression.duration.expressionText // e.g. 1 minute
                 // in case of minutes, dividend is 60
-                var durationInSeconds = '''«durationInBaseUnits».multiply(new java.math.BigDecimal("«expression.secondDividend.toString»")).divide(new java.math.BigDecimal("«expression.secondDivisor.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+                var durationInSeconds = '''«durationInBaseUnits».multiply(new java.math.BigDecimal("«expression.secondDividend.toString»")).divide(new java.math.BigDecimal("«expression.secondDivisor.toString»")«divideParameters»)'''
                 var localTime = expression.time.expressionText
                 switch (expression.operator) {
                     case ADD: '''(«localTime»).plus(«durationInSeconds».longValue(), java.time.temporal.ChronoUnit.SECONDS)'''
@@ -752,7 +754,7 @@ class Script2JavaGenerator {
         switch (expression) {
             DateAdditionExpression: {
                 var durationInBaseUnits = expression.duration.expressionText 
-                var durationInDays = '''«durationInBaseUnits».multiply(new java.math.BigDecimal("«expression.dayDividend.toString»")).divide(new java.math.BigDecimal("«expression.dayDivisor.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+                var durationInDays = '''«durationInBaseUnits».multiply(new java.math.BigDecimal("«expression.dayDividend.toString»")).divide(new java.math.BigDecimal("«expression.dayDivisor.toString»")«divideParameters»)'''
                 var localDate = expression.expression.expressionText
                 switch (expression.operator) {
                     case ADD: '''(«localDate»).plus(«durationInDays».longValue(), java.time.temporal.ChronoUnit.DAYS)'''
@@ -1043,7 +1045,7 @@ class Script2JavaGenerator {
             DateDifferenceExpression: {
                 var from = expression.startDate.expressionText
                 var to = expression.endDate.expressionText
-                '''java.math.BigDecimal.valueOf(«from».until(«to», java.time.temporal.ChronoUnit.DAYS)).multiply(new java.math.BigDecimal("«expression.dayDivisor.toString»")).divide(new java.math.BigDecimal("«expression.dayDividend.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+                '''java.math.BigDecimal.valueOf(«from».until(«to», java.time.temporal.ChronoUnit.DAYS)).multiply(new java.math.BigDecimal("«expression.dayDivisor.toString»")).divide(new java.math.BigDecimal("«expression.dayDividend.toString»")«divideParameters»)'''
             }
             DecimalAggregatedExpression: {
                 val collectionText = expression.collectionExpression.expressionText
@@ -1061,9 +1063,8 @@ class Script2JavaGenerator {
                     case MULTIPLY: 'multiply'
                     case DIVIDE: 'divide'
                 }
-                '''new java.math.BigDecimal(java.lang.String.valueOf(left)).«operandText»(new java.math.BigDecimal(java.lang.String.valueOf(right)))'''.
-                    wrapUndefined(expression.left.expressionText, expression.right.expressionText,
-                        "java.math.BigDecimal", "java.lang.Object", "java.lang.Object")
+                '''new java.math.BigDecimal(java.lang.String.valueOf(left)).«operandText»(new java.math.BigDecimal(java.lang.String.valueOf(right))«IF 'divide'.equals(operandText)»«divideParameters»«ENDIF»)'''.
+                    wrapUndefined(expression.left.expressionText, expression.right.expressionText, "java.math.BigDecimal", "java.lang.Object", "java.lang.Object")
             }
             DecimalAttribute: {
                 "(new java.math.BigDecimal(left.toString()))".wrapMeasured(expression.rateDividend,
@@ -1094,12 +1095,12 @@ class Script2JavaGenerator {
             TimestampDifferenceExpression: {
                 var from = expression.startTimestamp.expressionText
                 var to = expression.endTimestamp.expressionText
-                '''java.math.BigDecimal.valueOf(«from».until(«to», java.time.temporal.ChronoUnit.MILLIS)).multiply(new java.math.BigDecimal("«expression.secondDivisor.toString»")).divide(java.math.BigDecimal.valueOf(1000)).divide(new java.math.BigDecimal("«expression.secondDividend.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+                '''java.math.BigDecimal.valueOf(«from».until(«to», java.time.temporal.ChronoUnit.MILLIS)).multiply(new java.math.BigDecimal("«expression.secondDivisor.toString»")).divide(java.math.BigDecimal.valueOf(1000)).divide(new java.math.BigDecimal("«expression.secondDividend.toString»")«divideParameters»)'''
             }
             TimeDifferenceExpression: {
                 var from = expression.startTime.expressionText
                 var to = expression.endTime.expressionText
-                '''java.math.BigDecimal.valueOf(«from».until(«to», java.time.temporal.ChronoUnit.MILLIS)).multiply(new java.math.BigDecimal("«expression.secondDivisor.toString»")).divide(java.math.BigDecimal.valueOf(1000)).divide(new java.math.BigDecimal("«expression.secondDividend.toString»"), 20, java.math.RoundingMode.HALF_UP)'''
+                '''java.math.BigDecimal.valueOf(«from».until(«to», java.time.temporal.ChronoUnit.MILLIS)).multiply(new java.math.BigDecimal("«expression.secondDivisor.toString»")).divide(java.math.BigDecimal.valueOf(1000)).divide(new java.math.BigDecimal("«expression.secondDividend.toString»")«divideParameters»)'''
             }
             default:
                 generationError(expression)
@@ -1112,10 +1113,10 @@ class Script2JavaGenerator {
         if (dividend !== null && !dividend.equals(divisor)) {
             if (toBase) {
                 textValue = textToWrap +
-                    '''.multiply(new java.math.BigDecimal(java.lang.String.valueOf(«dividend»))).divide(new java.math.BigDecimal(java.lang.String.valueOf(«divisor»)), 20, java.math.RoundingMode.HALF_UP)'''
+                    '''.multiply(new java.math.BigDecimal(java.lang.String.valueOf(«dividend»))).divide(new java.math.BigDecimal(java.lang.String.valueOf(«divisor»))«divideParameters»)'''
             } else {
                 textValue = textToWrap +
-                    '''.multiply(new java.math.BigDecimal(java.lang.String.valueOf(«divisor»))).divide(new java.math.BigDecimal(java.lang.String.valueOf(«dividend»)), 20, java.math.RoundingMode.HALF_UP)'''
+                    '''.multiply(new java.math.BigDecimal(java.lang.String.valueOf(«divisor»))).divide(new java.math.BigDecimal(java.lang.String.valueOf(«dividend»))«divideParameters»)'''
             }
         }
         return textValue;
