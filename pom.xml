@@ -86,7 +86,7 @@
         <judo-meta-asm-version>1.1.0.20220222_211534_9f9ca295_develop</judo-meta-asm-version>
         <judo-meta-measure-version>1.0.0.20220222_211601_54f3e4c5_develop</judo-meta-measure-version>
         <judo-meta-expression-version>1.0.1.20220222_212930_039c09f5_develop</judo-meta-expression-version>
-        <judo-meta-script-version>1.0.1.20220222_213407_6281cb0d_develop</judo-meta-script-version>
+        <judo-meta-script-version>1.0.1.20220307_121236_015fef3d_feature_JNG_2934_Whitespace_should_be_allowed_in_operation_call_parameter</judo-meta-script-version>
 		<judo-meta-psm-version>1.1.0.20220222_211619_d19dabc1_develop</judo-meta-psm-version>
 
     </properties>
