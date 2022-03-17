@@ -416,7 +416,7 @@ class Script2JavaGenerator {
             «IF operationCall instanceof BoundOperationCall /* add this' id */»
                 hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «operationCall.subject.expressionText»;
                 payload_«uuid».put(IDENTIFIER, c_«uuid».getId());
-                payload_«uuid».put(ENTITY_TYPE, c_«uuid».getPayload().getAs(java.lang.String.class, ENTITY_TYPE));
+                payload_«uuid».put(ENTITY_TYPE, c_«uuid».containerPayloadGetAs(java.lang.String.class, ENTITY_TYPE));
                 payload_«uuid».put("__this", c_«uuid».getPayload());                
             «ENDIF»           
             java.util.Map<java.lang.String, java.lang.Object> callResult_«uuid» = dispatcher.callOperation(«operationFqName», payload_«uuid»);
@@ -1019,7 +1019,7 @@ class Script2JavaGenerator {
                 }
             }
             UndefinedAttributeComparison: {
-                '''java.util.Objects.isNull(«exp.attributeSelector.objectExpression.expressionText».getPayload().get("«exp.attributeSelector.attributeName»"))'''
+                '''java.util.Objects.isNull(«exp.attributeSelector.objectExpression.expressionText».containerPayloadGet("«exp.attributeSelector.attributeName»"))'''
             }
             UndefinedEnvironmentVariableComparison: {
                 '''java.util.Objects.isNull(functionRunner.getVariable("«exp.environmentVariable.typeName.namespace»", "«exp.environmentVariable.typeName.name»","«exp.environmentVariable.category»", «exp.environmentVariable.variableName.expressionText»))'''
@@ -1431,7 +1431,7 @@ class Script2JavaGenerator {
                     	«containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
                 	}
             	} else {
-                	hu.blackbelt.judo.dao.api.Payload «payloadName» = (hu.blackbelt.judo.dao.api.Payload)«s.name».getPayload().get("«exp.referenceName»");
+                	hu.blackbelt.judo.dao.api.Payload «payloadName» = (hu.blackbelt.judo.dao.api.Payload)«s.name».containerPayloadGet("«exp.referenceName»");
                 	«containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
             	}
             }
@@ -1490,7 +1490,7 @@ class Script2JavaGenerator {
                             dao.setReference(«refLookup.ref», «refLookup.container.name».getId(), «valueText»);
                             write();
                         } else {
-                            «refLookup.container.name».getPayload().put(«refLookup.ref».getName(), «assignment.value.asPayload()»);
+                            «refLookup.container.name».containerPayloadPut(«refLookup.ref».getName(), «assignment.value.asPayload()»);
                         }
                         // write(); !!!!
                     '''
@@ -1521,9 +1521,7 @@ class Script2JavaGenerator {
                 write();
             } else {
                     java.lang.String refName_«uuid» = «refText.ref».getName();
-                    if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
-                        «refText.container.name».payload.put(refName_«uuid», new java.util.LinkedHashSet<hu.blackbelt.judo.dao.api.Payload>());
-                    }
+                    «refText.container.name».payload.putIfAbsent(refName_«uuid», new java.util.LinkedHashSet<hu.blackbelt.judo.dao.api.Payload>());
                     java.lang.Object payload_«uuid» = «asPayload(statement.value)»;
                     if (payload_«uuid» instanceof java.util.Collection) {
                         ((java.util.Collection)«refText.container.name».payload.get(refName_«uuid»)).addAll((java.util.Collection)payload_«uuid»);
@@ -1577,7 +1575,7 @@ class Script2JavaGenerator {
                     super.updateAttribute(«refText.container.name», «refText.ref».getName(), null);
                     write();
                 } else {
-                    «refText.container.name».getPayload().remove(«refText.ref».getName());
+                    «refText.container.name».containerPayloadRemove(«refText.ref».getName());
                 }
             «ELSE»
                 if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
@@ -1588,7 +1586,7 @@ class Script2JavaGenerator {
                     «ENDIF»
                     write();
                 } else {
-                    «refText.container.name».getPayload().remove(«refText.ref».getName());
+                    «refText.container.name».containerPayloadRemove(«refText.ref».getName());
                 }
             «ENDIF»            
             // write(); !!!!
