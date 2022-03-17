@@ -358,7 +358,7 @@ class Script2JavaGenerator {
                             «ENDFOR»
                             )
                         «ENDIF»;
-                        //write(); !!!!
+                        write();
                         return createContainer(clazz_«randomUuid», payload_«randomUuid»);
                     }
                 }).get()
@@ -1488,11 +1488,10 @@ class Script2JavaGenerator {
                         if (isMapped(«refLookup.container.name».clazz) && isMappedReference(«refLookup.container.name».clazz, «refLookup.ref».getName())) {
                             «refLookup.container.lookup»
                             dao.setReference(«refLookup.ref», «refLookup.container.name».getId(), «valueText»);
-                            write();
                         } else {
                             «refLookup.container.name».getPayload().put(«refLookup.ref».getName(), «assignment.value.asPayload()»);
                         }
-                        // write(); !!!!
+                        write();
                     '''
             }
         }
@@ -1518,7 +1517,6 @@ class Script2JavaGenerator {
             «refText.container.lookup»
             if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
                 dao.addReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
-                write();
             } else {
                     java.lang.String refName_«uuid» = «refText.ref».getName();
                     if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
@@ -1531,7 +1529,7 @@ class Script2JavaGenerator {
                         ((java.util.Collection)«refText.container.name».payload.get(refName_«uuid»)).add(payload_«uuid»);
                     }
             }
-            // write(); !!!!
+            write();
         '''
     }
 
@@ -1550,8 +1548,7 @@ class Script2JavaGenerator {
             /* Remove existing container(s) from reference. */
             «refText.container.lookup»
             if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
-            	dao.removeReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
-            	write();
+            dao.removeReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
             } else {
                 java.lang.Object payload_«uuid» = «asPayload(statement.value)»;
                 log.trace("Removing payload: " + payload_«uuid»);
@@ -1562,7 +1559,7 @@ class Script2JavaGenerator {
                     ((java.util.Collection)«refText.container.name».payload.get(refName_«uuid»)).remove(payload_«uuid»);
                 }
             }
-            // write(); !!!!
+            write();
             
         '''
     }
@@ -1575,7 +1572,6 @@ class Script2JavaGenerator {
             «IF reference.expression instanceof DataExpression»
                 if (isMapped(«refText.container.name».clazz) && isMappedAttribute(«refText.container.name».clazz, «refText.ref».getName())) {
                     super.updateAttribute(«refText.container.name», «refText.ref».getName(), null);
-                    write();
                 } else {
                     «refText.container.name».getPayload().remove(«refText.ref».getName());
                 }
@@ -1586,12 +1582,11 @@ class Script2JavaGenerator {
                     «ELSE»
                     dao.setReference(«refText.ref», «refText.container.name».getId(), java.util.Collections.emptyList());
                     «ENDIF»
-                    write();
                 } else {
                     «refText.container.name».getPayload().remove(«refText.ref».getName());
                 }
             «ENDIF»            
-            // write(); !!!!
+            write();
         '''
     }
 
