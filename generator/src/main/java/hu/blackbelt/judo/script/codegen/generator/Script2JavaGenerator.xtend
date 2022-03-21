@@ -358,7 +358,6 @@ class Script2JavaGenerator {
                             «ENDFOR»
                             )
                         «ENDIF»;
-                        //write(); !!!!
                         return createContainer(clazz_«randomUuid», payload_«randomUuid»);
                     }
                 }).get()
@@ -1492,7 +1491,6 @@ class Script2JavaGenerator {
                         } else {
                             «refLookup.container.name».containerPayloadPut(«refLookup.ref».getName(), «assignment.value.asPayload()»);
                         }
-                        // write(); !!!!
                     '''
             }
         }
@@ -1529,7 +1527,6 @@ class Script2JavaGenerator {
                         ((java.util.Collection)«refText.container.name».payload.get(refName_«uuid»)).add(payload_«uuid»);
                     }
             }
-            // write(); !!!!
         '''
     }
 
@@ -1560,7 +1557,6 @@ class Script2JavaGenerator {
                     ((java.util.Collection)«refText.container.name».payload.get(refName_«uuid»)).remove(payload_«uuid»);
                 }
             }
-            // write(); !!!!
 
         '''
     }
@@ -1589,7 +1585,6 @@ class Script2JavaGenerator {
                     «refText.container.name».containerPayloadRemove(«refText.ref».getName());
                 }
             «ENDIF»
-            // write(); !!!!
         '''
     }
 
