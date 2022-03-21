@@ -1613,7 +1613,6 @@ class Script2JavaGenerator {
         val uuid = newUuid
         '''
             «IF statement.value !== null»
-                write(); // force refresh
                 java.lang.Object p_«uuid» = «statement.value.asPayload()»;
                 if (p_«uuid» != null) {
                     outputHolder.value = hu.blackbelt.judo.dao.api.Payload.map(this.outputName, p_«uuid»);
