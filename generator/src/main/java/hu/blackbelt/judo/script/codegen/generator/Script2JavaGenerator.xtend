@@ -187,23 +187,23 @@ class Script2JavaGenerator {
         result.append(safeName(typeName.name))
         return result.toString;
     }
-    
+
     def generate(Script script, OperationBinding operationBinding) {
         val block = script.blocks.get(0)
         val result = new StringBuilder();
         result.append('''
             package «operationBinding.typeName.generatePackageName»;
-            
+
             public class «operationBinding.operationName.generateClassName» extends hu.blackbelt.judo.operation.utils.AbstractGeneratedScript {
-            
+
                 public «operationBinding.operationName.generateClassName»() {}
-            
-                private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger("hu.blackbelt.judo.script.generated."+«operationBinding.operationName.generateClassName».class.getName());            
-                             
+
+                private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger("hu.blackbelt.judo.script.generated."+«operationBinding.operationName.generateClassName».class.getName());
+
                 protected void doApply(hu.blackbelt.judo.dao.api.Payload exchange, hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<hu.blackbelt.judo.dao.api.Payload> outputHolder) {
                     if (exchange == null) {
                             exchange = hu.blackbelt.judo.dao.api.Payload.empty();
-                    }                    
+                    }
                     «FOR input : script.inputs»
                         «IF input.upperBound == 1»
                             hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container> var_«input.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();
@@ -305,7 +305,7 @@ class Script2JavaGenerator {
         '''
             new java.util.ArrayList<hu.blackbelt.judo.dao.api.Payload>(
             «IF statement.elements.empty»
-                
+
             «ELSE»
                 java.util.Arrays.asList(
                     «FOR element : statement.elements SEPARATOR ',' »
@@ -345,7 +345,7 @@ class Script2JavaGenerator {
                                 }
                             «ENDFOR»
                         «ENDIF»
-                        
+
                         write();
                         java.util.UUID uuid_«randomUuid» = (java.util.UUID) payload_«randomUuid».get(idProvider.getName());
                         return createContainer(clazz_«randomUuid», payload_«randomUuid»);
@@ -360,7 +360,6 @@ class Script2JavaGenerator {
                             «ENDFOR»
                             )
                         «ENDIF»;
-                        write();
                         return createContainer(clazz_«randomUuid», payload_«randomUuid»);
                     }
                 }).get()
@@ -412,17 +411,17 @@ class Script2JavaGenerator {
         '''
             ((java.util.function.Supplier<«returnType»>) () -> {
              hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.empty();
-            «IF operationCallParam !== null»                
+            «IF operationCallParam !== null»
                 payload_«uuid».put("«operationCallParam.name»", «operationCallParam.value.asPayload()»);
             «ENDIF»
             «IF operationCall instanceof BoundOperationCall /* add this' id */»
                 hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «operationCall.subject.expressionText»;
                 payload_«uuid».put(IDENTIFIER, c_«uuid».getId());
-                payload_«uuid».put(ENTITY_TYPE, c_«uuid».getPayload().getAs(java.lang.String.class, ENTITY_TYPE));
-                payload_«uuid».put("__this", c_«uuid».getPayload());                
-            «ENDIF»           
+                payload_«uuid».put(ENTITY_TYPE, c_«uuid».containerPayloadGetAs(java.lang.String.class, ENTITY_TYPE));
+                payload_«uuid».put("__this", c_«uuid».getPayload());
+            «ENDIF»
             java.util.Map<java.lang.String, java.lang.Object> callResult_«uuid» = dispatcher.callOperation(«operationFqName», payload_«uuid»);
-            write();           
+            write();
             «returnType» container_«uuid»;
             «IF operationCall instanceof TypedOperationCall»
                 hu.blackbelt.judo.dao.api.Payload result_«uuid» = hu.blackbelt.judo.dao.api.Payload.asPayload(callResult_«uuid»);
@@ -443,7 +442,7 @@ class Script2JavaGenerator {
             «ELSE»
                 container_«uuid» = «IF !collection»createContainer(null, null)«ELSE»new java.util.LinkedHashSet<>(java.util.Arrays.asList(createContainer(null, null)))«ENDIF»;
             «ENDIF»
-            
+
             return container_«uuid»;
             }).get()
         '''
@@ -500,7 +499,7 @@ class Script2JavaGenerator {
             case ANY: {
                 return '''functionRunner.any(«exp.collectionExpression.expressionText»)'''
             }
-        }        
+        }
     }
 
     def String orderByList(java.util.List<OrderByItem> orderBys, String variableName) {
@@ -624,10 +623,10 @@ class Script2JavaGenerator {
         '''
             ((java.util.function.Supplier<hu.blackbelt.judo.dao.api.Payload>) () -> {
                 hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «lookup.asContainerSupplier»;
-                if (c_«uuid» == null) { return null; } 
+                if (c_«uuid» == null) { return null; }
                 else { return c_«uuid».getPayload(); }
             }).get()
-            
+
         '''
     }
 
@@ -653,7 +652,7 @@ class Script2JavaGenerator {
             '''«operationCall.expressionText».getPayload()'''
         }
     }
-    
+
     def dispatch String expressionText(TimestampExpression expression) {
         switch (expression) {
             TimestampAdditionExpression: {
@@ -673,18 +672,18 @@ class Script2JavaGenerator {
                     functionName = "avgTimestamp"
                 }
                 '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
-            }            
-            
+            }
+
             TimestampAttribute: {
                 '''(left)'''.
                     wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
                         "java.time.OffsetDateTime", "java.time.OffsetDateTime")
-            }                
+            }
             TimestampConstant: '''java.time.OffsetDateTime.parse("«expression.value.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)»")'''
             TimestampSwitchExpression: {
                 '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
-                    («switchCase.condition.expressionText») ? 
+                    («switchCase.condition.expressionText») ?
                         («switchCase.expression.expressionText»)
                 «ENDFOR»
                 : («expression.defaultExpression.expressionText»)
@@ -696,7 +695,7 @@ class Script2JavaGenerator {
             }
             TimestampEnvironmentVariable:
                 '''((java.time.OffsetDateTime)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
-            
+
             default:
                 generationError(expression)
         }
@@ -721,18 +720,18 @@ class Script2JavaGenerator {
                     functionName = "avgTime"
                 }
                 '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
-            }            
-            
+            }
+
             TimeAttribute: {
                 '''(left)'''.
                     wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
                         "java.time.LocalTime", "java.time.LocalTime")
-            }                
+            }
             TimeConstant: '''java.time.LocalTime.parse("«expression.value.format(DateTimeFormatter.ISO_LOCAL_TIME)»")'''
             TimeSwitchExpression: {
                 '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
-                    («switchCase.condition.expressionText») ? 
+                    («switchCase.condition.expressionText») ?
                         («switchCase.expression.expressionText»)
                 «ENDFOR»
                 : («expression.defaultExpression.expressionText»)
@@ -744,7 +743,7 @@ class Script2JavaGenerator {
             }
             TimeEnvironmentVariable:
                 '''((java.time.LocalTime)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»", "«expression.category»", «expression.variableName.expressionText»))'''
-            
+
             default:
                 generationError(expression)
         }
@@ -753,15 +752,15 @@ class Script2JavaGenerator {
     def dispatch String expressionText(DateExpression expression) {
         switch (expression) {
             DateAdditionExpression: {
-                var durationInBaseUnits = expression.duration.expressionText 
+                var durationInBaseUnits = expression.duration.expressionText
                 var durationInDays = '''«durationInBaseUnits».multiply(new java.math.BigDecimal("«expression.dayDividend.toString»")).divide(new java.math.BigDecimal("«expression.dayDivisor.toString»")«divideParameters»)'''
                 var localDate = expression.expression.expressionText
                 switch (expression.operator) {
                     case ADD: '''(«localDate»).plus(«durationInDays».longValue(), java.time.temporal.ChronoUnit.DAYS)'''
                     case SUBSTRACT: '''(«localDate»).minus(«durationInDays».longValue(), java.time.temporal.ChronoUnit.DAYS)'''
-                }                
+                }
             }
-            
+
             DateAggregatedExpression: {
                 val collectionText = expression.collectionExpression.expressionText
                 var functionName = expression.operator.getName.toLowerCase
@@ -769,12 +768,12 @@ class Script2JavaGenerator {
                     functionName = "avgDate"
                 }
                 '''functionRunner.«functionName»(«collectionText», var_«expression.variableName» -> «expression.expression.expressionText»)'''
-            }            
+            }
             DateAttribute: {
                 '''(left)'''.
                     wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
                         "java.time.LocalDate", "java.time.LocalDate")
-            }                            
+            }
             DateConstant: '''java.time.LocalDate.parse("«expression.value.toString»")'''
             DateVariableReference: {
                 "var_" + expression.variableName + ".value"
@@ -782,7 +781,7 @@ class Script2JavaGenerator {
             DateSwitchExpression: {
                 '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
-                    («switchCase.condition.expressionText») ? 
+                    («switchCase.condition.expressionText») ?
                         («switchCase.expression.expressionText»)
                 «ENDFOR»
                 : («expression.defaultExpression.expressionText»)
@@ -791,8 +790,8 @@ class Script2JavaGenerator {
             }
             DateEnvironmentVariable:
                 '''((java.time.LocalDate)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
-            
-            
+
+
             default:
                 generationError(expression)
         }
@@ -822,7 +821,7 @@ class Script2JavaGenerator {
             BooleanConstant: '''java.lang.Boolean.valueOf(«exp.isValue»)'''
             BooleanEnvironmentVariable:
                 '''((java.lang.Boolean)functionRunner.getVariable("«exp.typeName.namespace»", "«exp.typeName.name»","«exp.category»", «exp.variableName.expressionText»))'''
-            
+
             BooleanVariableReference: {
                 "var_" + exp.variableName + ".value"
             }
@@ -846,7 +845,7 @@ class Script2JavaGenerator {
                     case NOT_EQUAL:
                         '''left.compareTo(right) != 0'''.wrapUndefined(left, right, "java.lang.Boolean", "java.time.LocalDate", "java.time.LocalDate")
                 }
-            }            
+            }
             DecimalComparison: {
                 val left = exp.left.expressionText
                 val right = exp.right.expressionText
@@ -883,7 +882,7 @@ class Script2JavaGenerator {
             ForAll: {
                 val collectionText = exp.collectionExpression.expressionText
                 '''functionRunner.exists(«collectionText», var_«exp.collectionExpression.iteratorVariableName» -> «exp.condition.expressionText»)'''
-            }            
+            }
             IntegerComparison: {
                 val left = exp.left.expressionText
                 val right = exp.right.expressionText
@@ -1021,7 +1020,7 @@ class Script2JavaGenerator {
                 }
             }
             UndefinedAttributeComparison: {
-                '''java.util.Objects.isNull(«exp.attributeSelector.objectExpression.expressionText».getPayload().get("«exp.attributeSelector.attributeName»"))'''
+                '''java.util.Objects.isNull(«exp.attributeSelector.objectExpression.expressionText».containerPayloadGet("«exp.attributeSelector.attributeName»"))'''
             }
             UndefinedEnvironmentVariableComparison: {
                 '''java.util.Objects.isNull(functionRunner.getVariable("«exp.environmentVariable.typeName.namespace»", "«exp.environmentVariable.typeName.name»","«exp.environmentVariable.category»", «exp.environmentVariable.variableName.expressionText»))'''
@@ -1085,7 +1084,7 @@ class Script2JavaGenerator {
                     "java.math.BigDecimal")
             DecimalSwitchExpression: '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
-                    («switchCase.condition.expressionText») ? 
+                    («switchCase.condition.expressionText») ?
                         («switchCase.expression.expressionText»)
                 «ENDFOR»
                 : («expression.defaultExpression.expressionText»)
@@ -1169,7 +1168,7 @@ class Script2JavaGenerator {
                 "var_" + expression.variable.name + ".value"
             IntegerSwitchExpression: '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
-                    («switchCase.condition.expressionText») ? 
+                    («switchCase.condition.expressionText») ?
                         («switchCase.expression.expressionText»)
                 «ENDFOR»
                 : («expression.defaultExpression.expressionText»)
@@ -1213,7 +1212,7 @@ class Script2JavaGenerator {
 				        				   .replaceAll("\r", "\\\\r")»"'''
             StringSwitchExpression: '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
-                    («switchCase.condition.expressionText») ? 
+                    («switchCase.condition.expressionText») ?
                         «switchCase.expression.expressionText»
                 «ENDFOR»
                 : («expression.defaultExpression.expressionText»)
@@ -1256,7 +1255,7 @@ class Script2JavaGenerator {
             EnumerationSwitchExpression: {
                 '''
                     («FOR switchCase : expression.cases SEPARATOR ':'»
-                            («switchCase.condition.expressionText») ? 
+                            («switchCase.condition.expressionText») ?
                                 («switchCase.expression.expressionText»)
                     «ENDFOR»
                     : («expression.defaultExpression.expressionText»)
@@ -1286,12 +1285,12 @@ class Script2JavaGenerator {
         val singleThen = !(statement.ifBranch instanceof ScriptBlock)
         val singleElse = !(statement.elseBranch instanceof ScriptBlock)
         '''
-            if (java.lang.Boolean.TRUE.equals(«statement.condition.expressionText»)) 
+            if (java.lang.Boolean.TRUE.equals(«statement.condition.expressionText»))
             «IF singleThen»{«ENDIF»
                 «statement.ifBranch.generateStatement»
             «IF singleThen»}«ENDIF»
             «IF statement.elseBranch !== null»
-                else            
+                else
                 «IF singleElse»{«ENDIF»
                 «statement.elseBranch.generateStatement»
                 «IF singleElse»}«ENDIF»
@@ -1316,7 +1315,7 @@ class Script2JavaGenerator {
             for (hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container var_«statement.variable.name»_value : «statement.reference.expressionText») {
                 hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container> var_«statement.variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();
                 var_«statement.variable.name».value = var_«statement.variable.name»_value;
-                
+
                 «IF action instanceof ScriptBlock»
                     «FOR actionStatement : action.statements»
                         «actionStatement.generateLog»
@@ -1432,7 +1431,7 @@ class Script2JavaGenerator {
                     	«containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
                 	}
             	} else {
-                	hu.blackbelt.judo.dao.api.Payload «payloadName» = (hu.blackbelt.judo.dao.api.Payload)«s.name».getPayload().get("«exp.referenceName»");
+                	hu.blackbelt.judo.dao.api.Payload «payloadName» = (hu.blackbelt.judo.dao.api.Payload)«s.name».containerPayloadGet("«exp.referenceName»");
                 	«containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
             	}
             }
@@ -1468,7 +1467,7 @@ class Script2JavaGenerator {
             if (expression instanceof AttributeSelector) {
                 val attributeName = expression.attributeName
                 val containerLookup = expression.objectExpression.lookupObjectExpression
-                
+
                 var String valueText = assignment.value.expressionText.wrapMeasured(assignment.unitDividend, assignment.unitDivisor, false)
                 if (assignment.unitDividend !== null) {
                     if (assignment.integerType) {
@@ -1489,17 +1488,17 @@ class Script2JavaGenerator {
                         if (isMapped(«refLookup.container.name».clazz) && isMappedReference(«refLookup.container.name».clazz, «refLookup.ref».getName())) {
                             «refLookup.container.lookup»
                             dao.setReference(«refLookup.ref», «refLookup.container.name».getId(), «valueText»);
+                            write();
                         } else {
-                            «refLookup.container.name».getPayload().put(«refLookup.ref».getName(), «assignment.value.asPayload()»);
+                            «refLookup.container.name».containerPayloadPut(«refLookup.ref».getName(), «assignment.value.asPayload()»);
                         }
-                        write();
                     '''
             }
         }
         val variableName = assignment.reference.referenceText
         // for measured values, always store in base units
         '''«variableName» = «assignment.value.expressionText»;'''
-        
+
     }
 
     def dispatch String generateStatement(AddStatement statement) {
@@ -1518,11 +1517,10 @@ class Script2JavaGenerator {
             «refText.container.lookup»
             if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
                 dao.addReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
+                write();
             } else {
                     java.lang.String refName_«uuid» = «refText.ref».getName();
-                    if (!«refText.container.name».getPayload().containsKey(refName_«uuid»)) {
-                        «refText.container.name».payload.put(refName_«uuid», new java.util.LinkedHashSet<hu.blackbelt.judo.dao.api.Payload>());
-                    }
+                    «refText.container.name».payload.putIfAbsent(refName_«uuid», new java.util.LinkedHashSet<hu.blackbelt.judo.dao.api.Payload>());
                     java.lang.Object payload_«uuid» = «asPayload(statement.value)»;
                     if (payload_«uuid» instanceof java.util.Collection) {
                         ((java.util.Collection)«refText.container.name».payload.get(refName_«uuid»)).addAll((java.util.Collection)payload_«uuid»);
@@ -1530,7 +1528,6 @@ class Script2JavaGenerator {
                         ((java.util.Collection)«refText.container.name».payload.get(refName_«uuid»)).add(payload_«uuid»);
                     }
             }
-            write();
         '''
     }
 
@@ -1549,7 +1546,8 @@ class Script2JavaGenerator {
             /* Remove existing container(s) from reference. */
             «refText.container.lookup»
             if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
-            dao.removeReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
+            	dao.removeReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
+            	write();
             } else {
                 java.lang.Object payload_«uuid» = «asPayload(statement.value)»;
                 log.trace("Removing payload: " + payload_«uuid»);
@@ -1560,8 +1558,7 @@ class Script2JavaGenerator {
                     ((java.util.Collection)«refText.container.name».payload.get(refName_«uuid»)).remove(payload_«uuid»);
                 }
             }
-            write();
-            
+
         '''
     }
 
@@ -1573,8 +1570,9 @@ class Script2JavaGenerator {
             «IF reference.expression instanceof DataExpression»
                 if (isMapped(«refText.container.name».clazz) && isMappedAttribute(«refText.container.name».clazz, «refText.ref».getName())) {
                     super.updateAttribute(«refText.container.name», «refText.ref».getName(), null);
+                    write();
                 } else {
-                    «refText.container.name».getPayload().remove(«refText.ref».getName());
+                    «refText.container.name».containerPayloadRemove(«refText.ref».getName());
                 }
             «ELSE»
                 if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
@@ -1583,11 +1581,11 @@ class Script2JavaGenerator {
                     «ELSE»
                     dao.setReference(«refText.ref», «refText.container.name».getId(), java.util.Collections.emptyList());
                     «ENDIF»
+                    write();
                 } else {
-                    «refText.container.name».getPayload().remove(«refText.ref».getName());
+                    «refText.container.name».containerPayloadRemove(«refText.ref».getName());
                 }
-            «ENDIF»            
-            write();
+            «ENDIF»
         '''
     }
 
@@ -1615,8 +1613,8 @@ class Script2JavaGenerator {
                 if (p_«uuid» != null) {
                     outputHolder.value = hu.blackbelt.judo.dao.api.Payload.map(this.outputName, p_«uuid»);
                 }
-            «ENDIF» 
-            return; 
+            «ENDIF»
+            return;
         '''
     }
 
