@@ -450,26 +450,26 @@ class Script2JavaGenerator {
         '''
     }
     
-    def dispatch String exrepssionText(PrimitiveQueryCall queryCall) {
+    def dispatch String expressionText(PrimitiveQueryCall queryCall) {
+        '''/* TODO */'''
+    }
+
+    def dispatch String expressionText(ComplexQueryCall queryCall) {
         val operationFqName = '''super.replaceSeparator(java.lang.String.format("%s::%s#%s", "«queryCall.namespace»", "«queryCall.name»", "«queryCall.queryName»"))'''
 		val operationCallParam = queryCall.input
         val uuid = newUuid()
-        val returnType = "hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container" // todo: this should not be a container, since it's a primitive type
+        val returnType = "java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>"
         '''
             ((java.util.function.Supplier<«returnType»>) () -> {
             	hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«operationCallParam.name»", «operationCallParam.value.asPayload()»);
             «IF queryCall.subject != null »
 	            hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
-	            return super.primitiveQueryCall(«operationFqName», c_«uuid», payload_«uuid»);
+	            return super.complexQueryCall(c_«uuid», «queryCall»);
             «ELSE»
-            	return super.primitiveQueryCall(«operationFqName», payload_«uuid»);
+            	return super.complexQueryCall(/* TODO */);
             «ENDIF»
             }).get()
         '''
-    }
-
-    def dispatch String exrepssionText(ComplexQueryCall queryCall) {
-    	// TODO
     }
 
     def dispatch String expressionText(ObjectSelectorExpression exp) {
