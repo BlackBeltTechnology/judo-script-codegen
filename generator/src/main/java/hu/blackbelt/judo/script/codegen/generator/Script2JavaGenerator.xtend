@@ -464,7 +464,7 @@ class Script2JavaGenerator {
             	hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«operationCallParam.name»", «operationCallParam.value.asPayload()»);
             «IF queryCall.subject != null »
 	            hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
-	            return super.complexQueryCallWithSubject(c_«uuid», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), «queryCall.queryName», payload_«uuid»);
+	            return super.complexQueryCallWithSubject(c_«uuid», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", payload_«uuid»);
             «ELSE»
             	return super.complexQueryCall(/* TODO */);
             «ENDIF»
