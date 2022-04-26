@@ -461,7 +461,6 @@ class Script2JavaGenerator {
         '''
             ((java.util.function.Supplier<«returnType»>) () -> {
             	hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«operationCallParam.name»", «operationCallParam.value.asPayload()»);
-            	/* queryCall.staticCall = «queryCall.staticCall» */
             	«IF queryCall.staticCall»
             		return super.complexQueryCall(super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", payload_«uuid»);
             	«ELSE»
