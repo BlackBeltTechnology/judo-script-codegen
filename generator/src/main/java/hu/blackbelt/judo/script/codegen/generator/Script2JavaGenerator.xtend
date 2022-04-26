@@ -455,19 +455,19 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(ComplexQueryCall queryCall) {
-        //val operationFqName = '''super.replaceSeparator(java.lang.String.format("%s::%s#%s", "«queryCall.namespace»", "«queryCall.name»", "«queryCall.queryName»"))'''
 		val operationCallParam = queryCall.input
         val uuid = newUuid()
         val returnType = "java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>"
         '''
             ((java.util.function.Supplier<«returnType»>) () -> {
             	hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«operationCallParam.name»", «operationCallParam.value.asPayload()»);
-            «IF queryCall.subject != null »
-	            hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
-	            return super.complexQueryCallWithSubject(c_«uuid», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", payload_«uuid»);
-            «ELSE»
-            	return super.complexQueryCall(/* TODO */);
-            «ENDIF»
+            	/* queryCall.staticCall = «queryCall.staticCall» */
+            	«IF queryCall.staticCall»
+            		return super.complexQueryCall(super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", payload_«uuid»);
+            	«ELSE»
+            		hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
+            		return super.complexQueryCallWithSubject(c_«uuid», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", payload_«uuid»);
+            	«ENDIF»
             }).get()
         '''
     }
