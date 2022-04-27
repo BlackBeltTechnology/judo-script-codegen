@@ -465,7 +465,7 @@ class Script2JavaGenerator {
             		return super.complexQueryCall(super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", payload_«uuid»);
             	«ELSE»
             		hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
-            		return super.complexQueryCallWithSubject(c_«uuid», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", payload_«uuid»);
+            		return super.complexQueryCall(c_«uuid», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", payload_«uuid»);
             	«ENDIF»
             }).get()
         '''
