@@ -451,16 +451,27 @@ class Script2JavaGenerator {
     }
     
     def dispatch String expressionText(PrimitiveQueryCall queryCall) {
-        '''/* TODO */'''
+		val queryCallParam = queryCall.input
+        val uuid = newUuid()
+        '''
+            ((java.util.function.Supplier<java.lang.Object>) () -> {
+            	hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«queryCallParam.name»", «queryCallParam.value.asPayload()»);
+            	«IF queryCall.staticCall»
+            		return super.primitiveQueryCall(super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", payload_«uuid»);
+            	«ELSE»
+            		hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
+            		return super.primitiveQueryCall(c_«uuid», "«queryCall.queryName»", payload_«uuid»);
+            	«ENDIF»
+            }).get()
+        '''
     }
 
     def dispatch String expressionText(ComplexQueryCall queryCall) {
-		val operationCallParam = queryCall.input
+		val queryCallParam = queryCall.input
         val uuid = newUuid()
-        val returnType = "java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>"
         '''
-            ((java.util.function.Supplier<«returnType»>) () -> {
-            	hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«operationCallParam.name»", «operationCallParam.value.asPayload()»);
+            ((java.util.function.Supplier<java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>>) () -> {
+            	hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«queryCallParam.name»", «queryCallParam.value.asPayload()»);
             	«IF queryCall.staticCall»
             		return super.complexQueryCall(super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", payload_«uuid»);
             	«ELSE»
