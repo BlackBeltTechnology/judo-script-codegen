@@ -663,6 +663,10 @@ class Script2JavaGenerator {
         '''
     }
 
+    def dispatch String asPayload(PrimitiveQueryCall queryCall) {
+        queryCall.expressionText
+    }
+
     def dispatch String asPayload(CollectionExpression collectionNavigation) {
         val containerList = collectionNavigation.expressionText
         '''
