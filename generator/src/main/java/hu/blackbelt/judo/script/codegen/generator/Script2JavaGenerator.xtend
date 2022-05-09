@@ -2,7 +2,9 @@ package hu.blackbelt.judo.script.codegen.generator
 
 import hu.blackbelt.judo.meta.expression.AttributeSelector
 import hu.blackbelt.judo.meta.expression.CollectionExpression
+import hu.blackbelt.judo.meta.expression.DataExpression
 import hu.blackbelt.judo.meta.expression.DateExpression
+import hu.blackbelt.judo.meta.expression.EnumerationExpression
 import hu.blackbelt.judo.meta.expression.Expression
 import hu.blackbelt.judo.meta.expression.IntegerExpression
 import hu.blackbelt.judo.meta.expression.LogicalExpression
@@ -10,63 +12,128 @@ import hu.blackbelt.judo.meta.expression.NumericExpression
 import hu.blackbelt.judo.meta.expression.ObjectExpression
 import hu.blackbelt.judo.meta.expression.ReferenceSelector
 import hu.blackbelt.judo.meta.expression.StringExpression
+import hu.blackbelt.judo.meta.expression.TimeExpression
 import hu.blackbelt.judo.meta.expression.TimestampExpression
 import hu.blackbelt.judo.meta.expression.TypeName
 import hu.blackbelt.judo.meta.expression.VariableReference
+import hu.blackbelt.judo.meta.expression.collection.CollectionFilterExpression
+import hu.blackbelt.judo.meta.expression.collection.CollectionNavigationFromCollectionExpression
 import hu.blackbelt.judo.meta.expression.collection.CollectionNavigationFromObjectExpression
 import hu.blackbelt.judo.meta.expression.collection.CollectionVariableReference
 import hu.blackbelt.judo.meta.expression.collection.ImmutableCollection
+import hu.blackbelt.judo.meta.expression.collection.OrderByItem
 import hu.blackbelt.judo.meta.expression.collection.SortExpression
 import hu.blackbelt.judo.meta.expression.constant.BooleanConstant
 import hu.blackbelt.judo.meta.expression.constant.DateConstant
 import hu.blackbelt.judo.meta.expression.constant.DecimalConstant
 import hu.blackbelt.judo.meta.expression.constant.IntegerConstant
+import hu.blackbelt.judo.meta.expression.constant.Literal
+import hu.blackbelt.judo.meta.expression.constant.MeasuredDecimal
 import hu.blackbelt.judo.meta.expression.constant.StringConstant
+import hu.blackbelt.judo.meta.expression.constant.TimeConstant
 import hu.blackbelt.judo.meta.expression.constant.TimestampConstant
+import hu.blackbelt.judo.meta.expression.enumeration.EnumerationAttribute
+import hu.blackbelt.judo.meta.expression.enumeration.EnumerationSwitchExpression
+import hu.blackbelt.judo.meta.expression.enumeration.EnumerationVariableReference
 import hu.blackbelt.judo.meta.expression.logical.BooleanVariableReference
+import hu.blackbelt.judo.meta.expression.logical.ContainsExpression
+import hu.blackbelt.judo.meta.expression.logical.DateComparison
 import hu.blackbelt.judo.meta.expression.logical.DecimalComparison
+import hu.blackbelt.judo.meta.expression.logical.Empty
+import hu.blackbelt.judo.meta.expression.logical.EnumerationComparison
+import hu.blackbelt.judo.meta.expression.logical.Exists
+import hu.blackbelt.judo.meta.expression.logical.ForAll
 import hu.blackbelt.judo.meta.expression.logical.IntegerComparison
 import hu.blackbelt.judo.meta.expression.logical.KleeneExpression
+import hu.blackbelt.judo.meta.expression.logical.Like
+import hu.blackbelt.judo.meta.expression.logical.LogicalAttribute
+import hu.blackbelt.judo.meta.expression.logical.Matches
+import hu.blackbelt.judo.meta.expression.logical.MemberOfExpression
 import hu.blackbelt.judo.meta.expression.logical.NegationExpression
+import hu.blackbelt.judo.meta.expression.logical.ObjectComparison
 import hu.blackbelt.judo.meta.expression.logical.StringComparison
+import hu.blackbelt.judo.meta.expression.logical.TimeComparison
+import hu.blackbelt.judo.meta.expression.logical.TimestampComparison
 import hu.blackbelt.judo.meta.expression.logical.UndefinedAttributeComparison
 import hu.blackbelt.judo.meta.expression.logical.UndefinedEnvironmentVariableComparison
 import hu.blackbelt.judo.meta.expression.logical.UndefinedNavigationComparison
+import hu.blackbelt.judo.meta.expression.numeric.CountExpression
+import hu.blackbelt.judo.meta.expression.numeric.DecimalAggregatedExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalArithmeticExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalAttribute
 import hu.blackbelt.judo.meta.expression.numeric.DecimalOppositeExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalSwitchExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalVariableReference
+import hu.blackbelt.judo.meta.expression.numeric.IntegerAggregatedExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerArithmeticExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerAttribute
 import hu.blackbelt.judo.meta.expression.numeric.IntegerOppositeExpression
+import hu.blackbelt.judo.meta.expression.numeric.IntegerSwitchExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerVariableReference
 import hu.blackbelt.judo.meta.expression.numeric.Length
 import hu.blackbelt.judo.meta.expression.numeric.RoundExpression
 import hu.blackbelt.judo.meta.expression.object.ObjectNavigationExpression
 import hu.blackbelt.judo.meta.expression.object.ObjectSelectorExpression
 import hu.blackbelt.judo.meta.expression.object.ObjectVariableReference
+import hu.blackbelt.judo.meta.expression.string.AsString
 import hu.blackbelt.judo.meta.expression.string.Concatenate
 import hu.blackbelt.judo.meta.expression.string.LowerCase
+import hu.blackbelt.judo.meta.expression.string.Replace
+import hu.blackbelt.judo.meta.expression.string.StringAggregatedExpression
 import hu.blackbelt.judo.meta.expression.string.StringAttribute
+import hu.blackbelt.judo.meta.expression.string.StringSwitchExpression
 import hu.blackbelt.judo.meta.expression.string.StringVariableReference
+import hu.blackbelt.judo.meta.expression.string.SubString
+import hu.blackbelt.judo.meta.expression.string.Trim
 import hu.blackbelt.judo.meta.expression.string.UpperCase
+import hu.blackbelt.judo.meta.expression.temporal.DateAdditionExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateAggregatedExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateAttribute
+import hu.blackbelt.judo.meta.expression.temporal.DateDifferenceExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateSwitchExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateVariableReference
+import hu.blackbelt.judo.meta.expression.temporal.TimeAdditionExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeAggregatedExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeAttribute
+import hu.blackbelt.judo.meta.expression.temporal.TimeDifferenceExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeSwitchExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeVariableReference
+import hu.blackbelt.judo.meta.expression.temporal.TimestampAdditionExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampAggregatedExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampAttribute
+import hu.blackbelt.judo.meta.expression.temporal.TimestampDifferenceExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampSwitchExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampVariableReference
+import hu.blackbelt.judo.meta.expression.variable.BooleanEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.BooleanVariable
 import hu.blackbelt.judo.meta.expression.variable.CollectionVariable
 import hu.blackbelt.judo.meta.expression.variable.CustomVariable
+import hu.blackbelt.judo.meta.expression.variable.DateEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.DateVariable
+import hu.blackbelt.judo.meta.expression.variable.DecimalEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.DecimalVariable
+import hu.blackbelt.judo.meta.expression.variable.EnumerationVariable
+import hu.blackbelt.judo.meta.expression.variable.IntegerEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.IntegerVariable
+import hu.blackbelt.judo.meta.expression.variable.LiteralEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.variable.MeasuredDecimalEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.ObjectVariable
+import hu.blackbelt.judo.meta.expression.variable.StringEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.StringVariable
+import hu.blackbelt.judo.meta.expression.variable.TimeEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.variable.TimeVariable
+import hu.blackbelt.judo.meta.expression.variable.TimestampEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.TimestampVariable
 import hu.blackbelt.judo.meta.expression.variable.Variable
 import hu.blackbelt.judo.meta.script.AddStatement
 import hu.blackbelt.judo.meta.script.AssignStatement
 import hu.blackbelt.judo.meta.script.CallStatement
+import hu.blackbelt.judo.meta.script.IsAssignableExpression
+import hu.blackbelt.judo.meta.script.IsCurrentActorExpression
 import hu.blackbelt.judo.meta.script.NewCollection
 import hu.blackbelt.judo.meta.script.NewStatement
 import hu.blackbelt.judo.meta.script.NewStatementParameter
+import hu.blackbelt.judo.meta.script.PrincipalExpression
 import hu.blackbelt.judo.meta.script.RemoveStatement
 import hu.blackbelt.judo.meta.script.Script
 import hu.blackbelt.judo.meta.script.ScriptBlock
@@ -75,10 +142,15 @@ import hu.blackbelt.judo.meta.script.ScriptDeleteStatement
 import hu.blackbelt.judo.meta.script.ScriptExpressionReference
 import hu.blackbelt.judo.meta.script.ScriptForStatement
 import hu.blackbelt.judo.meta.script.ScriptIfStatement
+import hu.blackbelt.judo.meta.script.ScriptObjectSelectorExpression
+import hu.blackbelt.judo.meta.script.ScriptObjectsSelectorExpression
 import hu.blackbelt.judo.meta.script.ScriptReturnStatement
 import hu.blackbelt.judo.meta.script.ScriptStatement
 import hu.blackbelt.judo.meta.script.ScriptUnsetStatement
 import hu.blackbelt.judo.meta.script.ScriptWhileStatement
+import hu.blackbelt.judo.meta.script.SpawnCollectionExpression
+import hu.blackbelt.judo.meta.script.SpawnExpression
+import hu.blackbelt.judo.meta.script.TypeReference
 import hu.blackbelt.judo.meta.script.binding.OperationBinding
 import hu.blackbelt.judo.meta.script.immutable.ImmutableAwareCollectionExpression
 import hu.blackbelt.judo.meta.script.immutable.ImmutableAwareObjectExpression
@@ -87,92 +159,28 @@ import hu.blackbelt.judo.meta.script.operation.BoundOperationCall
 import hu.blackbelt.judo.meta.script.operation.ScriptOperationCall
 import hu.blackbelt.judo.meta.script.operation.TypedOperationCall
 import hu.blackbelt.judo.meta.script.operation.UnboundCollectionOperationCall
+import hu.blackbelt.judo.meta.script.query.ComplexQueryCall
+import hu.blackbelt.judo.meta.script.query.CustomTypedQueryCall
+import hu.blackbelt.judo.meta.script.query.DateQueryCall
+import hu.blackbelt.judo.meta.script.query.DecimalQueryCall
+import hu.blackbelt.judo.meta.script.query.EnumerationQueryCall
+import hu.blackbelt.judo.meta.script.query.IntegerQueryCall
+import hu.blackbelt.judo.meta.script.query.LogicalQueryCall
+import hu.blackbelt.judo.meta.script.query.PrimitiveQueryCall
+import hu.blackbelt.judo.meta.script.query.StringQueryCall
+import hu.blackbelt.judo.meta.script.query.TimestampQueryCall
+import java.math.BigDecimal
+import java.time.format.DateTimeFormatter
+import java.util.List
 import java.util.UUID
 import org.slf4j.LoggerFactory
-import hu.blackbelt.judo.meta.expression.DataExpression
-import hu.blackbelt.judo.meta.expression.collection.CollectionNavigationFromCollectionExpression
-import hu.blackbelt.judo.meta.expression.temporal.DateVariableReference
-import hu.blackbelt.judo.meta.expression.temporal.TimestampVariableReference
-import hu.blackbelt.judo.meta.expression.numeric.CountExpression
-import hu.blackbelt.judo.meta.expression.logical.Empty
-import hu.blackbelt.judo.meta.expression.string.Trim
-import hu.blackbelt.judo.meta.expression.string.AsString
-import hu.blackbelt.judo.meta.expression.string.SubString
-import hu.blackbelt.judo.meta.expression.string.Replace
-import hu.blackbelt.judo.meta.expression.variable.EnumerationVariable
-import hu.blackbelt.judo.meta.expression.EnumerationExpression
-import hu.blackbelt.judo.meta.expression.enumeration.EnumerationVariableReference
-import hu.blackbelt.judo.meta.expression.constant.Literal
-import hu.blackbelt.judo.meta.expression.enumeration.EnumerationAttribute
-import hu.blackbelt.judo.meta.expression.logical.EnumerationComparison
-import hu.blackbelt.judo.meta.expression.collection.CollectionFilterExpression
-import hu.blackbelt.judo.meta.expression.logical.Exists
-import hu.blackbelt.judo.meta.expression.logical.ForAll
-import hu.blackbelt.judo.meta.expression.string.StringAggregatedExpression
-import hu.blackbelt.judo.meta.expression.numeric.IntegerAggregatedExpression
-import hu.blackbelt.judo.meta.expression.numeric.DecimalAggregatedExpression
-import hu.blackbelt.judo.meta.expression.logical.ContainsExpression
-import hu.blackbelt.judo.meta.expression.logical.MemberOfExpression
-import hu.blackbelt.judo.meta.script.TypeReference
-import hu.blackbelt.judo.meta.script.SpawnExpression
-import hu.blackbelt.judo.meta.script.SpawnCollectionExpression
-import hu.blackbelt.judo.meta.script.IsAssignableExpression
-import hu.blackbelt.judo.meta.expression.string.StringSwitchExpression
-import hu.blackbelt.judo.meta.script.PrincipalExpression
-import hu.blackbelt.judo.meta.script.IsCurrentActorExpression
-import hu.blackbelt.judo.meta.script.ScriptObjectSelectorExpression
-import hu.blackbelt.judo.meta.script.ScriptObjectsSelectorExpression
-import hu.blackbelt.judo.meta.expression.collection.OrderByItem
-import java.util.List
-import hu.blackbelt.judo.meta.expression.logical.ObjectComparison
-import hu.blackbelt.judo.meta.expression.logical.LogicalAttribute
-import hu.blackbelt.judo.meta.expression.logical.TimestampComparison
-import hu.blackbelt.judo.meta.expression.temporal.TimestampAttribute
-import hu.blackbelt.judo.meta.expression.logical.DateComparison
-import hu.blackbelt.judo.meta.expression.temporal.DateAttribute
-import java.time.format.DateTimeFormatter
-import hu.blackbelt.judo.meta.expression.logical.Matches
-import hu.blackbelt.judo.meta.expression.logical.Like
-import hu.blackbelt.judo.meta.expression.numeric.IntegerSwitchExpression
-import hu.blackbelt.judo.meta.expression.enumeration.EnumerationSwitchExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimestampSwitchExpression
-import hu.blackbelt.judo.meta.expression.temporal.DateSwitchExpression
-import hu.blackbelt.judo.meta.expression.temporal.DateDifferenceExpression
-import hu.blackbelt.judo.meta.expression.temporal.DateAggregatedExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimestampAggregatedExpression
-import hu.blackbelt.judo.meta.expression.variable.IntegerEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.StringEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.DateEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.TimestampEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.BooleanEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.DecimalEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.MeasuredDecimalEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.CustomExpression
-import hu.blackbelt.judo.meta.expression.variable.LiteralEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.constant.MeasuredDecimal
-import java.math.BigDecimal
-import hu.blackbelt.judo.meta.expression.temporal.DateAdditionExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimestampAdditionExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimestampDifferenceExpression
+
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.safeName
-import hu.blackbelt.judo.meta.expression.TimeExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimeAdditionExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimeAggregatedExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimeAttribute
-import hu.blackbelt.judo.meta.expression.constant.TimeConstant
-import hu.blackbelt.judo.meta.expression.temporal.TimeSwitchExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimeVariableReference
-import hu.blackbelt.judo.meta.expression.variable.TimeEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.logical.TimeComparison
-import hu.blackbelt.judo.meta.expression.temporal.TimeDifferenceExpression
-import hu.blackbelt.judo.meta.expression.variable.TimeVariable
-import hu.blackbelt.judo.meta.script.operation.PrimitiveQueryCall
-import hu.blackbelt.judo.meta.script.operation.ComplexQueryCall
 
 class Script2JavaGenerator {
 
     val log = LoggerFactory.getLogger(Script2JavaGenerator)
-    
+
     val divisionParameters = ', 20, java.math.RoundingMode.HALF_UP'
 
     def generateClassName(String operationName) {
@@ -369,7 +377,7 @@ class Script2JavaGenerator {
     }
 
     def newUuid() {
-        java.util.UUID.randomUUID.toString.replaceAll("-", "")
+        UUID.randomUUID.toString.replaceAll("-", "")
     }
 
     def dispatch String asPayload(NewStatement newStatement) {
@@ -449,8 +457,40 @@ class Script2JavaGenerator {
             }).get()
         '''
     }
-    
-    def dispatch String expressionText(PrimitiveQueryCall queryCall) {
+
+    def dispatch String expressionText(IntegerQueryCall queryCall) {
+    	'''(java.math.BigInteger) «primitiveQueryCall(queryCall)»'''
+    }
+
+    def dispatch String expressionText(DecimalQueryCall queryCall) {
+    	'''(java.math.BigDecimal) «primitiveQueryCall(queryCall)»'''
+    }
+
+    def dispatch String expressionText(LogicalQueryCall queryCall) {
+    	'''(java.lang.Boolean) «primitiveQueryCall(queryCall)»'''
+    }
+
+    def dispatch String expressionText(StringQueryCall queryCall) {
+    	'''(java.lang.String) «primitiveQueryCall(queryCall)»'''
+    }
+
+    def dispatch String expressionText(EnumerationQueryCall queryCall) {
+    	'''(java.lang.Integer) «primitiveQueryCall(queryCall)»'''
+    }
+
+    def dispatch String expressionText(CustomTypedQueryCall queryCall) {
+    	'''(java.lang.String) «primitiveQueryCall(queryCall)»'''
+    }
+
+    def dispatch String expressionText(DateQueryCall queryCall) {
+    	'''(java.time.LocalDate) «primitiveQueryCall(queryCall)»'''
+    }
+
+    def dispatch String expressionText(TimestampQueryCall queryCall) {
+    	'''(java.time.OffsetDateTime) «primitiveQueryCall(queryCall)»'''
+    }
+
+    def String primitiveQueryCall(PrimitiveQueryCall queryCall) {
 		val queryCallParam = queryCall.input
         val uuid = newUuid()
         '''
@@ -535,7 +575,7 @@ class Script2JavaGenerator {
         }
     }
 
-    def String orderByList(java.util.List<OrderByItem> orderBys, String variableName) {
+    def String orderByList(List<OrderByItem> orderBys, String variableName) {
         var orderByList = newArrayList
         for (orderByItem : orderBys) {
             orderByList +=
@@ -1143,7 +1183,7 @@ class Script2JavaGenerator {
         }
     }
 
-    def String wrapMeasured(String textToWrap, java.math.BigDecimal dividend, java.math.BigDecimal divisor,
+    def String wrapMeasured(String textToWrap, BigDecimal dividend, BigDecimal divisor,
         boolean toBase) {
         var textValue = textToWrap
         if (dividend !== null && !dividend.equals(divisor)) {
