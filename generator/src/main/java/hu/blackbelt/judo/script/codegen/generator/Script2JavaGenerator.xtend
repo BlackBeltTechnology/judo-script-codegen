@@ -459,11 +459,11 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(IntegerQueryCall queryCall) {
-    	'''(java.math.BigInteger) «primitiveQueryCall(queryCall)»'''
+    	'''new java.math.BigInteger(java.lang.String.valueOf(«primitiveQueryCall(queryCall)»))'''
     }
 
     def dispatch String expressionText(DecimalQueryCall queryCall) {
-    	'''(java.math.BigDecimal) «primitiveQueryCall(queryCall)»'''
+    	'''new java.math.BigDecimal(java.lang.String.valueOf(«primitiveQueryCall(queryCall)»))'''
     }
 
     def dispatch String expressionText(LogicalQueryCall queryCall) {
