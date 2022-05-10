@@ -32,6 +32,7 @@ import hu.blackbelt.judo.meta.expression.constant.MeasuredDecimal
 import hu.blackbelt.judo.meta.expression.constant.StringConstant
 import hu.blackbelt.judo.meta.expression.constant.TimeConstant
 import hu.blackbelt.judo.meta.expression.constant.TimestampConstant
+import hu.blackbelt.judo.meta.expression.custom.CustomVariableReference
 import hu.blackbelt.judo.meta.expression.enumeration.EnumerationAttribute
 import hu.blackbelt.judo.meta.expression.enumeration.EnumerationSwitchExpression
 import hu.blackbelt.judo.meta.expression.enumeration.EnumerationVariableReference
@@ -176,6 +177,7 @@ import java.util.UUID
 import org.slf4j.LoggerFactory
 
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.safeName
+import hu.blackbelt.judo.meta.expression.CustomExpression
 
 class Script2JavaGenerator {
 
@@ -217,7 +219,7 @@ class Script2JavaGenerator {
                     «FOR input : script.inputs»
                         «IF input.upperBound == 1»
                             hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container> var_«input.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();
-                            hu.blackbelt.judo.dao.api.Payload inputPayload = (hu.blackbelt.judo.dao.api.Payload) exchange.get("«input.name»");
+                            hu.blackbelt.judo.dao.api.Payload inputPayload = exchange.getAsPayload("«input.name»");
                             if (inputPayload == null && «input.lowerBound» > 0) {
                                 throw new java.lang.RuntimeException("Empty input");
                             }
@@ -244,9 +246,9 @@ class Script2JavaGenerator {
                     var_this.value = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container();
                     «IF script.thisInstance !== null»
                         if (exchange != null && exchange.get("__this") != null) {
-                            var_this.value = createContainer(
-                            asmUtils.getClassByFQName(super.getFqName("«script.thisInstance.typeName.namespace»", "«script.thisInstance.typeName.name»")).get(),
-                            (hu.blackbelt.judo.dao.api.Payload)exchange.get("__this"));
+                            var_this.value = createContainer(asmUtils.getClassByFQName(super.getFqName("«script.thisInstance.typeName.namespace»", 
+                                                             "«script.thisInstance.typeName.name»")).get(), 
+                                                             exchange.getAsPayload("__this"));
                         }
                     «ENDIF»
                     «IF script.output !== null»
@@ -272,12 +274,12 @@ class Script2JavaGenerator {
 
     def String generateLog(ScriptStatement statement) {
         '''log.debug("«statement.toString
-        						.replaceAll("\"", "\\\\\"")
-        						.replaceAll("\n", "\\\\n")
-        						.replaceAll("\b", "\\\\b")
-        						.replaceAll("\t", "\\\\t")
-        						.replaceAll("\f", "\\\\f")
-        						.replaceAll("\r", "\\\\r")»");''' + "\n"
+                                .replaceAll("\"", "\\\\\"")
+                                .replaceAll("\n", "\\\\n")
+                                .replaceAll("\b", "\\\\b")
+                                .replaceAll("\t", "\\\\t")
+                                .replaceAll("\f", "\\\\f")
+                                .replaceAll("\r", "\\\\r")»");''' + "\n"
     }
 
     def String referenceText(ScriptExpressionReference scriptExpressionReference) {
@@ -357,7 +359,7 @@ class Script2JavaGenerator {
                         «ENDIF»
 
                         write();
-                        java.util.UUID uuid_«randomUuid» = (java.util.UUID) payload_«randomUuid».get(idProvider.getName());
+                        java.util.UUID uuid_«randomUuid» = payload_«randomUuid».getAs(java.util.UUID.class, idProvider.getName());
                         return createContainer(clazz_«randomUuid», payload_«randomUuid»);
                     } else {
                         hu.blackbelt.judo.dao.api.Payload payload_«randomUuid» =
@@ -438,15 +440,14 @@ class Script2JavaGenerator {
                 «IF !collection»
                     container_«uuid» = createContainer(
                     asmUtils.getClassByFQName(super.getFqName("«operationCall.typeName.namespace»", "«operationCall.typeName.name»")).get(),
-                    (hu.blackbelt.judo.dao.api.Payload) result_«uuid».get("«operationCall.outputName»"));
+                    result_«uuid».getAsPayload("«operationCall.outputName»"));
                 «ELSE»
                     container_«uuid» = new java.util.ArrayList<>();
-                    for (java.lang.Object o_«uuid» : (java.util.Collection) result_«uuid».get("«operationCall.outputName»")) {
-                        hu.blackbelt.judo.dao.api.Payload p_«uuid» = (hu.blackbelt.judo.dao.api.Payload)o_«uuid»;
-                        hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = createContainer(
-                        asmUtils.getClassByFQName(super.getFqName("«operationCall.typeName.namespace»", "«operationCall.typeName.name»")).get(),
-                        p_«uuid»);
-                        container_«uuid».add(c_«uuid»);
+                    for (hu.blackbelt.judo.dao.api.Payload p_«uuid» : result_«uuid».getAsCollectionPayload("«operationCall.outputName»")) {
+                        hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = 
+                            createContainer(asmUtils.getClassByFQName(super.getFqName("«operationCall.typeName.namespace»", "«operationCall.typeName.name»")).get(),
+                                            p_«uuid»);
+                                            container_«uuid».add(c_«uuid»);
                     }
                 «ENDIF»
             «ELSE»
@@ -459,65 +460,65 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(IntegerQueryCall queryCall) {
-    	'''new java.math.BigInteger(java.lang.String.valueOf(«primitiveQueryCall(queryCall)»))'''
+        '''new java.math.BigInteger(java.lang.String.valueOf(«primitiveQueryCall(queryCall)»))'''
     }
 
     def dispatch String expressionText(DecimalQueryCall queryCall) {
-    	'''new java.math.BigDecimal(java.lang.String.valueOf(«primitiveQueryCall(queryCall)»))'''
+        '''new java.math.BigDecimal(java.lang.String.valueOf(«primitiveQueryCall(queryCall)»))'''
     }
 
     def dispatch String expressionText(LogicalQueryCall queryCall) {
-    	'''(java.lang.Boolean) «primitiveQueryCall(queryCall)»'''
+        '''(java.lang.Boolean) «primitiveQueryCall(queryCall)»'''
     }
 
     def dispatch String expressionText(StringQueryCall queryCall) {
-    	'''(java.lang.String) «primitiveQueryCall(queryCall)»'''
+        '''(java.lang.String) «primitiveQueryCall(queryCall)»'''
     }
 
     def dispatch String expressionText(EnumerationQueryCall queryCall) {
-    	'''(java.lang.Integer) «primitiveQueryCall(queryCall)»'''
+        '''(java.lang.Integer) «primitiveQueryCall(queryCall)»'''
     }
 
     def dispatch String expressionText(CustomTypedQueryCall queryCall) {
-    	'''(java.lang.String) «primitiveQueryCall(queryCall)»'''
+        '''(java.lang.String) «primitiveQueryCall(queryCall)»'''
     }
 
     def dispatch String expressionText(DateQueryCall queryCall) {
-    	'''(java.time.LocalDate) «primitiveQueryCall(queryCall)»'''
+        '''(java.time.LocalDate) «primitiveQueryCall(queryCall)»'''
     }
 
     def dispatch String expressionText(TimestampQueryCall queryCall) {
-    	'''(java.time.OffsetDateTime) «primitiveQueryCall(queryCall)»'''
+        '''(java.time.OffsetDateTime) «primitiveQueryCall(queryCall)»'''
     }
 
     def String primitiveQueryCall(PrimitiveQueryCall queryCall) {
-		val queryCallParam = queryCall.input
+        val queryCallParam = queryCall.input
         val uuid = newUuid()
         '''
             ((java.util.function.Supplier<java.lang.Object>) () -> {
-            	hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«queryCallParam.name»", «queryCallParam.value.asPayload()»);
-            	«IF queryCall.staticCall»
-            		return super.primitiveQueryCall(super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", payload_«uuid»);
-            	«ELSE»
-            		hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
-            		return super.primitiveQueryCall(c_«uuid», "«queryCall.queryName»", payload_«uuid»);
-            	«ENDIF»
+                hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«queryCallParam.name»", «queryCallParam.value.asPayload()»);
+                «IF queryCall.staticCall»
+                    return super.primitiveQueryCall(super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", payload_«uuid»);
+                «ELSE»
+                    hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
+                    return super.primitiveQueryCall(c_«uuid», "«queryCall.queryName»", payload_«uuid»);
+                «ENDIF»
             }).get()
         '''
     }
 
     def dispatch String expressionText(ComplexQueryCall queryCall) {
-		val queryCallParam = queryCall.input
+        val queryCallParam = queryCall.input
         val uuid = newUuid()
         '''
             ((java.util.function.Supplier<java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>>) () -> {
-            	hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«queryCallParam.name»", «queryCallParam.value.asPayload()»);
-            	«IF queryCall.staticCall»
-            		return super.complexQueryCall(super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", payload_«uuid»);
-            	«ELSE»
-            		hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
-            		return super.complexQueryCall(c_«uuid», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", payload_«uuid»);
-            	«ENDIF»
+                hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«queryCallParam.name»", «queryCallParam.value.asPayload()»);
+                «IF queryCall.staticCall»
+                    return super.complexQueryCall(super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", payload_«uuid»);
+                «ELSE»
+                    hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
+                    return super.complexQueryCall(c_«uuid», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", payload_«uuid»);
+                «ENDIF»
             }).get()
         '''
     }
@@ -661,11 +662,11 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(ObjectVariableReference expression) {
-        return "var_" + expression.variableName + ".value"
+        '''var_«expression.variableName».value'''
     }
 
     def dispatch String expressionText(CollectionVariableReference expression) {
-        return "var_" + expression.variableName + ".value"
+        '''var_«expression.variableName».value'''
     }
 
     def dispatch String asPayload(Expression expression) {
@@ -1280,13 +1281,13 @@ class Script2JavaGenerator {
             }
             StringAttribute: '''((java.lang.String)«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»"))'''
             StringConstant: '''"«expression.value
-            							   .replaceAll("\\\\", "\\\\\\\\")
-				        				   .replaceAll("\"", "\\\\\"")
-				        				   .replaceAll("\n", "\\\\n")
-				        				   .replaceAll("\b", "\\\\b")
-				        				   .replaceAll("\t", "\\\\t")
-				        				   .replaceAll("\f", "\\\\f")
-				        				   .replaceAll("\r", "\\\\r")»"'''
+                                           .replaceAll("\\\\", "\\\\\\\\")
+                                           .replaceAll("\"", "\\\\\"")
+                                           .replaceAll("\n", "\\\\n")
+                                           .replaceAll("\b", "\\\\b")
+                                           .replaceAll("\t", "\\\\t")
+                                           .replaceAll("\f", "\\\\f")
+                                           .replaceAll("\r", "\\\\r")»"'''
             StringSwitchExpression: '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
                     («switchCase.condition.expressionText») ?
@@ -1342,6 +1343,13 @@ class Script2JavaGenerator {
             LiteralEnvironmentVariable: '''((java.lang.Integer)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
             default:
                 expression.generationError
+        }
+    }
+
+    def dispatch String expressionText(CustomExpression expression) {
+        switch (expression) {
+            CustomVariableReference: '''var_«expression.variableName».value'''
+            default: expression.generationError
         }
     }
 
@@ -1498,19 +1506,19 @@ class Script2JavaGenerator {
             «s.lookup»
             hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container «containerName» = null;
             if («s.name» != null) {
-            	org.eclipse.emf.ecore.EReference «refName» = «s.name».clazz.getEAllReferences().stream().filter(r -> java.util.Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
-            	if (!«s.name».immutable && isMapped(«s.name».clazz) && isMappedReference(«s.name».clazz, «refName».getName())) {
-                	java.util.List<hu.blackbelt.judo.dao.api.Payload> «payloadName»s = dao.getNavigationResultAt(«s.name».getId(), ref_«randomUuid»);
-                	if («payloadName»s.isEmpty()) {
-                		«containerName» = null;
-                	} else {
-                    	hu.blackbelt.judo.dao.api.Payload «payloadName» = «payloadName»s.get(0);
-                    	«containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
-                	}
-            	} else {
-                	hu.blackbelt.judo.dao.api.Payload «payloadName» = (hu.blackbelt.judo.dao.api.Payload)«s.name».containerPayloadGet("«exp.referenceName»");
-                	«containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
-            	}
+                org.eclipse.emf.ecore.EReference «refName» = «s.name».clazz.getEAllReferences().stream().filter(r -> java.util.Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
+                if (!«s.name».immutable && isMapped(«s.name».clazz) && isMappedReference(«s.name».clazz, «refName».getName())) {
+                    java.util.List<hu.blackbelt.judo.dao.api.Payload> «payloadName»s = dao.getNavigationResultAt(«s.name».getId(), ref_«randomUuid»);
+                    if («payloadName»s.isEmpty()) {
+                        «containerName» = null;
+                    } else {
+                        hu.blackbelt.judo.dao.api.Payload «payloadName» = «payloadName»s.get(0);
+                        «containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
+                    }
+                } else {
+                    hu.blackbelt.judo.dao.api.Payload «payloadName» = (hu.blackbelt.judo.dao.api.Payload)«s.name».containerPayloadGet("«exp.referenceName»");
+                    «containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
+                }
             }
         '''
         return new ContainerLookup(result, containerName);
@@ -1623,8 +1631,8 @@ class Script2JavaGenerator {
             /* Remove existing container(s) from reference. */
             «refText.container.lookup»
             if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
-            	dao.removeReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
-            	write();
+                dao.removeReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
+                write();
             } else {
                 java.lang.Object payload_«uuid» = «asPayload(statement.value)»;
                 log.trace("Removing payload: " + payload_«uuid»);
