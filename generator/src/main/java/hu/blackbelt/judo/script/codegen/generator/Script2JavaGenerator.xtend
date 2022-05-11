@@ -2,6 +2,7 @@ package hu.blackbelt.judo.script.codegen.generator
 
 import hu.blackbelt.judo.meta.expression.AttributeSelector
 import hu.blackbelt.judo.meta.expression.CollectionExpression
+import hu.blackbelt.judo.meta.expression.CustomExpression
 import hu.blackbelt.judo.meta.expression.DataExpression
 import hu.blackbelt.judo.meta.expression.DateExpression
 import hu.blackbelt.judo.meta.expression.EnumerationExpression
@@ -177,7 +178,6 @@ import java.util.UUID
 import org.slf4j.LoggerFactory
 
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.safeName
-import hu.blackbelt.judo.meta.expression.CustomExpression
 
 class Script2JavaGenerator {
 
@@ -224,9 +224,7 @@ class Script2JavaGenerator {
                                 throw new java.lang.RuntimeException("Empty input");
                             }
                             if (inputPayload != null) {
-                                var_«input.name».value = create«IF input.isImmutable»Immutable«ENDIF»Container(
-                                    asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(),
-                                    inputPayload);
+                                var_«input.name».value = create«IF input.isImmutable»Immutable«ENDIF»Container(asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(), inputPayload);
                             }
                         «ELSE»
                             hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>> var_«input.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();
@@ -246,9 +244,7 @@ class Script2JavaGenerator {
                     var_this.value = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container();
                     «IF script.thisInstance !== null»
                         if (exchange != null && exchange.get("__this") != null) {
-                            var_this.value = createContainer(asmUtils.getClassByFQName(super.getFqName("«script.thisInstance.typeName.namespace»", 
-                                                             "«script.thisInstance.typeName.name»")).get(), 
-                                                             exchange.getAsPayload("__this"));
+                            var_this.value = createContainer(asmUtils.getClassByFQName(super.getFqName("«script.thisInstance.typeName.namespace»", "«script.thisInstance.typeName.name»")).get(), exchange.getAsPayload("__this"));
                         }
                     «ENDIF»
                     «IF script.output !== null»
@@ -300,32 +296,20 @@ class Script2JavaGenerator {
     }
 
     def dispatch String asPayload(NewStatementParameter parameter) {
-        val expressionText = parameter.expressionText()
-        '''
-            "«parameter.name»", «expressionText»
-        '''
+        '''"«parameter.name»", «parameter.expressionText»'''
     }
 
     def String asPayloadEntry(NewStatementParameter parameter) {
-        val expressionText = parameter.expressionText()
-        '''
-            hu.blackbelt.judo.dao.api.Payload.entry("«parameter.name»", «expressionText»)
-        '''
+        '''hu.blackbelt.judo.dao.api.Payload.entry("«parameter.name»", «parameter.expressionText»)'''
     }
 
     def dispatch String asPayload(NewCollection statement) {
         '''
-            new java.util.ArrayList<hu.blackbelt.judo.dao.api.Payload>(
-            «IF statement.elements.empty»
-
-            «ELSE»
-                java.util.Arrays.asList(
-                    «FOR element : statement.elements SEPARATOR ',' »
-                        «element.asPayload()»
-                    «ENDFOR»
-                )
-            «ENDIF»
-            )
+            new java.util.ArrayList<hu.blackbelt.judo.dao.api.Payload>(java.util.Arrays.asList(
+                «FOR element : statement.elements SEPARATOR ',' »
+                    «element.asPayload()»
+                «ENDFOR»
+            ))
         '''
     }
 
@@ -347,7 +331,7 @@ class Script2JavaGenerator {
                                 «ENDFOR»
                                 paramMap_«randomUuid».values().removeIf(java.util.Objects::isNull);
                                 return hu.blackbelt.judo.dao.api.Payload.asPayload(paramMap_«randomUuid»);
-                                }).get()
+                            }).get()
                         «ENDIF»
                         , null);
                         «IF !newStatement.parameters.empty»
@@ -403,9 +387,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(ImmutableCollection exp) {
-        '''
-            super.containersForAll("«exp.elementName.namespace»", "«exp.elementName.name»")
-        '''
+        '''super.containersForAll("«exp.elementName.namespace»", "«exp.elementName.name»")'''
     }
 
     def dispatch String expressionText(Expression expression) {
@@ -413,8 +395,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(ScriptOperationCall operationCall) {
-        val operationFqName = '''super.replaceSeparator(java.lang.String.format("%s::%s#%s", "«operationCall.namespace»", "«operationCall.name»",
-            "«operationCall.operationName»"))'''
+        val operationFqName = '''super.replaceSeparator(java.lang.String.format("%s::%s#%s", "«operationCall.namespace»", "«operationCall.name»", "«operationCall.operationName»"))'''
         val operationCallParam = operationCall.input
         val uuid = newUuid()
         val collection = operationCall instanceof BoundCollectionOperationCall ||
@@ -444,7 +425,7 @@ class Script2JavaGenerator {
                 «ELSE»
                     container_«uuid» = new java.util.ArrayList<>();
                     for (hu.blackbelt.judo.dao.api.Payload p_«uuid» : result_«uuid».getAsCollectionPayload("«operationCall.outputName»")) {
-                        hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = 
+                        hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» =
                             createContainer(asmUtils.getClassByFQName(super.getFqName("«operationCall.typeName.namespace»", "«operationCall.typeName.name»")).get(),
                                             p_«uuid»);
                                             container_«uuid».add(c_«uuid»);
@@ -675,30 +656,28 @@ class Script2JavaGenerator {
 
     def dispatch String asPayload(CollectionVariableReference reference) {
         '''
-            new java.util.ArrayList(var_«reference.variable.name».value.stream().map(
-                    container ->
-            container.getPayload()
-            ).filter(p -> !p.isEmpty()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))
+            new java.util.ArrayList(var_«reference.variable.name».value.stream()
+                   .map(container -> container.getPayload())
+                   .filter(p -> !p.isEmpty())
+                   .collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))
         '''
     }
 
-    def dispatch asPayload(ObjectSelectorExpression exp) {
-        val t = exp.expressionText;
-        return  '''((java.util.function.Function<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container, hu.blackbelt.judo.dao.api.Payload>) (c) -> { return c == null ? null : c.getPayload(); }).apply(«t»)'''
+    def dispatch String asPayload(ObjectSelectorExpression exp) {
+        '''((java.util.function.Function<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container, hu.blackbelt.judo.dao.api.Payload>) (c) -> c == null ? null : c.getPayload()).apply(«exp.expressionText»)'''
     }
 
     def dispatch String asPayload(ScriptExpressionReference scriptExpression) {
-        scriptExpression.expression.asPayload()
+        scriptExpression.expression.asPayload();
     }
 
     def dispatch String asPayload(ObjectExpression objectNavigation) {
-        val lookup = lookupObjectExpression(objectNavigation);
         val uuid = newUuid
         '''
             ((java.util.function.Supplier<hu.blackbelt.judo.dao.api.Payload>) () -> {
-                hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «lookup.asContainerSupplier»;
-                if (c_«uuid» == null) { return null; }
-                else { return c_«uuid».getPayload(); }
+                hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = 
+                        «lookupObjectExpression(objectNavigation).asContainerSupplier»;
+                return c_«uuid» != null ? c_«uuid».getPayload() : null;
             }).get()
 
         '''
@@ -709,22 +688,15 @@ class Script2JavaGenerator {
     }
 
     def dispatch String asPayload(CollectionExpression collectionNavigation) {
-        val containerList = collectionNavigation.expressionText
-        '''
-            new java.util.ArrayList(«containerList».stream().map(container -> container.getPayload()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))
-        '''
+        '''new java.util.ArrayList(«collectionNavigation.expressionText».stream().map(container -> container.getPayload()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))'''
     }
 
     def dispatch String asPayload(ImmutableCollection collection) {
-        val containerList = collection.expressionText
-        '''
-            new java.util.ArrayList(«containerList».stream().map(container -> container.getPayload()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))
-        '''
+        '''new java.util.ArrayList(«collection.expressionText».stream().map(container -> container.getPayload()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))'''
     }
 
     def dispatch String asPayload(ScriptOperationCall operationCall) {
-        if (operationCall instanceof BoundCollectionOperationCall ||
-            operationCall instanceof UnboundCollectionOperationCall) {
+        if (operationCall instanceof BoundCollectionOperationCall || operationCall instanceof UnboundCollectionOperationCall) {
             '''new java.util.ArrayList(«operationCall.expressionText».stream().map(container -> container.getPayload()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))'''
         } else {
             '''«operationCall.expressionText».getPayload()'''
@@ -1308,10 +1280,10 @@ class Script2JavaGenerator {
             AsString: '''
                 «IF expression.expression instanceof EnumerationExpression»
                     asmUtils.resolve("«expression.enumType.namespace».«expression.enumType.name»".replaceAll("::", "."))
-                        .filter(c -> c instanceof org.eclipse.emf.ecore.EEnum)
-                        .map(c -> ((org.eclipse.emf.ecore.EEnum) c).getEEnumLiteral(coerce(«expression.expression.expressionText», java.lang.Integer.class)))
-                        .map(l -> l.getLiteral())
-                        .orElse(null)
+                            .filter(c -> c instanceof org.eclipse.emf.ecore.EEnum)
+                            .map(c -> ((org.eclipse.emf.ecore.EEnum) c).getEEnumLiteral(coerce(«expression.expression.expressionText», java.lang.Integer.class)))
+                            .map(l -> l.getLiteral())
+                            .orElse(null)
                 «ELSE»
                     coerce(«expression.expression.expressionText», java.lang.String.class)
                 «ENDIF»
@@ -1679,14 +1651,16 @@ class Script2JavaGenerator {
         if (assignable.expression instanceof CollectionExpression) {
             return '''«expressionText».stream().filter(java.util.Objects::nonNull).map(c -> c.getId()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new))'''
         } else {
-            return '''((java.util.function.Supplier<java.util.Collection<java.util.UUID>>) () -> {
+            return '''
+            ((java.util.function.Supplier<java.util.Collection<java.util.UUID>>) () -> {
                 hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container container = «expressionText»;
                 if (container == null) {
                     return java.util.Collections.emptyList();
                 } else {
                     return java.util.Collections.singleton(container.getId());
                 }
-            }).get()'''
+            }).get()
+            '''
         }
     }
 
@@ -1754,19 +1728,19 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateDeclaration(BooleanVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.Boolean> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.Boolean> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(StringVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.String> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.String> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(ObjectVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(CollectionVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(TimestampVariable variable) {
@@ -1778,11 +1752,11 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateDeclaration(DateVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.time.LocalDate> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.time.LocalDate> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(EnumerationVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.Integer> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.Integer> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
 }
