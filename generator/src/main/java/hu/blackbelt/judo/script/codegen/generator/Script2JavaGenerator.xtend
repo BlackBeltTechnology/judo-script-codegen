@@ -461,7 +461,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(CustomTypedQueryCall queryCall) {
-        '''(java.lang.String) «primitiveQueryCall(queryCall)»'''
+        '''java.lang.String.valueOf(«primitiveQueryCall(queryCall)»)'''
     }
 
     def dispatch String expressionText(DateQueryCall queryCall) {
