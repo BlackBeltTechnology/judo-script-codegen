@@ -474,15 +474,16 @@ class Script2JavaGenerator {
 
     def String primitiveQueryCall(PrimitiveQueryCall queryCall) {
         val queryCallParam = queryCall.input
+        val inputType = '''super.getFqName("«queryCallParam.typeName.namespace»", "«queryCallParam.typeName.name»")'''
         val uuid = newUuid()
         '''
             ((java.util.function.Supplier<java.lang.Object>) () -> {
-                hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«queryCallParam.name»", «queryCallParam.value.asPayload()»);
+                hu.blackbelt.judo.dao.api.Payload payload_«uuid» = «queryCallParam.value.asPayload()»;
                 «IF queryCall.staticCall»
-                    return super.primitiveQueryCall(super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", payload_«uuid»);
+                    return super.primitiveQueryCall(super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ELSE»
                     hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
-                    return super.primitiveQueryCall(c_«uuid», "«queryCall.queryName»", payload_«uuid»);
+                    return super.primitiveQueryCall(c_«uuid», "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ENDIF»
             }).get()
         '''
@@ -490,15 +491,16 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(ComplexQueryCall queryCall) {
         val queryCallParam = queryCall.input
+        val inputType = '''super.getFqName("«queryCallParam.typeName.namespace»", "«queryCallParam.typeName.name»")'''
         val uuid = newUuid()
         '''
             ((java.util.function.Supplier<java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>>) () -> {
-                hu.blackbelt.judo.dao.api.Payload payload_«uuid» = hu.blackbelt.judo.dao.api.Payload.map("«queryCallParam.name»", «queryCallParam.value.asPayload()»);
+                hu.blackbelt.judo.dao.api.Payload payload_«uuid» = «queryCallParam.value.asPayload()»;
                 «IF queryCall.staticCall»
-                    return super.complexQueryCall(super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", payload_«uuid»);
+                    return super.complexQueryCall(super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ELSE»
                     hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
-                    return super.complexQueryCall(c_«uuid», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", payload_«uuid»);
+                    return super.complexQueryCall(c_«uuid», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ENDIF»
             }).get()
         '''
