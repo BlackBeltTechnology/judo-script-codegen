@@ -50,7 +50,7 @@
             <organizationUrl>http://www.blackbelt.hu</organizationUrl>
         </developer>
     </developers>
-    
+
 	<properties>
 	    <revision>1.1.0-SNAPSHOT</revision>
         <project-shortname>judo-script-codegen</project-shortname>
@@ -72,13 +72,13 @@
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
         <epsilon-runtime-eclipse-version>1.4.0.20220316_214959_b720d1b7_develop</epsilon-runtime-eclipse-version>
-        
+
 		<!-- Xtend / Xcore -->
 		<emf-version>2.18.0</emf-version>
 		<xtext-version>2.22.0</xtext-version>
 		<slf4j-version>1.7.2</slf4j-version>
         <junit-version>5.6.2</junit-version>
-        
+
 		<!-- Pax exam dependencies -->
 		<log4j.configuration>log4j.properties</log4j.configuration>
 
@@ -211,7 +211,7 @@
                             <artifactId>org.eclipse.jdt.core</artifactId>
                             <version>3.24.0</version>
                         </dependency>
-                    
+
                         <dependency>
                             <groupId>org.eclipse.jdt</groupId>
                             <artifactId>org.eclipse.jdt.compiler.apt</artifactId>
@@ -540,7 +540,7 @@
                 <groupId>org.eclipse.xtext</groupId>
                 <artifactId>org.eclipse.xtext.testing</artifactId>
                 <version>${xtext-version}</version>
-            </dependency>			
+            </dependency>
             <dependency>
                 <groupId>org.eclipse.xtext</groupId>
                 <artifactId>xtext-dev-bom</artifactId>
@@ -555,7 +555,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-                        
+
 		</dependencies>
 	</dependencyManagement>
 
