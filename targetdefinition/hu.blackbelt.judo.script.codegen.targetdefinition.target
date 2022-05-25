@@ -23,7 +23,7 @@
      <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
       <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.1.20220523_081550_3f7b0c7c_feature_JNG_2690_Support_calling_parameterized_queries"/>
       <unit id="hu.blackbelt.judo.meta.script.feature.feature.group" version="0.0.0"/>
-    </location>    
+    </location>
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
       <repository location="https://nexus.judo.technology/repository/p2/judo-meta-asm/1.1.0.20220405_162156_c69f1a74_develop"/>
       <unit id="hu.blackbelt.judo.meta.asm.feature.feature.group" version="0.0.0"/>

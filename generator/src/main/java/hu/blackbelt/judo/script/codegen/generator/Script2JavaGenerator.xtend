@@ -305,7 +305,7 @@ class Script2JavaGenerator {
 
     def dispatch String asPayload(NewCollection statement) {
         '''
-            new java.util.ArrayList<hu.blackbelt.judo.dao.api.Payload>(java.util.Arrays.asList(
+            new java.util.ArrayList<hu.blackbelt.judo.dao.api.Payload>(java.util.List.of(
                 «FOR element : statement.elements SEPARATOR ',' »
                     «element.asPayload()»
                 «ENDFOR»
@@ -425,10 +425,9 @@ class Script2JavaGenerator {
                 «ELSE»
                     container_«uuid» = new java.util.ArrayList<>();
                     for (hu.blackbelt.judo.dao.api.Payload p_«uuid» : result_«uuid».getAsCollectionPayload("«operationCall.outputName»")) {
-                        hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» =
-                            createContainer(asmUtils.getClassByFQName(super.getFqName("«operationCall.typeName.namespace»", "«operationCall.typeName.name»")).get(),
-                                            p_«uuid»);
-                                            container_«uuid».add(c_«uuid»);
+                        container_«uuid».add(
+                            createContainer(asmUtils.getClassByFQName(super.getFqName("«operationCall.typeName.namespace»", "«operationCall.typeName.name»")).get(), p_«uuid»)
+                        );
                     }
                 «ENDIF»
             «ELSE»
@@ -482,8 +481,7 @@ class Script2JavaGenerator {
                 «IF queryCall.staticCall»
                     return super.primitiveQueryCall(super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ELSE»
-                    hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
-                    return super.primitiveQueryCall(c_«uuid», "«queryCall.queryName»", «inputType», payload_«uuid»);
+                    return super.primitiveQueryCall(«queryCall.subject.expressionText», "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ENDIF»
             }).get()
         '''
@@ -499,8 +497,7 @@ class Script2JavaGenerator {
                 «IF queryCall.staticCall»
                     return super.complexQueryCall(super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ELSE»
-                    hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «queryCall.subject.expressionText»;
-                    return super.complexQueryCall(c_«uuid», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
+                    return super.complexQueryCall(«queryCall.subject.expressionText», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ENDIF»
             }).get()
         '''
@@ -670,16 +667,17 @@ class Script2JavaGenerator {
     }
 
     def dispatch String asPayload(ScriptExpressionReference scriptExpression) {
-        scriptExpression.expression.asPayload();
+        scriptExpression.expression.asPayload()
     }
 
     def dispatch String asPayload(ObjectExpression objectNavigation) {
         val uuid = newUuid
         '''
             ((java.util.function.Supplier<hu.blackbelt.judo.dao.api.Payload>) () -> {
-                hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = 
-                        «lookupObjectExpression(objectNavigation).asContainerSupplier»;
-                return c_«uuid» != null ? c_«uuid».getPayload() : null;
+                hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «lookupObjectExpression(objectNavigation).asContainerSupplier»;
+                return c_«uuid» != null
+                        ? c_«uuid».getPayload()
+                        : null;
             }).get()
 
         '''
