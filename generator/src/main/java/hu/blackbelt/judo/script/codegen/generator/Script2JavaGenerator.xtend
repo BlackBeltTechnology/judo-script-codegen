@@ -178,6 +178,9 @@ import java.util.UUID
 import org.slf4j.LoggerFactory
 
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.safeName
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.math.BigInteger
 
 class Script2JavaGenerator {
 
@@ -440,48 +443,48 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(IntegerQueryCall queryCall) {
-        '''new java.math.BigInteger(java.lang.String.valueOf(«primitiveQueryCall(queryCall)»))'''
+        '''«primitiveQueryCall(typeof(BigInteger), queryCall)»'''
     }
 
     def dispatch String expressionText(DecimalQueryCall queryCall) {
-        '''new java.math.BigDecimal(java.lang.String.valueOf(«primitiveQueryCall(queryCall)»))'''
+        '''«primitiveQueryCall(typeof(BigDecimal), queryCall)»'''
     }
 
     def dispatch String expressionText(LogicalQueryCall queryCall) {
-        '''(java.lang.Boolean) «primitiveQueryCall(queryCall)»'''
+        '''«primitiveQueryCall(typeof(Boolean), queryCall)»'''
     }
 
     def dispatch String expressionText(StringQueryCall queryCall) {
-        '''(java.lang.String) «primitiveQueryCall(queryCall)»'''
+        '''«primitiveQueryCall(typeof(String), queryCall)»'''
     }
 
     def dispatch String expressionText(EnumerationQueryCall queryCall) {
-        '''(java.lang.Integer) «primitiveQueryCall(queryCall)»'''
+        '''«primitiveQueryCall(typeof(Integer), queryCall)»'''
     }
 
     def dispatch String expressionText(CustomTypedQueryCall queryCall) {
-        '''java.lang.String.valueOf(«primitiveQueryCall(queryCall)»)'''
+        '''«primitiveQueryCall(typeof(String), queryCall)»'''
     }
 
     def dispatch String expressionText(DateQueryCall queryCall) {
-        '''(java.time.LocalDate) «primitiveQueryCall(queryCall)»'''
+        '''«primitiveQueryCall(typeof(LocalDate), queryCall)»'''
     }
 
     def dispatch String expressionText(TimestampQueryCall queryCall) {
-        '''(java.time.OffsetDateTime) «primitiveQueryCall(queryCall)»'''
+        '''«primitiveQueryCall(typeof(OffsetDateTime), queryCall)»'''
     }
 
-    def String primitiveQueryCall(PrimitiveQueryCall queryCall) {
+    def <T> String primitiveQueryCall(Class<T> clazz, PrimitiveQueryCall queryCall) {
         val queryCallParam = queryCall.input
         val inputType = '''super.getFqName("«queryCallParam.typeName.namespace»", "«queryCallParam.typeName.name»")'''
         val uuid = newUuid()
         '''
-            ((java.util.function.Supplier<java.lang.Object>) () -> {
+            ((java.util.function.Supplier<«clazz.name»>) () -> {
                 hu.blackbelt.judo.dao.api.Payload payload_«uuid» = «queryCallParam.value.asPayload()»;
                 «IF queryCall.staticCall»
-                    return super.primitiveQueryCall(super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
+                    return super.primitiveQueryCall(«clazz.name», super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ELSE»
-                    return super.primitiveQueryCall(«queryCall.subject.expressionText», "«queryCall.queryName»", «inputType», payload_«uuid»);
+                    return super.primitiveQueryCall(«clazz.name», «queryCall.subject.expressionText», "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ENDIF»
             }).get()
         '''
