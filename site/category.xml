@@ -8,18 +8,18 @@
          Judo Script Codegen Generator
       </description>
    </category-def>
-
+    
 
    <feature id="hu.blackbelt.judo.script.codegen.feature.source">
       <category name="judo_script_codegen_generator_source"/>
    </feature>
-
+   
    <category-def name="judo_script_codegen_generator_source" label="Judo Script Codegen Generator Source">
       <description>
          Judo Script Codegen Generator source code.
       </description>
    </category-def>
-
+   
    <repository-reference location="https://nexus.judo.technology/repository/p2/judo-epp-common/4.19.0.20210706_170220_0c21c18_develop" enabled="true" />
    <repository-reference location="https://nexus.judo.technology/repository/p2/epsilon-runtime-eclipse/1.4.0.20210919_133947_3330a32_develop" enabled="true" />
    <repository-reference location="https://nexus.judo.technology/repository/p2/judo-meta-asm/1.1.0.20210919_143957_ca82d65_develop" enabled="true" />

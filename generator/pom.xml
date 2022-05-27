@@ -37,7 +37,7 @@
 							<goal>add-source</goal>
 						</goals>
 						<configuration>
-							<!-- This should be in sync with xtext-maven-plugin//source-roots,
+							<!-- This should be in sync with xtext-maven-plugin//source-roots, 
 								except for /model directory -->
 							<sources>
 								<source>${project.basedir}/src/main/xtext-gen</source>
@@ -99,7 +99,7 @@
 	            <groupId>hu.blackbelt.judo.meta</groupId>
 	            <artifactId>hu.blackbelt.judo.meta.expression.model</artifactId>
 	            <version>${judo-meta-expression-version}</version>
-	        </dependency>
+	        </dependency>	        
 		<dependency>
 			<groupId>com.google.inject</groupId>
 			<artifactId>guice</artifactId>

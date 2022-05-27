@@ -34,7 +34,7 @@
                         <configuration>
                             <file>${project.basedir}/category.xml</file>
                             <replacements>
-
+                            
                                 <!-- EPP Common -->
                                 <replacement>
                                     <token>(repository-reference\ location\=\")(.*?)(judo-epp-common\/)(.*?)(\")</token>
