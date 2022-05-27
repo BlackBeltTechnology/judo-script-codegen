@@ -482,9 +482,9 @@ class Script2JavaGenerator {
             ((java.util.function.Supplier<«clazz.name»>) () -> {
                 hu.blackbelt.judo.dao.api.Payload payload_«uuid» = «queryCallParam.value.asPayload()»;
                 «IF queryCall.staticCall»
-                    return super.primitiveQueryCall(«clazz.name», super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
+                    return super.primitiveQueryCall(«clazz.name».class, super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ELSE»
-                    return super.primitiveQueryCall(«clazz.name», «queryCall.subject.expressionText», "«queryCall.queryName»", «inputType», payload_«uuid»);
+                    return super.primitiveQueryCall(«clazz.name».class, «queryCall.subject.expressionText», "«queryCall.queryName»", «inputType», payload_«uuid»);
                 «ENDIF»
             }).get()
         '''
