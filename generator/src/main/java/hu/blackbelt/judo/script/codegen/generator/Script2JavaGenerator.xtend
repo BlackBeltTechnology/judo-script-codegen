@@ -170,17 +170,19 @@ import hu.blackbelt.judo.meta.script.query.IntegerQueryCall
 import hu.blackbelt.judo.meta.script.query.LogicalQueryCall
 import hu.blackbelt.judo.meta.script.query.PrimitiveQueryCall
 import hu.blackbelt.judo.meta.script.query.StringQueryCall
+import hu.blackbelt.judo.meta.script.query.TimeQueryCall
 import hu.blackbelt.judo.meta.script.query.TimestampQueryCall
 import java.math.BigDecimal
+import java.math.BigInteger
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.List
 import java.util.UUID
 import org.slf4j.LoggerFactory
 
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.safeName
-import java.time.LocalDate
-import java.time.OffsetDateTime
-import java.math.BigInteger
 
 class Script2JavaGenerator {
 
@@ -464,6 +466,10 @@ class Script2JavaGenerator {
 
     def dispatch String expressionText(CustomTypedQueryCall queryCall) {
         '''«primitiveQueryCall(typeof(String), queryCall)»'''
+    }
+
+    def dispatch String expressionText(TimeQueryCall queryCall) {
+        '''«primitiveQueryCall(typeof(LocalTime), queryCall)»'''
     }
 
     def dispatch String expressionText(DateQueryCall queryCall) {
