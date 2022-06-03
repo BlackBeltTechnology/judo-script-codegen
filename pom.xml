@@ -50,7 +50,7 @@
             <organizationUrl>http://www.blackbelt.hu</organizationUrl>
         </developer>
     </developers>
-    
+
 	<properties>
 	    <revision>1.1.0-SNAPSHOT</revision>
         <project-shortname>judo-script-codegen</project-shortname>
@@ -72,21 +72,21 @@
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
         <epsilon-runtime-eclipse-version>1.4.0.20220316_214959_b720d1b7_develop</epsilon-runtime-eclipse-version>
-        
+
 		<!-- Xtend / Xcore -->
 		<emf-version>2.18.0</emf-version>
 		<xtext-version>2.22.0</xtext-version>
 		<slf4j-version>1.7.2</slf4j-version>
         <junit-version>5.6.2</junit-version>
-        
+
 		<!-- Pax exam dependencies -->
 		<log4j.configuration>log4j.properties</log4j.configuration>
 
         <judo-epp-common-version>4.22.0.20220316_195019_68b6d470_develop</judo-epp-common-version>
         <judo-meta-asm-version>1.1.0.20220405_162156_c69f1a74_develop</judo-meta-asm-version>
         <judo-meta-measure-version>1.0.0.20220405_162220_28539f03_develop</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.1.20220405_162647_f55885a1_develop</judo-meta-expression-version>
-        <judo-meta-script-version>1.0.1.20220405_163241_c9ac58dd_develop</judo-meta-script-version>
+        <judo-meta-expression-version>1.0.1.20220603_132743_7113fbf4_develop</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.1.20220603_140304_22a0ee12_develop</judo-meta-script-version>
 		<judo-meta-psm-version>1.1.0.20220405_162250_fee181a8_develop</judo-meta-psm-version>
 
     </properties>
@@ -211,7 +211,7 @@
                             <artifactId>org.eclipse.jdt.core</artifactId>
                             <version>3.24.0</version>
                         </dependency>
-                    
+
                         <dependency>
                             <groupId>org.eclipse.jdt</groupId>
                             <artifactId>org.eclipse.jdt.compiler.apt</artifactId>
@@ -540,7 +540,7 @@
                 <groupId>org.eclipse.xtext</groupId>
                 <artifactId>org.eclipse.xtext.testing</artifactId>
                 <version>${xtext-version}</version>
-            </dependency>			
+            </dependency>
             <dependency>
                 <groupId>org.eclipse.xtext</groupId>
                 <artifactId>xtext-dev-bom</artifactId>
@@ -555,7 +555,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-                        
+
 		</dependencies>
 	</dependencyManagement>
 

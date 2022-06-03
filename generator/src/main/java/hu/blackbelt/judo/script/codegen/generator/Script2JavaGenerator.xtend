@@ -2,7 +2,10 @@ package hu.blackbelt.judo.script.codegen.generator
 
 import hu.blackbelt.judo.meta.expression.AttributeSelector
 import hu.blackbelt.judo.meta.expression.CollectionExpression
+import hu.blackbelt.judo.meta.expression.CustomExpression
+import hu.blackbelt.judo.meta.expression.DataExpression
 import hu.blackbelt.judo.meta.expression.DateExpression
+import hu.blackbelt.judo.meta.expression.EnumerationExpression
 import hu.blackbelt.judo.meta.expression.Expression
 import hu.blackbelt.judo.meta.expression.IntegerExpression
 import hu.blackbelt.judo.meta.expression.LogicalExpression
@@ -10,63 +13,129 @@ import hu.blackbelt.judo.meta.expression.NumericExpression
 import hu.blackbelt.judo.meta.expression.ObjectExpression
 import hu.blackbelt.judo.meta.expression.ReferenceSelector
 import hu.blackbelt.judo.meta.expression.StringExpression
+import hu.blackbelt.judo.meta.expression.TimeExpression
 import hu.blackbelt.judo.meta.expression.TimestampExpression
 import hu.blackbelt.judo.meta.expression.TypeName
 import hu.blackbelt.judo.meta.expression.VariableReference
+import hu.blackbelt.judo.meta.expression.collection.CollectionFilterExpression
+import hu.blackbelt.judo.meta.expression.collection.CollectionNavigationFromCollectionExpression
 import hu.blackbelt.judo.meta.expression.collection.CollectionNavigationFromObjectExpression
 import hu.blackbelt.judo.meta.expression.collection.CollectionVariableReference
 import hu.blackbelt.judo.meta.expression.collection.ImmutableCollection
+import hu.blackbelt.judo.meta.expression.collection.OrderByItem
 import hu.blackbelt.judo.meta.expression.collection.SortExpression
 import hu.blackbelt.judo.meta.expression.constant.BooleanConstant
 import hu.blackbelt.judo.meta.expression.constant.DateConstant
 import hu.blackbelt.judo.meta.expression.constant.DecimalConstant
 import hu.blackbelt.judo.meta.expression.constant.IntegerConstant
+import hu.blackbelt.judo.meta.expression.constant.Literal
+import hu.blackbelt.judo.meta.expression.constant.MeasuredDecimal
 import hu.blackbelt.judo.meta.expression.constant.StringConstant
+import hu.blackbelt.judo.meta.expression.constant.TimeConstant
 import hu.blackbelt.judo.meta.expression.constant.TimestampConstant
+import hu.blackbelt.judo.meta.expression.custom.CustomVariableReference
+import hu.blackbelt.judo.meta.expression.enumeration.EnumerationAttribute
+import hu.blackbelt.judo.meta.expression.enumeration.EnumerationSwitchExpression
+import hu.blackbelt.judo.meta.expression.enumeration.EnumerationVariableReference
 import hu.blackbelt.judo.meta.expression.logical.BooleanVariableReference
+import hu.blackbelt.judo.meta.expression.logical.ContainsExpression
+import hu.blackbelt.judo.meta.expression.logical.DateComparison
 import hu.blackbelt.judo.meta.expression.logical.DecimalComparison
+import hu.blackbelt.judo.meta.expression.logical.Empty
+import hu.blackbelt.judo.meta.expression.logical.EnumerationComparison
+import hu.blackbelt.judo.meta.expression.logical.Exists
+import hu.blackbelt.judo.meta.expression.logical.ForAll
 import hu.blackbelt.judo.meta.expression.logical.IntegerComparison
 import hu.blackbelt.judo.meta.expression.logical.KleeneExpression
+import hu.blackbelt.judo.meta.expression.logical.Like
+import hu.blackbelt.judo.meta.expression.logical.LogicalAttribute
+import hu.blackbelt.judo.meta.expression.logical.Matches
+import hu.blackbelt.judo.meta.expression.logical.MemberOfExpression
 import hu.blackbelt.judo.meta.expression.logical.NegationExpression
+import hu.blackbelt.judo.meta.expression.logical.ObjectComparison
 import hu.blackbelt.judo.meta.expression.logical.StringComparison
+import hu.blackbelt.judo.meta.expression.logical.TimeComparison
+import hu.blackbelt.judo.meta.expression.logical.TimestampComparison
 import hu.blackbelt.judo.meta.expression.logical.UndefinedAttributeComparison
 import hu.blackbelt.judo.meta.expression.logical.UndefinedEnvironmentVariableComparison
 import hu.blackbelt.judo.meta.expression.logical.UndefinedNavigationComparison
+import hu.blackbelt.judo.meta.expression.numeric.CountExpression
+import hu.blackbelt.judo.meta.expression.numeric.DecimalAggregatedExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalArithmeticExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalAttribute
 import hu.blackbelt.judo.meta.expression.numeric.DecimalOppositeExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalSwitchExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalVariableReference
+import hu.blackbelt.judo.meta.expression.numeric.IntegerAggregatedExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerArithmeticExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerAttribute
 import hu.blackbelt.judo.meta.expression.numeric.IntegerOppositeExpression
+import hu.blackbelt.judo.meta.expression.numeric.IntegerSwitchExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerVariableReference
 import hu.blackbelt.judo.meta.expression.numeric.Length
 import hu.blackbelt.judo.meta.expression.numeric.RoundExpression
 import hu.blackbelt.judo.meta.expression.object.ObjectNavigationExpression
 import hu.blackbelt.judo.meta.expression.object.ObjectSelectorExpression
 import hu.blackbelt.judo.meta.expression.object.ObjectVariableReference
+import hu.blackbelt.judo.meta.expression.string.AsString
 import hu.blackbelt.judo.meta.expression.string.Concatenate
 import hu.blackbelt.judo.meta.expression.string.LowerCase
+import hu.blackbelt.judo.meta.expression.string.Replace
+import hu.blackbelt.judo.meta.expression.string.StringAggregatedExpression
 import hu.blackbelt.judo.meta.expression.string.StringAttribute
+import hu.blackbelt.judo.meta.expression.string.StringSwitchExpression
 import hu.blackbelt.judo.meta.expression.string.StringVariableReference
+import hu.blackbelt.judo.meta.expression.string.SubString
+import hu.blackbelt.judo.meta.expression.string.Trim
 import hu.blackbelt.judo.meta.expression.string.UpperCase
+import hu.blackbelt.judo.meta.expression.temporal.DateAdditionExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateAggregatedExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateAttribute
+import hu.blackbelt.judo.meta.expression.temporal.DateDifferenceExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateSwitchExpression
+import hu.blackbelt.judo.meta.expression.temporal.DateVariableReference
+import hu.blackbelt.judo.meta.expression.temporal.TimeAdditionExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeAggregatedExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeAttribute
+import hu.blackbelt.judo.meta.expression.temporal.TimeDifferenceExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeSwitchExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimeVariableReference
+import hu.blackbelt.judo.meta.expression.temporal.TimestampAdditionExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampAggregatedExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampAttribute
+import hu.blackbelt.judo.meta.expression.temporal.TimestampDifferenceExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampSwitchExpression
+import hu.blackbelt.judo.meta.expression.temporal.TimestampVariableReference
+import hu.blackbelt.judo.meta.expression.variable.BooleanEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.BooleanVariable
 import hu.blackbelt.judo.meta.expression.variable.CollectionVariable
 import hu.blackbelt.judo.meta.expression.variable.CustomVariable
+import hu.blackbelt.judo.meta.expression.variable.DateEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.DateVariable
+import hu.blackbelt.judo.meta.expression.variable.DecimalEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.DecimalVariable
+import hu.blackbelt.judo.meta.expression.variable.EnumerationVariable
+import hu.blackbelt.judo.meta.expression.variable.IntegerEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.IntegerVariable
+import hu.blackbelt.judo.meta.expression.variable.LiteralEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.variable.MeasuredDecimalEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.ObjectVariable
+import hu.blackbelt.judo.meta.expression.variable.StringEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.StringVariable
+import hu.blackbelt.judo.meta.expression.variable.TimeEnvironmentVariable
+import hu.blackbelt.judo.meta.expression.variable.TimeVariable
+import hu.blackbelt.judo.meta.expression.variable.TimestampEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.TimestampVariable
 import hu.blackbelt.judo.meta.expression.variable.Variable
 import hu.blackbelt.judo.meta.script.AddStatement
 import hu.blackbelt.judo.meta.script.AssignStatement
 import hu.blackbelt.judo.meta.script.CallStatement
+import hu.blackbelt.judo.meta.script.IsAssignableExpression
+import hu.blackbelt.judo.meta.script.IsCurrentActorExpression
 import hu.blackbelt.judo.meta.script.NewCollection
 import hu.blackbelt.judo.meta.script.NewStatement
 import hu.blackbelt.judo.meta.script.NewStatementParameter
+import hu.blackbelt.judo.meta.script.PrincipalExpression
 import hu.blackbelt.judo.meta.script.RemoveStatement
 import hu.blackbelt.judo.meta.script.Script
 import hu.blackbelt.judo.meta.script.ScriptBlock
@@ -75,10 +144,15 @@ import hu.blackbelt.judo.meta.script.ScriptDeleteStatement
 import hu.blackbelt.judo.meta.script.ScriptExpressionReference
 import hu.blackbelt.judo.meta.script.ScriptForStatement
 import hu.blackbelt.judo.meta.script.ScriptIfStatement
+import hu.blackbelt.judo.meta.script.ScriptObjectSelectorExpression
+import hu.blackbelt.judo.meta.script.ScriptObjectsSelectorExpression
 import hu.blackbelt.judo.meta.script.ScriptReturnStatement
 import hu.blackbelt.judo.meta.script.ScriptStatement
 import hu.blackbelt.judo.meta.script.ScriptUnsetStatement
 import hu.blackbelt.judo.meta.script.ScriptWhileStatement
+import hu.blackbelt.judo.meta.script.SpawnCollectionExpression
+import hu.blackbelt.judo.meta.script.SpawnExpression
+import hu.blackbelt.judo.meta.script.TypeReference
 import hu.blackbelt.judo.meta.script.binding.OperationBinding
 import hu.blackbelt.judo.meta.script.immutable.ImmutableAwareCollectionExpression
 import hu.blackbelt.judo.meta.script.immutable.ImmutableAwareObjectExpression
@@ -87,90 +161,33 @@ import hu.blackbelt.judo.meta.script.operation.BoundOperationCall
 import hu.blackbelt.judo.meta.script.operation.ScriptOperationCall
 import hu.blackbelt.judo.meta.script.operation.TypedOperationCall
 import hu.blackbelt.judo.meta.script.operation.UnboundCollectionOperationCall
+import hu.blackbelt.judo.meta.script.query.ComplexQueryCall
+import hu.blackbelt.judo.meta.script.query.CustomTypedQueryCall
+import hu.blackbelt.judo.meta.script.query.DateQueryCall
+import hu.blackbelt.judo.meta.script.query.DecimalQueryCall
+import hu.blackbelt.judo.meta.script.query.EnumerationQueryCall
+import hu.blackbelt.judo.meta.script.query.IntegerQueryCall
+import hu.blackbelt.judo.meta.script.query.LogicalQueryCall
+import hu.blackbelt.judo.meta.script.query.PrimitiveQueryCall
+import hu.blackbelt.judo.meta.script.query.StringQueryCall
+import hu.blackbelt.judo.meta.script.query.TimeQueryCall
+import hu.blackbelt.judo.meta.script.query.TimestampQueryCall
+import java.math.BigDecimal
+import java.math.BigInteger
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+import java.util.List
 import java.util.UUID
 import org.slf4j.LoggerFactory
-import hu.blackbelt.judo.meta.expression.DataExpression
-import hu.blackbelt.judo.meta.expression.collection.CollectionNavigationFromCollectionExpression
-import hu.blackbelt.judo.meta.expression.temporal.DateVariableReference
-import hu.blackbelt.judo.meta.expression.temporal.TimestampVariableReference
-import hu.blackbelt.judo.meta.expression.numeric.CountExpression
-import hu.blackbelt.judo.meta.expression.logical.Empty
-import hu.blackbelt.judo.meta.expression.string.Trim
-import hu.blackbelt.judo.meta.expression.string.AsString
-import hu.blackbelt.judo.meta.expression.string.SubString
-import hu.blackbelt.judo.meta.expression.string.Replace
-import hu.blackbelt.judo.meta.expression.variable.EnumerationVariable
-import hu.blackbelt.judo.meta.expression.EnumerationExpression
-import hu.blackbelt.judo.meta.expression.enumeration.EnumerationVariableReference
-import hu.blackbelt.judo.meta.expression.constant.Literal
-import hu.blackbelt.judo.meta.expression.enumeration.EnumerationAttribute
-import hu.blackbelt.judo.meta.expression.logical.EnumerationComparison
-import hu.blackbelt.judo.meta.expression.collection.CollectionFilterExpression
-import hu.blackbelt.judo.meta.expression.logical.Exists
-import hu.blackbelt.judo.meta.expression.logical.ForAll
-import hu.blackbelt.judo.meta.expression.string.StringAggregatedExpression
-import hu.blackbelt.judo.meta.expression.numeric.IntegerAggregatedExpression
-import hu.blackbelt.judo.meta.expression.numeric.DecimalAggregatedExpression
-import hu.blackbelt.judo.meta.expression.logical.ContainsExpression
-import hu.blackbelt.judo.meta.expression.logical.MemberOfExpression
-import hu.blackbelt.judo.meta.script.TypeReference
-import hu.blackbelt.judo.meta.script.SpawnExpression
-import hu.blackbelt.judo.meta.script.SpawnCollectionExpression
-import hu.blackbelt.judo.meta.script.IsAssignableExpression
-import hu.blackbelt.judo.meta.expression.string.StringSwitchExpression
-import hu.blackbelt.judo.meta.script.PrincipalExpression
-import hu.blackbelt.judo.meta.script.IsCurrentActorExpression
-import hu.blackbelt.judo.meta.script.ScriptObjectSelectorExpression
-import hu.blackbelt.judo.meta.script.ScriptObjectsSelectorExpression
-import hu.blackbelt.judo.meta.expression.collection.OrderByItem
-import java.util.List
-import hu.blackbelt.judo.meta.expression.logical.ObjectComparison
-import hu.blackbelt.judo.meta.expression.logical.LogicalAttribute
-import hu.blackbelt.judo.meta.expression.logical.TimestampComparison
-import hu.blackbelt.judo.meta.expression.temporal.TimestampAttribute
-import hu.blackbelt.judo.meta.expression.logical.DateComparison
-import hu.blackbelt.judo.meta.expression.temporal.DateAttribute
-import java.time.format.DateTimeFormatter
-import hu.blackbelt.judo.meta.expression.logical.Matches
-import hu.blackbelt.judo.meta.expression.logical.Like
-import hu.blackbelt.judo.meta.expression.numeric.IntegerSwitchExpression
-import hu.blackbelt.judo.meta.expression.enumeration.EnumerationSwitchExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimestampSwitchExpression
-import hu.blackbelt.judo.meta.expression.temporal.DateSwitchExpression
-import hu.blackbelt.judo.meta.expression.temporal.DateDifferenceExpression
-import hu.blackbelt.judo.meta.expression.temporal.DateAggregatedExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimestampAggregatedExpression
-import hu.blackbelt.judo.meta.expression.variable.IntegerEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.StringEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.DateEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.TimestampEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.BooleanEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.DecimalEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.variable.MeasuredDecimalEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.CustomExpression
-import hu.blackbelt.judo.meta.expression.variable.LiteralEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.constant.MeasuredDecimal
-import java.math.BigDecimal
-import hu.blackbelt.judo.meta.expression.temporal.DateAdditionExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimestampAdditionExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimestampDifferenceExpression
+
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.safeName
-import hu.blackbelt.judo.meta.expression.TimeExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimeAdditionExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimeAggregatedExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimeAttribute
-import hu.blackbelt.judo.meta.expression.constant.TimeConstant
-import hu.blackbelt.judo.meta.expression.temporal.TimeSwitchExpression
-import hu.blackbelt.judo.meta.expression.temporal.TimeVariableReference
-import hu.blackbelt.judo.meta.expression.variable.TimeEnvironmentVariable
-import hu.blackbelt.judo.meta.expression.logical.TimeComparison
-import hu.blackbelt.judo.meta.expression.temporal.TimeDifferenceExpression
-import hu.blackbelt.judo.meta.expression.variable.TimeVariable
 
 class Script2JavaGenerator {
 
     val log = LoggerFactory.getLogger(Script2JavaGenerator)
-    
+
     val divisionParameters = ', 20, java.math.RoundingMode.HALF_UP'
 
     def generateClassName(String operationName) {
@@ -207,14 +224,12 @@ class Script2JavaGenerator {
                     «FOR input : script.inputs»
                         «IF input.upperBound == 1»
                             hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container> var_«input.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();
-                            hu.blackbelt.judo.dao.api.Payload inputPayload = (hu.blackbelt.judo.dao.api.Payload) exchange.get("«input.name»");
+                            hu.blackbelt.judo.dao.api.Payload inputPayload = exchange.getAsPayload("«input.name»");
                             if (inputPayload == null && «input.lowerBound» > 0) {
                                 throw new java.lang.RuntimeException("Empty input");
                             }
                             if (inputPayload != null) {
-                                var_«input.name».value = create«IF input.isImmutable»Immutable«ENDIF»Container(
-                                    asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(),
-                                    inputPayload);
+                                var_«input.name».value = create«IF input.isImmutable»Immutable«ENDIF»Container(asmUtils.getClassByFQName(super.getFqName("«input.typeName.namespace»", "«input.typeName.name»")).get(), inputPayload);
                             }
                         «ELSE»
                             hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>> var_«input.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();
@@ -234,9 +249,7 @@ class Script2JavaGenerator {
                     var_this.value = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container();
                     «IF script.thisInstance !== null»
                         if (exchange != null && exchange.get("__this") != null) {
-                            var_this.value = createContainer(
-                            asmUtils.getClassByFQName(super.getFqName("«script.thisInstance.typeName.namespace»", "«script.thisInstance.typeName.name»")).get(),
-                            (hu.blackbelt.judo.dao.api.Payload)exchange.get("__this"));
+                            var_this.value = createContainer(asmUtils.getClassByFQName(super.getFqName("«script.thisInstance.typeName.namespace»", "«script.thisInstance.typeName.name»")).get(), exchange.getAsPayload("__this"));
                         }
                     «ENDIF»
                     «IF script.output !== null»
@@ -262,12 +275,12 @@ class Script2JavaGenerator {
 
     def String generateLog(ScriptStatement statement) {
         '''log.debug("«statement.toString
-        						.replaceAll("\"", "\\\\\"")
-        						.replaceAll("\n", "\\\\n")
-        						.replaceAll("\b", "\\\\b")
-        						.replaceAll("\t", "\\\\t")
-        						.replaceAll("\f", "\\\\f")
-        						.replaceAll("\r", "\\\\r")»");''' + "\n"
+                                .replaceAll("\"", "\\\\\"")
+                                .replaceAll("\n", "\\\\n")
+                                .replaceAll("\b", "\\\\b")
+                                .replaceAll("\t", "\\\\t")
+                                .replaceAll("\f", "\\\\f")
+                                .replaceAll("\r", "\\\\r")»");''' + "\n"
     }
 
     def String referenceText(ScriptExpressionReference scriptExpressionReference) {
@@ -288,32 +301,20 @@ class Script2JavaGenerator {
     }
 
     def dispatch String asPayload(NewStatementParameter parameter) {
-        val expressionText = parameter.expressionText()
-        '''
-            "«parameter.name»", «expressionText»
-        '''
+        '''"«parameter.name»", «parameter.expressionText»'''
     }
 
     def String asPayloadEntry(NewStatementParameter parameter) {
-        val expressionText = parameter.expressionText()
-        '''
-            hu.blackbelt.judo.dao.api.Payload.entry("«parameter.name»", «expressionText»)
-        '''
+        '''hu.blackbelt.judo.dao.api.Payload.entry("«parameter.name»", «parameter.expressionText»)'''
     }
 
     def dispatch String asPayload(NewCollection statement) {
         '''
-            new java.util.ArrayList<hu.blackbelt.judo.dao.api.Payload>(
-            «IF statement.elements.empty»
-
-            «ELSE»
-                java.util.Arrays.asList(
-                    «FOR element : statement.elements SEPARATOR ',' »
-                        «element.asPayload()»
-                    «ENDFOR»
-                )
-            «ENDIF»
-            )
+            new java.util.ArrayList<hu.blackbelt.judo.dao.api.Payload>(java.util.List.of(
+                «FOR element : statement.elements SEPARATOR ',' »
+                    «element.asPayload()»
+                «ENDFOR»
+            ))
         '''
     }
 
@@ -335,7 +336,7 @@ class Script2JavaGenerator {
                                 «ENDFOR»
                                 paramMap_«randomUuid».values().removeIf(java.util.Objects::isNull);
                                 return hu.blackbelt.judo.dao.api.Payload.asPayload(paramMap_«randomUuid»);
-                                }).get()
+                            }).get()
                         «ENDIF»
                         , null);
                         «IF !newStatement.parameters.empty»
@@ -347,7 +348,7 @@ class Script2JavaGenerator {
                         «ENDIF»
 
                         write();
-                        java.util.UUID uuid_«randomUuid» = (java.util.UUID) payload_«randomUuid».get(idProvider.getName());
+                        java.util.UUID uuid_«randomUuid» = payload_«randomUuid».getAs(java.util.UUID.class, idProvider.getName());
                         return createContainer(clazz_«randomUuid», payload_«randomUuid»);
                     } else {
                         hu.blackbelt.judo.dao.api.Payload payload_«randomUuid» =
@@ -367,7 +368,7 @@ class Script2JavaGenerator {
     }
 
     def newUuid() {
-        java.util.UUID.randomUUID.toString.replaceAll("-", "")
+        UUID.randomUUID.toString.replaceAll("-", "")
     }
 
     def dispatch String asPayload(NewStatement newStatement) {
@@ -391,9 +392,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(ImmutableCollection exp) {
-        '''
-            super.containersForAll("«exp.elementName.namespace»", "«exp.elementName.name»")
-        '''
+        '''super.containersForAll("«exp.elementName.namespace»", "«exp.elementName.name»")'''
     }
 
     def dispatch String expressionText(Expression expression) {
@@ -401,8 +400,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(ScriptOperationCall operationCall) {
-        val operationFqName = '''super.replaceSeparator(java.lang.String.format("%s::%s#%s", "«operationCall.namespace»", "«operationCall.name»",
-            "«operationCall.operationName»"))'''
+        val operationFqName = '''super.replaceSeparator(java.lang.String.format("%s::%s#%s", "«operationCall.namespace»", "«operationCall.name»", "«operationCall.operationName»"))'''
         val operationCallParam = operationCall.input
         val uuid = newUuid()
         val collection = operationCall instanceof BoundCollectionOperationCall ||
@@ -428,15 +426,13 @@ class Script2JavaGenerator {
                 «IF !collection»
                     container_«uuid» = createContainer(
                     asmUtils.getClassByFQName(super.getFqName("«operationCall.typeName.namespace»", "«operationCall.typeName.name»")).get(),
-                    (hu.blackbelt.judo.dao.api.Payload) result_«uuid».get("«operationCall.outputName»"));
+                    result_«uuid».getAsPayload("«operationCall.outputName»"));
                 «ELSE»
                     container_«uuid» = new java.util.ArrayList<>();
-                    for (java.lang.Object o_«uuid» : (java.util.Collection) result_«uuid».get("«operationCall.outputName»")) {
-                        hu.blackbelt.judo.dao.api.Payload p_«uuid» = (hu.blackbelt.judo.dao.api.Payload)o_«uuid»;
-                        hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = createContainer(
-                        asmUtils.getClassByFQName(super.getFqName("«operationCall.typeName.namespace»", "«operationCall.typeName.name»")).get(),
-                        p_«uuid»);
-                        container_«uuid».add(c_«uuid»);
+                    for (hu.blackbelt.judo.dao.api.Payload p_«uuid» : result_«uuid».getAsCollectionPayload("«operationCall.outputName»")) {
+                        container_«uuid».add(
+                            createContainer(asmUtils.getClassByFQName(super.getFqName("«operationCall.typeName.namespace»", "«operationCall.typeName.name»")).get(), p_«uuid»)
+                        );
                     }
                 «ENDIF»
             «ELSE»
@@ -446,7 +442,74 @@ class Script2JavaGenerator {
             return container_«uuid»;
             }).get()
         '''
+    }
 
+    def dispatch String expressionText(IntegerQueryCall queryCall) {
+        '''«primitiveQueryCall(typeof(BigInteger), queryCall)»'''
+    }
+
+    def dispatch String expressionText(DecimalQueryCall queryCall) {
+        '''«primitiveQueryCall(typeof(BigDecimal), queryCall)»'''
+    }
+
+    def dispatch String expressionText(LogicalQueryCall queryCall) {
+        '''«primitiveQueryCall(typeof(Boolean), queryCall)»'''
+    }
+
+    def dispatch String expressionText(StringQueryCall queryCall) {
+        '''«primitiveQueryCall(typeof(String), queryCall)»'''
+    }
+
+    def dispatch String expressionText(EnumerationQueryCall queryCall) {
+        '''«primitiveQueryCall(typeof(Integer), queryCall)»'''
+    }
+
+    def dispatch String expressionText(CustomTypedQueryCall queryCall) {
+        '''«primitiveQueryCall(typeof(String), queryCall)»'''
+    }
+
+    def dispatch String expressionText(TimeQueryCall queryCall) {
+        '''«primitiveQueryCall(typeof(LocalTime), queryCall)»'''
+    }
+
+    def dispatch String expressionText(DateQueryCall queryCall) {
+        '''«primitiveQueryCall(typeof(LocalDate), queryCall)»'''
+    }
+
+    def dispatch String expressionText(TimestampQueryCall queryCall) {
+        '''«primitiveQueryCall(typeof(OffsetDateTime), queryCall)»'''
+    }
+
+    def <T> String primitiveQueryCall(Class<T> clazz, PrimitiveQueryCall queryCall) {
+        val queryCallParam = queryCall.input
+        val inputType = '''super.getFqName("«queryCallParam.typeName.namespace»", "«queryCallParam.typeName.name»")'''
+        val uuid = newUuid()
+        '''
+            ((java.util.function.Supplier<«clazz.name»>) () -> {
+                hu.blackbelt.judo.dao.api.Payload payload_«uuid» = «queryCallParam.value.asPayload()»;
+                «IF queryCall.staticCall»
+                    return super.primitiveQueryCall(«clazz.name».class, super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
+                «ELSE»
+                    return super.primitiveQueryCall(«clazz.name».class, «queryCall.subject.expressionText», "«queryCall.queryName»", «inputType», payload_«uuid»);
+                «ENDIF»
+            }).get()
+        '''
+    }
+
+    def dispatch String expressionText(ComplexQueryCall queryCall) {
+        val queryCallParam = queryCall.input
+        val inputType = '''super.getFqName("«queryCallParam.typeName.namespace»", "«queryCallParam.typeName.name»")'''
+        val uuid = newUuid()
+        '''
+            ((java.util.function.Supplier<java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>>) () -> {
+                hu.blackbelt.judo.dao.api.Payload payload_«uuid» = «queryCallParam.value.asPayload()»;
+                «IF queryCall.staticCall»
+                    return super.complexQueryCall(super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), super.replaceSeparator("«queryCall.subject»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
+                «ELSE»
+                    return super.complexQueryCall(«queryCall.subject.expressionText», super.getFqName("«queryCall.typeName.namespace»", "«queryCall.typeName.name»"), "«queryCall.queryName»", «inputType», payload_«uuid»);
+                «ENDIF»
+            }).get()
+        '''
     }
 
     def dispatch String expressionText(ObjectSelectorExpression exp) {
@@ -502,7 +565,7 @@ class Script2JavaGenerator {
         }
     }
 
-    def String orderByList(java.util.List<OrderByItem> orderBys, String variableName) {
+    def String orderByList(List<OrderByItem> orderBys, String variableName) {
         var orderByList = newArrayList
         for (orderByItem : orderBys) {
             orderByList +=
@@ -588,11 +651,11 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(ObjectVariableReference expression) {
-        return "var_" + expression.variableName + ".value"
+        '''var_«expression.variableName».value'''
     }
 
     def dispatch String expressionText(CollectionVariableReference expression) {
-        return "var_" + expression.variableName + ".value"
+        '''var_«expression.variableName».value'''
     }
 
     def dispatch String asPayload(Expression expression) {
@@ -601,16 +664,15 @@ class Script2JavaGenerator {
 
     def dispatch String asPayload(CollectionVariableReference reference) {
         '''
-            new java.util.ArrayList(var_«reference.variable.name».value.stream().map(
-                    container ->
-            container.getPayload()
-            ).filter(p -> !p.isEmpty()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))
+            new java.util.ArrayList(var_«reference.variable.name».value.stream()
+                   .map(container -> container.getPayload())
+                   .filter(p -> !p.isEmpty())
+                   .collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))
         '''
     }
 
-    def dispatch asPayload(ObjectSelectorExpression exp) {
-        val t = exp.expressionText;
-        return  '''((java.util.function.Function<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container, hu.blackbelt.judo.dao.api.Payload>) (c) -> { return c == null ? null : c.getPayload(); }).apply(«t»)'''
+    def dispatch String asPayload(ObjectSelectorExpression exp) {
+        '''((java.util.function.Function<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container, hu.blackbelt.judo.dao.api.Payload>) (c) -> c == null ? null : c.getPayload()).apply(«exp.expressionText»)'''
     }
 
     def dispatch String asPayload(ScriptExpressionReference scriptExpression) {
@@ -618,35 +680,32 @@ class Script2JavaGenerator {
     }
 
     def dispatch String asPayload(ObjectExpression objectNavigation) {
-        val lookup = lookupObjectExpression(objectNavigation);
         val uuid = newUuid
         '''
             ((java.util.function.Supplier<hu.blackbelt.judo.dao.api.Payload>) () -> {
-                hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «lookup.asContainerSupplier»;
-                if (c_«uuid» == null) { return null; }
-                else { return c_«uuid».getPayload(); }
+                hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container c_«uuid» = «lookupObjectExpression(objectNavigation).asContainerSupplier»;
+                return c_«uuid» != null
+                        ? c_«uuid».getPayload()
+                        : null;
             }).get()
 
         '''
     }
 
+    def dispatch String asPayload(PrimitiveQueryCall queryCall) {
+        queryCall.expressionText
+    }
+
     def dispatch String asPayload(CollectionExpression collectionNavigation) {
-        val containerList = collectionNavigation.expressionText
-        '''
-            new java.util.ArrayList(«containerList».stream().map(container -> container.getPayload()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))
-        '''
+        '''new java.util.ArrayList(«collectionNavigation.expressionText».stream().map(container -> container.getPayload()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))'''
     }
 
     def dispatch String asPayload(ImmutableCollection collection) {
-        val containerList = collection.expressionText
-        '''
-            new java.util.ArrayList(«containerList».stream().map(container -> container.getPayload()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))
-        '''
+        '''new java.util.ArrayList(«collection.expressionText».stream().map(container -> container.getPayload()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))'''
     }
 
     def dispatch String asPayload(ScriptOperationCall operationCall) {
-        if (operationCall instanceof BoundCollectionOperationCall ||
-            operationCall instanceof UnboundCollectionOperationCall) {
+        if (operationCall instanceof BoundCollectionOperationCall || operationCall instanceof UnboundCollectionOperationCall) {
             '''new java.util.ArrayList(«operationCall.expressionText».stream().map(container -> container.getPayload()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new)))'''
         } else {
             '''«operationCall.expressionText».getPayload()'''
@@ -1106,7 +1165,7 @@ class Script2JavaGenerator {
         }
     }
 
-    def String wrapMeasured(String textToWrap, java.math.BigDecimal dividend, java.math.BigDecimal divisor,
+    def String wrapMeasured(String textToWrap, BigDecimal dividend, BigDecimal divisor,
         boolean toBase) {
         var textValue = textToWrap
         if (dividend !== null && !dividend.equals(divisor)) {
@@ -1203,13 +1262,13 @@ class Script2JavaGenerator {
             }
             StringAttribute: '''((java.lang.String)«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»"))'''
             StringConstant: '''"«expression.value
-            							   .replaceAll("\\\\", "\\\\\\\\")
-				        				   .replaceAll("\"", "\\\\\"")
-				        				   .replaceAll("\n", "\\\\n")
-				        				   .replaceAll("\b", "\\\\b")
-				        				   .replaceAll("\t", "\\\\t")
-				        				   .replaceAll("\f", "\\\\f")
-				        				   .replaceAll("\r", "\\\\r")»"'''
+                                           .replaceAll("\\\\", "\\\\\\\\")
+                                           .replaceAll("\"", "\\\\\"")
+                                           .replaceAll("\n", "\\\\n")
+                                           .replaceAll("\b", "\\\\b")
+                                           .replaceAll("\t", "\\\\t")
+                                           .replaceAll("\f", "\\\\f")
+                                           .replaceAll("\r", "\\\\r")»"'''
             StringSwitchExpression: '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
                     («switchCase.condition.expressionText») ?
@@ -1230,10 +1289,10 @@ class Script2JavaGenerator {
             AsString: '''
                 «IF expression.expression instanceof EnumerationExpression»
                     asmUtils.resolve("«expression.enumType.namespace».«expression.enumType.name»".replaceAll("::", "."))
-                        .filter(c -> c instanceof org.eclipse.emf.ecore.EEnum)
-                        .map(c -> ((org.eclipse.emf.ecore.EEnum) c).getEEnumLiteral(coerce(«expression.expression.expressionText», java.lang.Integer.class)))
-                        .map(l -> l.getLiteral())
-                        .orElse(null)
+                            .filter(c -> c instanceof org.eclipse.emf.ecore.EEnum)
+                            .map(c -> ((org.eclipse.emf.ecore.EEnum) c).getEEnumLiteral(coerce(«expression.expression.expressionText», java.lang.Integer.class)))
+                            .map(l -> l.getLiteral())
+                            .orElse(null)
                 «ELSE»
                     coerce(«expression.expression.expressionText», java.lang.String.class)
                 «ENDIF»
@@ -1265,6 +1324,13 @@ class Script2JavaGenerator {
             LiteralEnvironmentVariable: '''((java.lang.Integer)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
             default:
                 expression.generationError
+        }
+    }
+
+    def dispatch String expressionText(CustomExpression expression) {
+        switch (expression) {
+            CustomVariableReference: '''var_«expression.variableName».value'''
+            default: expression.generationError
         }
     }
 
@@ -1421,19 +1487,19 @@ class Script2JavaGenerator {
             «s.lookup»
             hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container «containerName» = null;
             if («s.name» != null) {
-            	org.eclipse.emf.ecore.EReference «refName» = «s.name».clazz.getEAllReferences().stream().filter(r -> java.util.Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
-            	if (!«s.name».immutable && isMapped(«s.name».clazz) && isMappedReference(«s.name».clazz, «refName».getName())) {
-                	java.util.List<hu.blackbelt.judo.dao.api.Payload> «payloadName»s = dao.getNavigationResultAt(«s.name».getId(), ref_«randomUuid»);
-                	if («payloadName»s.isEmpty()) {
-                		«containerName» = null;
-                	} else {
-                    	hu.blackbelt.judo.dao.api.Payload «payloadName» = «payloadName»s.get(0);
-                    	«containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
-                	}
-            	} else {
-                	hu.blackbelt.judo.dao.api.Payload «payloadName» = (hu.blackbelt.judo.dao.api.Payload)«s.name».containerPayloadGet("«exp.referenceName»");
-                	«containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
-            	}
+                org.eclipse.emf.ecore.EReference «refName» = «s.name».clazz.getEAllReferences().stream().filter(r -> java.util.Objects.equals(r.getName(), "«exp.referenceName»")).findAny().get();
+                if (!«s.name».immutable && isMapped(«s.name».clazz) && isMappedReference(«s.name».clazz, «refName».getName())) {
+                    java.util.List<hu.blackbelt.judo.dao.api.Payload> «payloadName»s = dao.getNavigationResultAt(«s.name».getId(), ref_«randomUuid»);
+                    if («payloadName»s.isEmpty()) {
+                        «containerName» = null;
+                    } else {
+                        hu.blackbelt.judo.dao.api.Payload «payloadName» = «payloadName»s.get(0);
+                        «containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
+                    }
+                } else {
+                    hu.blackbelt.judo.dao.api.Payload «payloadName» = (hu.blackbelt.judo.dao.api.Payload)«s.name».containerPayloadGet("«exp.referenceName»");
+                    «containerName» = createContainer(«refName».getEReferenceType(), «payloadName»);
+                }
             }
         '''
         return new ContainerLookup(result, containerName);
@@ -1546,8 +1612,8 @@ class Script2JavaGenerator {
             /* Remove existing container(s) from reference. */
             «refText.container.lookup»
             if (isMapped(«refText.container.name».clazz) && isMappedReference(«refText.container.name».clazz, «refText.ref».getName())) {
-            	dao.removeReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
-            	write();
+                dao.removeReferences(«refText.ref», «refText.container.name».getId(), «valueText»);
+                write();
             } else {
                 java.lang.Object payload_«uuid» = «asPayload(statement.value)»;
                 log.trace("Removing payload: " + payload_«uuid»);
@@ -1594,14 +1660,16 @@ class Script2JavaGenerator {
         if (assignable.expression instanceof CollectionExpression) {
             return '''«expressionText».stream().filter(java.util.Objects::nonNull).map(c -> c.getId()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new))'''
         } else {
-            return '''((java.util.function.Supplier<java.util.Collection<java.util.UUID>>) () -> {
+            return '''
+            ((java.util.function.Supplier<java.util.Collection<java.util.UUID>>) () -> {
                 hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container container = «expressionText»;
                 if (container == null) {
                     return java.util.Collections.emptyList();
                 } else {
                     return java.util.Collections.singleton(container.getId());
                 }
-            }).get()'''
+            }).get()
+            '''
         }
     }
 
@@ -1669,19 +1737,19 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateDeclaration(BooleanVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.Boolean> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.Boolean> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(StringVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.String> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.String> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(ObjectVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(CollectionVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.util.Collection<hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container>> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(TimestampVariable variable) {
@@ -1693,11 +1761,11 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateDeclaration(DateVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.time.LocalDate> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.time.LocalDate> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(EnumerationVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.Integer> var_«variable.name»= new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.lang.Integer> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
 }
