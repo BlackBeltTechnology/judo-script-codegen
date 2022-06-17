@@ -68,19 +68,18 @@
 
 		<maven.compiler.source>11</maven.compiler.source>
 		<maven.compiler.target>11</maven.compiler.target>
-		<tycho-version>2.6.0</tycho-version>
+		<tycho-version>2.7.3</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
         <epsilon-runtime-eclipse-version>1.4.0.20220616_120313_0d84d4a0_develop</epsilon-runtime-eclipse-version>
 
 		<!-- Xtend / Xcore -->
-		<emf-version>2.18.0</emf-version>
-		<xtext-version>2.22.0</xtext-version>
-		<slf4j-version>1.7.2</slf4j-version>
+		<xtext-version>2.27.0</xtext-version>
+		<slf4j-version>1.7.36</slf4j-version>
         <junit-version>5.6.2</junit-version>
+        <surefire-version>3.0.0-M5</surefire-version>
 
-		<!-- Pax exam dependencies -->
-		<log4j.configuration>log4j.properties</log4j.configuration>
+        <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
         <judo-epp-common-version>4.23.0.20220617_120427_1e370db3_develop</judo-epp-common-version>
         <judo-meta-asm-version>1.1.0.20220617_192358_f467dc3f_develop</judo-meta-asm-version>
@@ -119,6 +118,11 @@
 							<arch>x86_64</arch>
 						</environment>
 						<environment>
+							<os>linux</os>
+							<ws>gtk</ws>
+							<arch>aarch64</arch>
+						</environment>
+						<environment>
 							<os>win32</os>
 							<ws>win32</ws>
 							<arch>x86_64</arch>
@@ -127,6 +131,11 @@
 							<os>macosx</os>
 							<ws>cocoa</ws>
 							<arch>x86_64</arch>
+						</environment>
+						<environment>
+							<os>macosx</os>
+							<ws>cocoa</ws>
+							<arch>aarch64</arch>
 						</environment>
 					</environments>
 				</configuration>
@@ -205,11 +214,11 @@
                         <outputDirectory>${basedir}/xtend-gen</outputDirectory>
                         <testOutputDirectory>${basedir}/xtend-gen</testOutputDirectory>
                     </configuration>
-                    <dependencies>
+					<dependencies>
                         <dependency>
                             <groupId>org.eclipse.jdt</groupId>
                             <artifactId>org.eclipse.jdt.core</artifactId>
-                            <version>3.24.0</version>
+                            <version>3.28.0</version>
                         </dependency>
 
                         <dependency>
@@ -514,28 +523,98 @@
 					<artifactId>maven-gpg-plugin</artifactId>
 					<version>1.6</version>
 				</plugin>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-surefire-plugin</artifactId>
-					<version>3.0.0-M3</version>
-					<configuration>
-						<argLine>-Dfile.encoding=UTF-8</argLine>
-						<trimStackTrace>false</trimStackTrace>
-						<systemPropertyVariables>
-							<log4j.configuration>${log4j.configuration}</log4j.configuration>
-						</systemPropertyVariables>
-					</configuration>
-				</plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${surefire-version}</version>
+                    <configuration>
+                        <argLine>-Dfile.encoding=UTF-8</argLine>
+                        <trimStackTrace>false</trimStackTrace>
+                        <systemPropertyVariables>
+                            <logback.configurationFile>${logback-test-config}</logback.configurationFile>
+                        </systemPropertyVariables>
+                        <argLine>
+                            -Dfile.encoding=UTF-8
+                            --add-opens java.base/java.lang=ALL-UNNAMED
+                            --add-opens java.base/java.util=ALL-UNNAMED
+                            --add-opens java.base/java.time=ALL-UNNAMED
+                        </argLine>
+                        <trimStackTrace>false</trimStackTrace>
+                    </configuration>
+                </plugin>
 			</plugins>
 		</pluginManagement>
 	</build>
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
+				<groupId>fr.jmini.ecentral</groupId>
+				<artifactId>eclipse-platform-dependencies</artifactId>
+				<version>4.18</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>1.2.11</version>
+            </dependency>
+
+			<dependency>
 				<groupId>hu.blackbelt.judo.script</groupId>
 				<artifactId>hu.blackbelt.judo.script.codegen.generator</artifactId>
 				<version>${project.version}</version>
 			</dependency>
+
+			<dependency>
+				<groupId>hu.blackbelt.judo.meta</groupId>
+				<artifactId>hu.blackbelt.judo.meta.psm.model.northwind</artifactId>
+				<version>${judo-meta-psm-version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>hu.blackbelt.judo.meta</groupId>
+				<artifactId>hu.blackbelt.judo.meta.script.model.adapter.asm</artifactId>
+				<version>${judo-meta-script-version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>hu.blackbelt.judo.meta</groupId>
+				<artifactId>hu.blackbelt.judo.meta.expression.model.adapter.asm</artifactId>
+				<version>${judo-meta-expression-version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>hu.blackbelt.judo.meta</groupId>
+				<artifactId>hu.blackbelt.judo.meta.script.builder.jcl</artifactId>
+				<version>${judo-meta-script-version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>hu.blackbelt.judo.meta</groupId>
+				<artifactId>hu.blackbelt.judo.meta.script.builder.jcl.asm</artifactId>
+				<version>${judo-meta-script-version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>hu.blackbelt.judo.meta</groupId>
+				<artifactId>hu.blackbelt.judo.meta.asm.model</artifactId>
+				<version>${judo-meta-asm-version}</version>
+			</dependency>
+
+			<dependency>
+	            <groupId>hu.blackbelt.judo.meta</groupId>
+	            <artifactId>hu.blackbelt.judo.meta.script.model</artifactId>
+	            <version>${judo-meta-script-version}</version>
+	        </dependency>
+
+			<dependency>
+	            <groupId>hu.blackbelt.judo.meta</groupId>
+	            <artifactId>hu.blackbelt.judo.meta.expression.model</artifactId>
+	            <version>${judo-meta-expression-version}</version>
+	        </dependency>	  
+
             <dependency>
                 <groupId>org.eclipse.xtext</groupId>
                 <artifactId>org.eclipse.xtext.testing</artifactId>
@@ -555,6 +634,12 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+
+			<dependency>
+				<groupId>org.slf4j</groupId>
+				<artifactId>slf4j-api</artifactId>
+				<version>${slf4j-version}</version>
+			</dependency>
 
 		</dependencies>
 	</dependencyManagement>
@@ -576,16 +661,14 @@
 			<scope>test</scope>
 		</dependency>
 
-        <dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>slf4j-log4j12</artifactId>
-			<version>${slf4j-version}</version>
-			<scope>test</scope>
+		<dependency>
+			<groupId>ch.qos.logback</groupId>
+			<artifactId>logback-classic</artifactId>
 		</dependency>
+
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-api</artifactId>
-			<version>${slf4j-version}</version>
 		</dependency>
 
         <dependency>
@@ -766,5 +849,71 @@
 				</plugins>
 			</build>
 		</profile>
+        <profile>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+            <id>update-category-versions</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.google.code.maven-replacer-plugin</groupId>
+                        <artifactId>replacer</artifactId>
+                        <version>1.5.3</version>
+                        <executions>
+                            <execution>
+                                <phase>validate</phase>
+                                <goals>
+                                    <goal>replace</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <file>${project.basedir}/site/category.xml</file>
+                            <replacements>
+                            
+                                <!-- EPP Common -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-epp-common\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-epp-common-version}"</value>
+                                </replacement>
+
+                                <!-- Epsilon Runtime -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(epsilon-runtime-eclipse\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${epsilon-runtime-eclipse-version}"</value>
+                                </replacement>
+
+                                <!-- ASM -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-asm\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-asm-version}"</value>
+                                </replacement>
+
+                                <!-- PSM -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-psm\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-psm-version}"</value>
+                                </replacement>
+
+                                <!-- MEASURE -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-measure\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-measure-version}"</value>
+                                </replacement>
+
+                                <!-- Expression -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-expression\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-expression-version}"</value>
+                                </replacement>
+
+                            </replacements>
+                            <regex>true</regex>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 </project>

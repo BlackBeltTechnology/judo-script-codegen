@@ -33,87 +33,50 @@
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.psm.model.northwind</artifactId>
-			<version>${judo-meta-psm-version}</version>
-			<scope>test</scope>
 		</dependency>
 
 		<dependency>
 			<groupId>hu.blackbelt.judo.script</groupId>
 			<artifactId>hu.blackbelt.judo.script.codegen.generator</artifactId>
-			<scope>test</scope>
 		</dependency>
-
+		
 		<dependency>
 			<groupId>org.eclipse.xtext</groupId>
 			<artifactId>org.eclipse.xtext.testing</artifactId>
-			<scope>test</scope>
 		</dependency>
 
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.script.model.adapter.asm</artifactId>
-			<version>${judo-meta-script-version}</version>
-			<scope>test</scope>
 		</dependency>
 
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.expression.model.adapter.asm</artifactId>
-			<version>${judo-meta-expression-version}</version>
-			<scope>test</scope>
 		</dependency>
 
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.script.builder.jcl</artifactId>
-			<version>${judo-meta-script-version}</version>
-			<scope>test</scope>
 		</dependency>
 
 		<dependency>
 			<groupId>hu.blackbelt.judo.meta</groupId>
 			<artifactId>hu.blackbelt.judo.meta.script.builder.jcl.asm</artifactId>
-			<version>${judo-meta-script-version}</version>
-			<scope>test</scope>
 		</dependency>
 
-		<dependency>
-			<groupId>org.eclipse.jdt</groupId>
-			<artifactId>org.eclipse.jdt.core</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.jdt</groupId>
-			<artifactId>org.eclipse.jdt.launching</artifactId>
-			<version>3.10.0</version>
-		</dependency>
-		<dependency>
-			<groupId>org.eclipse.jdt</groupId>
-			<artifactId>org.eclipse.jdt.debug</artifactId>
-			<version>3.10.1</version>
-		</dependency>
-
-		<dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>slf4j-log4j12</artifactId>
-			<version>${slf4j-version}</version>
-			<scope>test</scope>
-		</dependency>
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-api</artifactId>
-			<version>${slf4j-version}</version>
-			<scope>test</scope>
 		</dependency>
 
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-api</artifactId>
-			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-engine</artifactId>
-			<scope>test</scope>
 		</dependency>
 	</dependencies>
 </project>

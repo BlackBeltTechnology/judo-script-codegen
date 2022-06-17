@@ -140,7 +140,7 @@ class JclGeneratorTest {
             opName).build();
         val script = scriptBuilder.createScript(body.toString, typeName, opName)
         val generatedText = generator.generate(script, binding);
-        logger.info(generatedText)        
+        logger.debug(generatedText)        
     }
 
     def void generate(CharSequence body) {
