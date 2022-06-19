@@ -82,11 +82,11 @@
         <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
         <judo-epp-common-version>4.23.0.20220617_120427_1e370db3_develop</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.0.20220617_192358_f467dc3f_develop</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.0.20220617_192409_b95a7f05_develop</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.1.20220617_192809_f942fc1b_develop</judo-meta-expression-version>
-        <judo-meta-script-version>1.0.1.20220617_193315_41811b45_develop</judo-meta-script-version>
-		<judo-meta-psm-version>1.1.0.20220617_192419_7c6cd643_develop</judo-meta-psm-version>
+        <judo-meta-asm-version>1.1.0.20220618_232613_0c08e3ef_develop</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.0.20220618_232641_47cbbd4b_develop</judo-meta-measure-version>
+        <judo-meta-expression-version>1.0.1.20220619_080709_a8a43869_develop</judo-meta-expression-version>
+        <judo-meta-script-version>1.0.1.20220619_081259_36d06585_develop</judo-meta-script-version>
+		<judo-meta-psm-version>1.1.0.20220618_232648_f4311fb9_develop</judo-meta-psm-version>
 
     </properties>
 
