@@ -79,12 +79,14 @@
         <junit-version>5.6.2</junit-version>
         <surefire-version>3.0.0-M5</surefire-version>
 
-        <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
+        <!--suppress UnresolvedMavenProperty -->
+		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
         <judo-epp-common-version>4.23.0.20220617_120427_1e370db3_develop</judo-epp-common-version>
         <judo-meta-asm-version>1.1.0.20220618_232613_0c08e3ef_develop</judo-meta-asm-version>
         <judo-meta-measure-version>1.0.0.20220618_232641_47cbbd4b_develop</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.1.20220619_080709_a8a43869_develop</judo-meta-expression-version>
+		<judo-meta-expression-version>1.0.1.20220619_080709_a8a43869_develop</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.1.20220627_161946_861bc5f5_feature_JNG_3791_SplitExpressionAdapters</judo-meta-expression-asm-version>
         <judo-meta-script-version>1.0.1.20220619_081259_36d06585_develop</judo-meta-script-version>
 		<judo-meta-psm-version>1.1.0.20220618_232648_f4311fb9_develop</judo-meta-psm-version>
 
