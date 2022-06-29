@@ -88,7 +88,7 @@
 		<judo-meta-expression-version>1.0.1.20220629_130101_a1e14717_develop</judo-meta-expression-version>
 		<judo-meta-expression-asm-version>1.0.1.20220629_130405_eee920bd_develop</judo-meta-expression-asm-version>
         <judo-meta-script-version>1.0.1.20220629_130645_529ed98c_develop</judo-meta-script-version>
-		<judo-meta-psm-version>1.1.0.20220629_125109_ffe75f69_develop</judo-meta-psm-version>
+		<judo-meta-psm-version>1.1.0.20220629_153745_5f8dd2bf_develop</judo-meta-psm-version>
 
     </properties>
 
