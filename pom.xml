@@ -71,7 +71,7 @@
 		<tycho-version>2.7.3</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
-        <epsilon-runtime-eclipse-version>1.4.0.20220629_124147_7f70e44e_develop</epsilon-runtime-eclipse-version>
+        <epsilon-runtime-eclipse-version>1.5.1</epsilon-runtime-eclipse-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.27.0</xtext-version>
@@ -82,13 +82,13 @@
         <!--suppress UnresolvedMavenProperty -->
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
-        <judo-epp-common-version>4.23.0.20220617_120427_1e370db3_develop</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.0.20220901_121048_5b18a69d_develop</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.0.20220901_121041_607ea7b1_develop</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.1.20220902_155839_54554c59_develop</judo-meta-expression-version>
-		<judo-meta-expression-asm-version>1.0.1.20220902_160206_1b992c7a_develop</judo-meta-expression-asm-version>
+        <judo-epp-common-version>4.23.1</judo-epp-common-version>
+        <judo-meta-asm-version>1.1.1</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.0</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.1</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.1</judo-meta-expression-asm-version>
         <judo-meta-script-version>1.0.1.20220904_231455_8e9253c3_develop</judo-meta-script-version>
-		<judo-meta-psm-version>1.1.0.20220901_121101_7fe3d5e1_develop</judo-meta-psm-version>
+		<judo-meta-psm-version>1.2.1</judo-meta-psm-version>
 
     </properties>
 
@@ -184,7 +184,30 @@
 				</executions>
 			</plugin>
 
-        </plugins>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<configuration>
+					<propertyName>jacoco.agent</propertyName>
+				</configuration>
+				<executions>
+					<execution>
+						<id>jacoco-initialize</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>jacoco-report</id>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+		</plugins>
 
 		<pluginManagement>
 			<plugins>
