@@ -71,7 +71,7 @@
 		<tycho-version>2.7.3</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
-        <epsilon-runtime-eclipse-version>1.4.0.20220629_124147_7f70e44e_develop</epsilon-runtime-eclipse-version>
+        <epsilon-runtime-eclipse-version>1.5.1.20220923_132948_d0d669bc_develop</epsilon-runtime-eclipse-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.27.0</xtext-version>
@@ -82,13 +82,13 @@
         <!--suppress UnresolvedMavenProperty -->
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
-        <judo-epp-common-version>4.23.0.20220617_120427_1e370db3_develop</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.0.20220901_121048_5b18a69d_develop</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.0.20220901_121041_607ea7b1_develop</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.2.20220927_193829_dde3fbf4_develop</judo-meta-expression-version>
-		<judo-meta-expression-asm-version>1.0.2.20220927_202345_3d5d26ef_develop</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20220927_210409_e918e58f_develop</judo-meta-script-version>
-		<judo-meta-psm-version>1.1.0.20220901_121101_7fe3d5e1_develop</judo-meta-psm-version>
+        <judo-epp-common-version>4.23.2.20220923_134801_d39d5940_develop</judo-epp-common-version>
+        <judo-meta-asm-version>1.1.2.20220921_230227_7d158c9b_develop</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.1.20220921_224938_dbd1c8fa_develop</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.2.20221004_230224_8b7145c4_develop</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.2.20221004_230559_f2239b5a_develop</judo-meta-expression-asm-version>
+        <judo-meta-script-version>1.0.2.20221004_230817_e0bee13f_feature_JNG_3834_TestCI</judo-meta-script-version>
+		<judo-meta-psm-version>1.2.2.20221004_210100_3e5b00d0_feature_JNG_3834_TestCI</judo-meta-psm-version>
 
     </properties>
 
