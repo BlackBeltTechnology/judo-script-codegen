@@ -16,15 +16,15 @@
       <unit id="hu.blackbelt.epsilon.runtime.feature.feature.group" version="0.0.0"/>
     </location>
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression/1.0.2.20221005_124208_4caf2979_feature_JNG_3795_Support_capitalize_on_strings"/>
+      <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression/1.0.2.20221005_135846_bc0821eb_develop"/>
       <unit id="hu.blackbelt.judo.meta.expression.feature.feature.group" version="0.0.0"/>
     </location>
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression-asm/1.0.2.20221005_124535_68f571da_feature_JNG_3795_Support_capitalize_on_strings"/>
+      <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression-asm/1.0.2.20221005_140218_67fdfc1c_develop"/>
       <unit id="hu.blackbelt.judo.meta.expression.adapter.asm.feature.feature.group" version="0.0.0"/>
     </location>
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.2.20221005_125316_92310580_feature_JNG_3795_Support_capitalize_on_strings"/>
+      <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.2.20221005_140513_b0deb561_develop"/>
       <unit id="hu.blackbelt.judo.meta.script.feature.feature.group" version="0.0.0"/>
     </location>    
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
