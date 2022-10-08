@@ -73,7 +73,6 @@ import hu.blackbelt.judo.meta.expression.numeric.IntegerOppositeExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerSwitchExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerVariableReference
 import hu.blackbelt.judo.meta.expression.numeric.Length
-import hu.blackbelt.judo.meta.expression.numeric.RoundExpression
 import hu.blackbelt.judo.meta.expression.object.ObjectNavigationExpression
 import hu.blackbelt.judo.meta.expression.object.ObjectSelectorExpression
 import hu.blackbelt.judo.meta.expression.object.ObjectVariableReference
@@ -183,6 +182,7 @@ import java.util.UUID
 import org.slf4j.LoggerFactory
 
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.safeName
+import hu.blackbelt.judo.meta.expression.numeric.IntegerRoundExpression
 
 class Script2JavaGenerator {
 
@@ -1236,7 +1236,7 @@ class Script2JavaGenerator {
             Length:
                 '''java.math.BigInteger.valueOf(left.length())'''.wrapUndefined(expression.expression.expressionText,
                     "java.math.BigInteger", "java.lang.String")
-            RoundExpression:
+            IntegerRoundExpression:
                 '''(left).setScale(0, java.math.RoundingMode.HALF_UP).toBigInteger()'''.wrapUndefined(
                     expression.expression.expressionText, "java.math.BigInteger", "java.math.BigDecimal")
             IntegerEnvironmentVariable: '''((java.math.BigInteger)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
