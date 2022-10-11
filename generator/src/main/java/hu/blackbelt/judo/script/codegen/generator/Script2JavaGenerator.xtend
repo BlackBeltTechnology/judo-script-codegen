@@ -56,9 +56,7 @@ import hu.blackbelt.judo.meta.expression.logical.ObjectComparison
 import hu.blackbelt.judo.meta.expression.logical.StringComparison
 import hu.blackbelt.judo.meta.expression.logical.TimeComparison
 import hu.blackbelt.judo.meta.expression.logical.TimestampComparison
-import hu.blackbelt.judo.meta.expression.logical.UndefinedAttributeComparison
-import hu.blackbelt.judo.meta.expression.logical.UndefinedEnvironmentVariableComparison
-import hu.blackbelt.judo.meta.expression.logical.UndefinedNavigationComparison
+import hu.blackbelt.judo.meta.expression.logical.UndefinedComparison
 import hu.blackbelt.judo.meta.expression.numeric.CountExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalAggregatedExpression
 import hu.blackbelt.judo.meta.expression.numeric.DecimalArithmeticExpression
@@ -70,6 +68,7 @@ import hu.blackbelt.judo.meta.expression.numeric.IntegerAggregatedExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerArithmeticExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerAttribute
 import hu.blackbelt.judo.meta.expression.numeric.IntegerOppositeExpression
+import hu.blackbelt.judo.meta.expression.numeric.IntegerRoundExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerSwitchExpression
 import hu.blackbelt.judo.meta.expression.numeric.IntegerVariableReference
 import hu.blackbelt.judo.meta.expression.numeric.Length
@@ -114,6 +113,7 @@ import hu.blackbelt.judo.meta.expression.variable.DateVariable
 import hu.blackbelt.judo.meta.expression.variable.DecimalEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.DecimalVariable
 import hu.blackbelt.judo.meta.expression.variable.EnumerationVariable
+import hu.blackbelt.judo.meta.expression.variable.EnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.IntegerEnvironmentVariable
 import hu.blackbelt.judo.meta.expression.variable.IntegerVariable
 import hu.blackbelt.judo.meta.expression.variable.LiteralEnvironmentVariable
@@ -182,7 +182,6 @@ import java.util.UUID
 import org.slf4j.LoggerFactory
 
 import static hu.blackbelt.judo.meta.asm.runtime.AsmUtils.safeName
-import hu.blackbelt.judo.meta.expression.numeric.IntegerRoundExpression
 
 class Script2JavaGenerator {
 
@@ -1078,20 +1077,26 @@ class Script2JavaGenerator {
                             "java.time.LocalTime", "java.time.LocalTime")
                 }
             }
-            UndefinedAttributeComparison: {
-                '''java.util.Objects.isNull(«exp.attributeSelector.objectExpression.expressionText».containerPayloadGet("«exp.attributeSelector.attributeName»"))'''
-            }
-            UndefinedEnvironmentVariableComparison: {
-                '''java.util.Objects.isNull(functionRunner.getVariable("«exp.environmentVariable.typeName.namespace»", "«exp.environmentVariable.typeName.name»","«exp.environmentVariable.category»", «exp.environmentVariable.variableName.expressionText»))'''
-            }
-            UndefinedNavigationComparison: {
-                val lookup = exp.objectNavigationExpression.lookupObjectExpression
-                '''
-                    ((java.util.function.Supplier<java.lang.Boolean>) () -> {
-                        «lookup.lookup»
-                        return java.util.Objects.isNull(«lookup.name»);
-                    }).get()
-                '''
+            
+            UndefinedComparison: {
+            	if (exp.expression instanceof AttributeSelector) {
+            		val attributeSelector = exp.expression as AttributeSelector;
+            		'''java.util.Objects.isNull(«attributeSelector.objectExpression.expressionText».containerPayloadGet("«attributeSelector.attributeName»"))'''
+            	} else if (exp.expression instanceof EnvironmentVariable) {
+            		val environmentVariable = exp.expression as EnvironmentVariable;
+            		'''java.util.Objects.isNull(functionRunner.getVariable("«environmentVariable.typeName.namespace»", "«environmentVariable.typeName.name»","«environmentVariable.category»", «environmentVariable.variableName.expressionText»))'''
+            	} else if (exp.expression instanceof ObjectExpression) {
+            		val objectNavigationExpression = exp.expression as ObjectExpression;
+            		val lookup = objectNavigationExpression.lookupObjectExpression;
+	                '''
+	                    ((java.util.function.Supplier<java.lang.Boolean>) () -> {
+	                        «lookup.lookup»
+	                        return java.util.Objects.isNull(«lookup.name»);
+	                    }).get()
+	                '''
+            	} else {
+            	    throw new IllegalArgumentException("Undefined comparison is not supported on: " + exp.expression.class.simpleName);
+            	}
             }
             default:
                 generationError(exp)
@@ -1120,6 +1125,7 @@ class Script2JavaGenerator {
                     case SUBSTRACT: 'subtract'
                     case MULTIPLY: 'multiply'
                     case DIVIDE: 'divide'
+					default: throw new IllegalArgumentException(expression.operator + " is not supported on " + DecimalArithmeticExpression.simpleName)
                 }
                 '''new java.math.BigDecimal(java.lang.String.valueOf(left)).«operandText»(new java.math.BigDecimal(java.lang.String.valueOf(right))«IF 'divide'.equals(operandText)»«divisionParameters»«ENDIF»)'''.
                     wrapUndefined(expression.left.expressionText, expression.right.expressionText, "java.math.BigDecimal", "java.lang.Object", "java.lang.Object")

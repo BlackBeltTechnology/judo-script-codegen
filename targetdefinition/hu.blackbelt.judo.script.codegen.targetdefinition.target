@@ -16,15 +16,15 @@
       <unit id="hu.blackbelt.epsilon.runtime.feature.feature.group" version="0.0.0"/>
     </location>
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression/1.0.2.20221008_184449_a2de3625_JNG_4140_Extend_JSL_JQL_functions"/>
+      <repository location="file:/Users/bence/Projects/judo-ng/models/judo-meta-expression/site/target/repository"/>
       <unit id="hu.blackbelt.judo.meta.expression.feature.feature.group" version="0.0.0"/>
     </location>
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression-asm/1.0.2.20221008_190913_21d0ff29_JNG_4140_Extend_JSL_JQL_functions"/>
+      <repository location="file:/Users/bence/Projects/judo-ng/models/judo-meta-expression-asm/site/target/repository"/>
       <unit id="hu.blackbelt.judo.meta.expression.adapter.asm.feature.feature.group" version="0.0.0"/>
     </location>
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <repository location="https://nexus.judo.technology/repository/p2/judo-meta-script/1.0.2.20221008_191208_e483f009_JNG_4140_Extend_JSL_JQL_functions"/>
+      <repository location="file:/Users/bence/Projects/judo-ng/models/judo-meta-script/site/target/repository"/>
       <unit id="hu.blackbelt.judo.meta.script.feature.feature.group" version="0.0.0"/>
     </location>    
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
