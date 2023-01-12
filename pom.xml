@@ -19,6 +19,7 @@
 
 	<scm>
 		<connection>scm:git:git@github.com:${project-repositoryId}.git</connection>
+		<!--suppress UnresolvedMavenProperty -->
 		<developerConnection>scm:git:ssh://${git.username}@github.com:${project-repositoryId}.git
         </developerConnection>
 		<url>http://github.com/${project-repositoryId}</url>
@@ -51,6 +52,55 @@
         </developer>
     </developers>
 
+	<repositories>
+		<repository>
+			<id>judo-meta-asm</id>
+			<url>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.asm.site:${judo-meta-asm-version}:zip</url>
+			<layout>p2</layout>
+		</repository>
+
+		<repository>
+			<id>epsilon-runtime-eclipse</id>
+			<url>mvn:hu.blackbelt.epsilon:hu.blackbelt.epsilon.runtime.site:${epsilon-runtime-eclipse-version}:zip</url>
+			<layout>p2</layout>
+		</repository>
+
+		<repository>
+			<id>judo-meta-psm</id>
+			<url>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.psm.site:${judo-meta-psm-version}:zip</url>
+			<layout>p2</layout>
+		</repository>
+
+		<repository>
+			<id>judo-meta-expression</id>
+			<url>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.expression.site:${judo-meta-expression-version}:zip</url>
+			<layout>p2</layout>
+		</repository>
+
+		<repository>
+			<id>judo-meta-expression-asm</id>
+			<url>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.expression.asm.site:${judo-meta-expression-asm-version}:zip</url>
+			<layout>p2</layout>
+		</repository>
+
+		<repository>
+			<id>judo-meta-script</id>
+			<url>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.script.site:${judo-meta-script-version}:zip</url>
+			<layout>p2</layout>
+		</repository>
+
+		<repository>
+			<id>judo-meta-measure</id>
+			<url>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.measure.site:${judo-meta-measure-version}:zip</url>
+			<layout>p2</layout>
+		</repository>
+
+		<repository>
+			<id>judo-epp-commons</id>
+			<url>mvn:hu.blackbelt.judo.eclipse.epp:hu.blackbelt.judo.eclipse.epp.package.common.site:${judo-epp-common-version}:zip</url>
+			<layout>p2</layout>
+		</repository>
+	</repositories>
 	<properties>
 	    <revision>1.1.0-SNAPSHOT</revision>
         <project-shortname>judo-script-codegen</project-shortname>
@@ -82,7 +132,7 @@
         <!--suppress UnresolvedMavenProperty -->
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
-        <judo-epp-common-version>4.23.1</judo-epp-common-version>
+        <judo-epp-common-version>4.26.0.20230110_101424_5c3a7fd3_feature_JNG_4204_Java17</judo-epp-common-version>
         <judo-meta-asm-version>1.1.4.20230104_101021_1f09f02d_develop</judo-meta-asm-version>
         <judo-meta-measure-version>1.0.2.20230104_101002_4eea168c_develop</judo-meta-measure-version>
 		<judo-meta-expression-version>1.0.5.20230104_101301_ff3ea10c_develop</judo-meta-expression-version>
@@ -105,42 +155,6 @@
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>target-platform-configuration</artifactId>
 				<version>${tycho-version}</version>
-				<configuration>
-                    <target>
-                        <artifact>
-                            <groupId>hu.blackbelt.judo.script</groupId>
-                            <artifactId>hu.blackbelt.judo.script.codegen.targetdefinition</artifactId>
-                            <version>${project.version}</version>
-                        </artifact>
-                    </target>
-					<environments>
-						<environment>
-							<os>linux</os>
-							<ws>gtk</ws>
-							<arch>x86_64</arch>
-						</environment>
-						<environment>
-							<os>linux</os>
-							<ws>gtk</ws>
-							<arch>aarch64</arch>
-						</environment>
-						<environment>
-							<os>win32</os>
-							<ws>win32</ws>
-							<arch>x86_64</arch>
-						</environment>
-						<environment>
-							<os>macosx</os>
-							<ws>cocoa</ws>
-							<arch>x86_64</arch>
-						</environment>
-						<environment>
-							<os>macosx</os>
-							<ws>cocoa</ws>
-							<arch>aarch64</arch>
-						</environment>
-					</environments>
-				</configuration>
 			</plugin>
 
 			<plugin>
@@ -717,7 +731,6 @@
             </activation>
             <modules>
                 <module>generator</module>
-                <module>targetdefinition</module>
                 <module>feature</module>
                 <module>site</module>
                 <module>generator-test</module>
@@ -823,99 +836,5 @@
 				</repository>
 			</distributionManagement>
 		</profile>
-
-		<profile>
-			<id>release-p2-judong</id>
-			<build>
-				<plugins>
-					<plugin>
-						<groupId>org.codehaus.mojo</groupId>
-						<artifactId>wagon-maven-plugin</artifactId>
-						<executions>
-							<execution>
-								<id>upload-repository</id>
-								<phase>deploy</phase>
-								<goals>
-									<goal>upload</goal>
-								</goals>
-								<configuration>
-									<serverId>judong-nexus-distribution</serverId>
-									<fromDir>${basedir}/site/target/repository</fromDir>
-									<includes>*/**</includes>
-									<url>dav:https://nexus.judo.technology/repository/p2-judong/</url>
-									<toDir>${project-shortname}/${project.version}</toDir>
-								</configuration>
-							</execution>
-						</executions>
-					</plugin>
-				</plugins>
-			</build>
-		</profile>
-        <profile>
-            <activation>
-                <activeByDefault>false</activeByDefault>
-            </activation>
-            <id>update-category-versions</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>com.google.code.maven-replacer-plugin</groupId>
-                        <artifactId>replacer</artifactId>
-                        <version>1.5.3</version>
-                        <executions>
-                            <execution>
-                                <phase>validate</phase>
-                                <goals>
-                                    <goal>replace</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                        <configuration>
-                            <file>${project.basedir}/site/category.xml</file>
-                            <replacements>
-                            
-                                <!-- EPP Common -->
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(judo-epp-common\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${judo-epp-common-version}"</value>
-                                </replacement>
-
-                                <!-- Epsilon Runtime -->
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(epsilon-runtime-eclipse\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${epsilon-runtime-eclipse-version}"</value>
-                                </replacement>
-
-                                <!-- ASM -->
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-asm\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${judo-meta-asm-version}"</value>
-                                </replacement>
-
-                                <!-- PSM -->
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-psm\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${judo-meta-psm-version}"</value>
-                                </replacement>
-
-                                <!-- MEASURE -->
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-measure\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${judo-meta-measure-version}"</value>
-                                </replacement>
-
-                                <!-- Expression -->
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-expression\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${judo-meta-expression-version}"</value>
-                                </replacement>
-
-                            </replacements>
-                            <regex>true</regex>
-                        </configuration>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
     </profiles>
 </project>
