@@ -121,7 +121,7 @@
 		<tycho-version>2.7.3</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
-        <epsilon-runtime-eclipse-version>1.5.4.20230104_100116_1be597ba_develop</epsilon-runtime-eclipse-version>
+        <epsilon-runtime-eclipse-version>1.5.4.20230113_003321_afd2fef0_develop</epsilon-runtime-eclipse-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.27.0</xtext-version>
@@ -132,13 +132,13 @@
         <!--suppress UnresolvedMavenProperty -->
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
-        <judo-epp-common-version>4.26.0.20230110_101424_5c3a7fd3_feature_JNG_4204_Java17</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.4.20230104_101021_1f09f02d_develop</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.2.20230104_101002_4eea168c_develop</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20230104_101301_ff3ea10c_develop</judo-meta-expression-version>
-		<judo-meta-expression-asm-version>1.0.5.20230104_101722_3bac5cc6_develop</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20230104_103634_dc1b56b4_develop</judo-meta-script-version>
-		<judo-meta-psm-version>1.2.4.20230104_101110_84fa8111_develop</judo-meta-psm-version>
+        <judo-epp-common-version>4.26.0.20230112_142558_abc6093e_develop</judo-epp-common-version>
+        <judo-meta-asm-version>1.1.4.20230115_193303_85d42399_develop</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.2.20230115_193227_384fc999_develop</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20230115_193835_1fc051de_develop</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.5.20230115_194151_730654d5_develop</judo-meta-expression-asm-version>
+        <judo-meta-script-version>1.0.2.20230115_194420_018803c5_develop</judo-meta-script-version>
+		<judo-meta-psm-version>1.2.4.20230115_193253_58b91836_develop</judo-meta-psm-version>
 
     </properties>
 
