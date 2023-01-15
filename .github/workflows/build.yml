@@ -103,27 +103,10 @@ jobs:
           -Dtycho.mode=maven \
           versions:set
 
-      - name: Update target definition
-        run: |-
-          ./mvnw -B -Dstyle.color=always \
-          -Dtycho.mode=maven  \
-          -P update-target-versions \
-          -f ./targetdefinition/pom.xml \
-          install
-
-      - name: Update category
-        run: |-
-          ./mvnw -B -Dstyle.color=always \
-          -Dtycho.mode=maven \
-          -DskipModules \
-          -P update-category-versions \
-          validate
-
       - name: Set tycho version
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Dtycho.mode=maven  \
-          -P update-category-versions \
           tycho-versions:update-eclipse-metadata
 
       - name: Build with Maven
