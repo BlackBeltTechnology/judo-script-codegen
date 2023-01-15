@@ -9,8 +9,7 @@
 		<artifactId>hu.blackbelt.judo.script.codegen</artifactId>
 	    <version>${revision}</version>
 	</parent>
-	<artifactId>hu.blackbelt.judo.script.codegen.generator.test
-	</artifactId>
+	<artifactId>hu.blackbelt.judo.script.codegen.generator.test</artifactId>
 
 	<name>Judo :: Script :: Codegen :: Generator :: Test</name>
 	<description>Judo Script Codegen Generator Test</description>
@@ -78,13 +77,5 @@
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-engine</artifactId>
 		</dependency>
-
-        <dependency>
-            <groupId>org.antlr</groupId>
-            <artifactId>antlr-runtime</artifactId>
-            <version>3.2</version>
-            <scope>compile</scope>
-        </dependency>
-
 	</dependencies>
 </project>
