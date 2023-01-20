@@ -94,9 +94,9 @@
 			<artifactId>hu.blackbelt.judo.meta.script.model</artifactId>
 		</dependency>
 		<dependency>
-	            <groupId>hu.blackbelt.judo.meta</groupId>
-	            <artifactId>hu.blackbelt.judo.meta.expression.model</artifactId>
-	        </dependency>	        
+			<groupId>hu.blackbelt.judo.meta</groupId>
+			<artifactId>hu.blackbelt.judo.meta.expression.model</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>com.google.inject</groupId>
 			<artifactId>guice</artifactId>
@@ -115,6 +115,6 @@
 			<artifactId>antlr-runtime</artifactId>
 			<version>3.1.2</version>
 		</dependency>
-
+		
 	</dependencies>
 </project>
