@@ -133,12 +133,12 @@
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
         <judo-epp-common-version>4.26.0.20230112_142558_abc6093e_develop</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.4.20230224_005051_9e26dc01_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.2.20230224_005004_f1433f2a_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20230224_012518_d8634027_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-expression-version>
-		<judo-meta-expression-asm-version>1.0.5.20230224_021018_4b26b063_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20230224_021319_ce796a5a_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-script-version>
-		<judo-meta-psm-version>1.3.0.20230224_005034_464a1dc3_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-psm-version>
+        <judo-meta-asm-version>1.1.4.20230224_162040_b3edd881_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.2.20230224_161953_e6e85088_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20230224_162615_2c897271_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.5.20230224_162917_50d124be_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-expression-asm-version>
+        <judo-meta-script-version>1.0.2.20230224_163128_9254e627_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-script-version>
+		<judo-meta-psm-version>1.3.0.20230224_162013_e6aa26fe_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-psm-version>
 
     </properties>
 
