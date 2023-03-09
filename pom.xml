@@ -141,12 +141,12 @@
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
         <judo-epp-common-version>4.26.0.20230228_152153_034ddbe7_develop</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.4.20230301_041300_52553682_develop</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.2.20230301_041300_fd454131_develop</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20230308_220602_28d80377_feature_JNG_3902_Fix_timestamp_asstring</judo-meta-expression-version>
-		<judo-meta-expression-asm-version>1.0.5.20230308_222359_353faafa_feature_JNG_3902_Fix_timestamp_asstring</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20230308_222630_0d396666_feature_JNG_3902_Fix_timestamp_asstring</judo-meta-script-version>
-		<judo-meta-psm-version>1.3.0.20230301_040927_3c4bfc65_develop</judo-meta-psm-version>
+        <judo-meta-asm-version>1.1.4.20230309_101715_61a4b6a1_develop</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.2.20230309_102454_5d1684ae_develop</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20230309_134713_4b0d6928_feature_JNG_3902_Fix_timestamp_asstring</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.5.20230309_135023_e0c293d5_feature_JNG_3902_Fix_timestamp_asstring</judo-meta-expression-asm-version>
+        <judo-meta-script-version>1.0.2.20230309_135231_f4268da6_feature_JNG_3902_Fix_timestamp_asstring</judo-meta-script-version>
+		<judo-meta-psm-version>1.3.0.20230309_102518_c5935cc9_develop</judo-meta-psm-version>
 
     </properties>
 
