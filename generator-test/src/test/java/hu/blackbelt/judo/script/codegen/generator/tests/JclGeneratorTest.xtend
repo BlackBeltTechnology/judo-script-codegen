@@ -38,7 +38,7 @@ class JclGeneratorTest {
         val stringType = newEDataTypeBuilder().withName("String").withInstanceClassName("java.lang.String").build();
         val doubleType = newEDataTypeBuilder().withName("Double").withInstanceClassName("java.lang.Double").build();
         val integerType = newEDataTypeBuilder().withName("Integer").withInstanceClassName("java.lang.Integer").build();         
-        val timestamp = newEDataTypeBuilder().withName("Timestamp").withInstanceClassName("java.time.OffsetDateTime").build();
+        val timestamp = newEDataTypeBuilder().withName("Timestamp").withInstanceClassName("java.time.LocalDateTime").build();
         val time = newEDataTypeBuilder().withName("Time").withInstanceClassName("java.time.LocalTime").build();
         val dateType = newEDataTypeBuilder().withName("Date").withInstanceClassName("java.time.LocalDate").build();
         val booleanType = newEDataTypeBuilder().withName("Boolean").withInstanceClassName("java.lang.Boolean").build(); 

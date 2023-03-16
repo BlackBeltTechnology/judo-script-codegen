@@ -175,7 +175,7 @@ import java.math.BigDecimal
 import java.math.BigInteger
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.OffsetDateTime
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.List
 import java.util.UUID
@@ -476,7 +476,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String expressionText(TimestampQueryCall queryCall) {
-        '''«primitiveQueryCall(typeof(OffsetDateTime), queryCall)»'''
+        '''«primitiveQueryCall(typeof(LocalDateTime), queryCall)»'''
     }
 
     def <T> String primitiveQueryCall(Class<T> clazz, PrimitiveQueryCall queryCall) {
@@ -717,10 +717,10 @@ class Script2JavaGenerator {
                 var durationInBaseUnits = expression.duration.expressionText // e.g. 1 minute
                 // in case of minutes, dividend is 60
                 var durationInSeconds = '''«durationInBaseUnits».multiply(new java.math.BigDecimal("«expression.secondDividend.toString»")).divide(new java.math.BigDecimal("«expression.secondDivisor.toString»")«divisionParameters»)'''
-                var offsetDateTime = expression.timestamp.expressionText
+                var localDateTime = expression.timestamp.expressionText
                 switch (expression.operator) {
-                    case ADD: '''(«offsetDateTime»).plus(«durationInSeconds».longValue(), java.time.temporal.ChronoUnit.SECONDS)'''
-                    case SUBSTRACT: '''(«offsetDateTime»).minus(«durationInSeconds».longValue(), java.time.temporal.ChronoUnit.SECONDS)'''
+                    case ADD: '''(«localDateTime»).plus(«durationInSeconds».longValue(), java.time.temporal.ChronoUnit.SECONDS)'''
+                    case SUBSTRACT: '''(«localDateTime»).minus(«durationInSeconds».longValue(), java.time.temporal.ChronoUnit.SECONDS)'''
                 }
             }
             TimestampAggregatedExpression : {
@@ -735,9 +735,9 @@ class Script2JavaGenerator {
             TimestampAttribute: {
                 '''(left)'''.
                     wrapUndefined('''«objectAttributePayload(expression.objectExpression, expression.attributeName)».get("«expression.attributeName»")''',
-                        "java.time.OffsetDateTime", "java.time.OffsetDateTime")
+                        "java.time.LocalDateTime", "java.time.LocalDateTime")
             }
-            TimestampConstant: '''java.time.OffsetDateTime.parse("«expression.value.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)»")'''
+            TimestampConstant: '''java.time.LocalDateTime.parse("«expression.value.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)»")'''
             TimestampSwitchExpression: {
                 '''(
                 «FOR switchCase : expression.cases SEPARATOR ':'»
@@ -752,7 +752,7 @@ class Script2JavaGenerator {
                 "var_" + expression.variableName + ".value"
             }
             TimestampEnvironmentVariable:
-                '''((java.time.OffsetDateTime)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
+                '''((java.time.LocalDateTime)functionRunner.getVariable("«expression.typeName.namespace»", "«expression.typeName.name»","«expression.category»", «expression.variableName.expressionText»))'''
 
             default:
                 generationError(expression)
@@ -1035,22 +1035,22 @@ class Script2JavaGenerator {
                 switch (exp.operator) {
                     case EQUAL:
                         '''left.compareTo(right) == 0'''.wrapUndefined(left, right, "java.lang.Boolean",
-                            "java.time.OffsetDateTime", "java.time.OffsetDateTime")
+                            "java.time.LocalDateTime", "java.time.LocalDateTime")
                     case GREATER_OR_EQUAL:
                         '''left.compareTo(right) >= 0'''.wrapUndefined(left, right, "java.lang.Boolean",
-                            "java.time.OffsetDateTime", "java.time.OffsetDateTime")
+                            "java.time.LocalDateTime", "java.time.LocalDateTime")
                     case GREATER_THAN:
                         '''left.compareTo(right) > 0'''.wrapUndefined(left, right, "java.lang.Boolean",
-                            "java.time.OffsetDateTime", "java.time.OffsetDateTime")
+                            "java.time.LocalDateTime", "java.time.LocalDateTime")
                     case LESS_OR_EQUAL:
                         '''left.compareTo(right) <= 0'''.wrapUndefined(left, right, "java.lang.Boolean",
-                            "java.time.OffsetDateTime", "java.time.OffsetDateTime")
+                            "java.time.LocalDateTime", "java.time.LocalDateTime")
                     case LESS_THAN:
                         '''left.compareTo(right) < 0'''.wrapUndefined(left, right, "java.lang.Boolean",
-                            "java.time.OffsetDateTime", "java.time.OffsetDateTime")
+                            "java.time.LocalDateTime", "java.time.LocalDateTime")
                     case NOT_EQUAL:
                         '''left.compareTo(right) != 0'''.wrapUndefined(left, right, "java.lang.Boolean",
-                            "java.time.OffsetDateTime", "java.time.OffsetDateTime")
+                            "java.time.LocalDateTime", "java.time.LocalDateTime")
                 }
             }
             TimeComparison: {
@@ -1759,7 +1759,7 @@ class Script2JavaGenerator {
     }
 
     def dispatch String generateDeclaration(TimestampVariable variable) {
-        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.time.OffsetDateTime> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
+        '''hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<java.time.LocalDateTime> var_«variable.name» = new hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Holder<>();'''
     }
 
     def dispatch String generateDeclaration(TimeVariable variable) {
