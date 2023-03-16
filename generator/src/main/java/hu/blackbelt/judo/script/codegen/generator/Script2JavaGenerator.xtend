@@ -1077,26 +1077,26 @@ class Script2JavaGenerator {
                             "java.time.LocalTime", "java.time.LocalTime")
                 }
             }
-            
+
             UndefinedComparison: {
-            	if (exp.expression instanceof AttributeSelector) {
-            		val attributeSelector = exp.expression as AttributeSelector;
-            		'''java.util.Objects.isNull(«attributeSelector.objectExpression.expressionText».containerPayloadGet("«attributeSelector.attributeName»"))'''
-            	} else if (exp.expression instanceof EnvironmentVariable) {
-            		val environmentVariable = exp.expression as EnvironmentVariable;
-            		'''java.util.Objects.isNull(functionRunner.getVariable("«environmentVariable.typeName.namespace»", "«environmentVariable.typeName.name»","«environmentVariable.category»", «environmentVariable.variableName.expressionText»))'''
-            	} else if (exp.expression instanceof ObjectExpression) {
-            		val objectNavigationExpression = exp.expression as ObjectExpression;
-            		val lookup = objectNavigationExpression.lookupObjectExpression;
-	                '''
-	                    ((java.util.function.Supplier<java.lang.Boolean>) () -> {
-	                        «lookup.lookup»
-	                        return java.util.Objects.isNull(«lookup.name»);
-	                    }).get()
-	                '''
-            	} else {
-            	    throw new IllegalArgumentException("Undefined comparison is not supported on: " + exp.expression.class.simpleName);
-            	}
+                if (exp.expression instanceof AttributeSelector) {
+                    val attributeSelector = exp.expression as AttributeSelector;
+                    '''java.util.Objects.isNull(«attributeSelector.objectExpression.expressionText».containerPayloadGet("«attributeSelector.attributeName»"))'''
+                } else if (exp.expression instanceof EnvironmentVariable) {
+                    val environmentVariable = exp.expression as EnvironmentVariable;
+                    '''java.util.Objects.isNull(functionRunner.getVariable("«environmentVariable.typeName.namespace»", "«environmentVariable.typeName.name»","«environmentVariable.category»", «environmentVariable.variableName.expressionText»))'''
+                } else if (exp.expression instanceof ObjectExpression) {
+                    val objectNavigationExpression = exp.expression as ObjectExpression;
+                    val lookup = objectNavigationExpression.lookupObjectExpression;
+                    '''
+                        ((java.util.function.Supplier<java.lang.Boolean>) () -> {
+                            «lookup.lookup»
+                            return java.util.Objects.isNull(«lookup.name»);
+                        }).get()
+                    '''
+                } else {
+                    throw new IllegalArgumentException("Undefined comparison is not supported on: " + exp.expression.class.simpleName);
+                }
             }
             default:
                 generationError(exp)
@@ -1125,7 +1125,7 @@ class Script2JavaGenerator {
                     case SUBSTRACT: 'subtract'
                     case MULTIPLY: 'multiply'
                     case DIVIDE: 'divide'
-					default: throw new IllegalArgumentException(expression.operator + " is not supported on " + DecimalArithmeticExpression.simpleName)
+                    default: throw new IllegalArgumentException(expression.operator + " is not supported on " + DecimalArithmeticExpression.simpleName)
                 }
                 '''new java.math.BigDecimal(java.lang.String.valueOf(left)).«operandText»(new java.math.BigDecimal(java.lang.String.valueOf(right))«IF 'divide'.equals(operandText)»«divisionParameters»«ENDIF»)'''.
                     wrapUndefined(expression.left.expressionText, expression.right.expressionText, "java.math.BigDecimal", "java.lang.Object", "java.lang.Object")
