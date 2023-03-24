@@ -37,25 +37,25 @@ class JclGeneratorTest {
 
         val stringType = newEDataTypeBuilder().withName("String").withInstanceClassName("java.lang.String").build();
         val doubleType = newEDataTypeBuilder().withName("Double").withInstanceClassName("java.lang.Double").build();
-        val integerType = newEDataTypeBuilder().withName("Integer").withInstanceClassName("java.lang.Integer").build();         
+        val integerType = newEDataTypeBuilder().withName("Integer").withInstanceClassName("java.lang.Integer").build();
         val timestamp = newEDataTypeBuilder().withName("Timestamp").withInstanceClassName("java.time.OffsetDateTime").build();
         val time = newEDataTypeBuilder().withName("Time").withInstanceClassName("java.time.LocalTime").build();
         val dateType = newEDataTypeBuilder().withName("Date").withInstanceClassName("java.time.LocalDate").build();
-        val booleanType = newEDataTypeBuilder().withName("Boolean").withInstanceClassName("java.lang.Boolean").build(); 
+        val booleanType = newEDataTypeBuilder().withName("Boolean").withInstanceClassName("java.lang.Boolean").build();
         val countriesEnum = newEEnumBuilder().withName("Country").withELiterals(newEEnumLiteralBuilder().withLiteral("HU").withName("HU").withValue(0).build(),
                 newEEnumLiteralBuilder().withLiteral("AT").withName("AT").withValue(1).build()).build();
         val customType = newEDataTypeBuilder().withName("GPS").withInstanceClassName("java.lang.Object").build();
-                
+
         val types = newEPackageBuilder().withName("types")
                 .withEClassifiers(stringType,doubleType,integerType, timestamp, time, dateType, booleanType, countriesEnum, customType)
                 .withNsURI("http://com.example.test.type")
-                .withNsPrefix("types").build();         
+                .withNsPrefix("types").build();
         val categoryRef = newEReferenceBuilder().withName("category").withLowerBound(0).withUpperBound(1).build();
-        val categoryComments = newEReferenceBuilder().withName("comments").withContainment(true).withLowerBound(0).withUpperBound(-1).build();                           
+        val categoryComments = newEReferenceBuilder().withName("comments").withContainment(true).withLowerBound(0).withUpperBound(-1).build();
         val productsRef = newEReferenceBuilder().withName("products").withLowerBound(0).withUpperBound(-1).build();
-        val a1ProductsRef = newEReferenceBuilder().withName("products").withLowerBound(0).withUpperBound(-1).build();        
+        val a1ProductsRef = newEReferenceBuilder().withName("products").withLowerBound(0).withUpperBound(-1).build();
         val productRef = newEReferenceBuilder().withName("product").withLowerBound(0).withUpperBound(1).build();
-        val categoryName = newEAttributeBuilder().withName("categoryName").withEType(stringType).build();                
+        val categoryName = newEAttributeBuilder().withName("categoryName").withEType(stringType).build();
         val categoryInfo = newEClassBuilder
             .withName("CategoryInfo")
             .withEStructuralFeatures(categoryName, productsRef, categoryComments)
@@ -66,14 +66,14 @@ class JclGeneratorTest {
             .build()
         val order= newEClassBuilder
             .withName("Order")
-            .build()            
+            .build()
         val orderInfo = newEClassBuilder
             .withName("OrderInfo")
-            .build()            
+            .build()
         val productInfo = newEClassBuilder
             .withName("ProductInfo")
             .withEStructuralFeatures(
-                newEAttributeBuilder().withName("productName").withEType(stringType).build(), 
+                newEAttributeBuilder().withName("productName").withEType(stringType).build(),
                 categoryRef,
                 newEAttributeBuilder().withName("country").withEType(countriesEnum).build()
             )
@@ -83,19 +83,19 @@ class JclGeneratorTest {
             .withEStructuralFeatures(
                 newEAttributeBuilder().withName("note").withEType(stringType).build() )
             .build()
-        
+
         useEReference(categoryRef).withEType(categoryInfo).withEOpposite(productsRef).build();
         useEReference(productsRef).withEType(productInfo).withEOpposite(categoryRef).build();
-        useEReference(a1ProductsRef).withEType(productInfo).build();        
+        useEReference(a1ProductsRef).withEType(productInfo).build();
         useEReference(categoryComments).withEType(comment).withContainment(true).build();
-        useEReference(productRef).withEType(productInfo).build();                    
+        useEReference(productRef).withEType(productInfo).build();
 
         val opReturnProduct = newEOperationBuilder().withName("opReturnProduct").withEType(productInfo).withLowerBound(1).withUpperBound(1).build();
         val opReturnCategory = newEOperationBuilder().withName("opReturnCategory").withEType(categoryInfo).withLowerBound(1).withUpperBound(1).build();
         val opReturnProducts = newEOperationBuilder().withName("opReturnProducts").withEType(productInfo).withLowerBound(0).withUpperBound(-1).build();
         val opVoid = newEOperationBuilder().withName("opvoid")
                     .withEParameters(newEParameterBuilder().withName("input").withEType(productInfo).withLowerBound(0).withUpperBound(1))
-                    .build()                        
+                    .build()
         var a1 = newEClassBuilder()
                 .withName("A1")
                 .withEStructuralFeatures(a1ProductsRef)
@@ -106,11 +106,11 @@ class JclGeneratorTest {
                     opReturnCategory
                         )
                 .build();
-        AsmUtils.getExtensionAnnotationByName(opReturnCategory, "outputParameterName", true).get().getDetails().put("value", "output");        
-        AsmUtils.getExtensionAnnotationByName(opReturnProduct, "outputParameterName", true).get().getDetails().put("value", "output"); 
+        AsmUtils.getExtensionAnnotationByName(opReturnCategory, "outputParameterName", true).get().getDetails().put("value", "output");
+        AsmUtils.getExtensionAnnotationByName(opReturnProduct, "outputParameterName", true).get().getDetails().put("value", "output");
         AsmUtils.getExtensionAnnotationByName(opReturnProducts, "outputParameterName", true).get().getDetails().put("value", "output");
-        AsmUtils.getExtensionAnnotationByName(opVoid, "instanceRepresentation", true).get().getDetails().put("value", "Model.A1");        
-        AsmUtils.getExtensionAnnotationByName(opVoid, "bound", true).get().getDetails().put("value", "true");        
+        AsmUtils.getExtensionAnnotationByName(opVoid, "instanceRepresentation", true).get().getDetails().put("value", "Model.A1");
+        AsmUtils.getExtensionAnnotationByName(opVoid, "bound", true).get().getDetails().put("value", "true");
 
         var model = newEPackageBuilder()
                 .withName("Model")
@@ -118,7 +118,7 @@ class JclGeneratorTest {
                 .withNsURI("http:///com.example.test.ecore")
                 .withEClassifiers(Arrays.asList(a1, categoryInfo, productInfo, comment, orderItem, order, orderInfo))
                 .withESubpackages(Arrays.asList(types))
-                .build();                 
+                .build();
         asmModelResourceSupport.addContent(model);
         AsmUtils.addExtensionAnnotation(order, "entity", Boolean.TRUE.toString());
         AsmUtils.addExtensionAnnotation(orderInfo, "mappedEntityType", AsmUtils.getClassifierFQName(order));
@@ -132,7 +132,7 @@ class JclGeneratorTest {
         val expressionBuilder = new JqlExpressionBuilder(modelAdapter, expressionModelResourceSupport.resource)
         scriptBuilder = new JclScriptBuilder(expressionBuilder, new AsmScriptModelAdapter(modelAdapter));
     }
-    
+
     def void generate(CharSequence body, String opName) {
         var generator = new Script2JavaGenerator;
         val typeName = ExpressionBuilders.newTypeNameBuilder().withName("A1").withNamespace("Model").build;
@@ -140,7 +140,7 @@ class JclGeneratorTest {
             opName).build();
         val script = scriptBuilder.createScript(body.toString, typeName, opName)
         val generatedText = generator.generate(script, binding);
-        logger.debug(generatedText)        
+        logger.debug(generatedText)
     }
 
     def void generate(CharSequence body) {
@@ -422,7 +422,7 @@ class JclGeneratorTest {
             var Model::ProductInfo product = new Model::ProductInfo()
             product.category.categoryName = 'categoryName_modified'
             var Model::OrderItem orderItem = new Model::OrderItem();
-            orderItem.product.category.categoryName = 'categoryName_modified2' 
+            orderItem.product.category.categoryName = 'categoryName_modified2'
         '''.generate
     }
 
@@ -444,7 +444,7 @@ class JclGeneratorTest {
             product.category = category
             category.products += product
             category.products += new Model::ProductInfo()
-            if (true) category.products -= product 
+            if (true) category.products -= product
             return product
         '''.generate("opReturnProduct")
     }
@@ -526,7 +526,7 @@ class JclGeneratorTest {
             unset product.category
         '''.generate
     }
-    
+
     @Test
     def void testUnsetAttribute() {
         '''
@@ -535,7 +535,7 @@ class JclGeneratorTest {
             unset product.productName
         '''.generate
     }
-    
+
     @Test
     def void testObjectComparison() {
         '''
@@ -543,7 +543,7 @@ class JclGeneratorTest {
             if (product == product) { }
         '''.generate
     }
-    
+
 
     @Test
     def void testDeleteInstance() {
@@ -552,7 +552,7 @@ class JclGeneratorTest {
             delete category
         '''.generate
     }
-    
+
     @Test
     def void testEnum() {
         '''
@@ -560,18 +560,18 @@ class JclGeneratorTest {
         var Model::types::Country country2 = Model::types::Country#AT
         if (country != country2) {
             country = country2
-        } 
+        }
         var Model::ProductInfo p = new Model::ProductInfo(country = country)
         if (p.country == Model::types::Country#AT) {
             p.country = country;
         }
         '''.generate
     }
-    
+
     @Test
     def void testCustomType() {
         '''
-            var Model::types::GPS gps 
+            var Model::types::GPS gps
         '''.generate
     }
 
