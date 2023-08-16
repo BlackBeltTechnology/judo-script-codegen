@@ -129,7 +129,7 @@
 		<tycho-version>2.7.5</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
-        <epsilon-runtime-eclipse-version>1.5.4.20230815_121947_f0b03f39_develop</epsilon-runtime-eclipse-version>
+        <epsilon-runtime-eclipse-version>1.5.4.20230816_013350_94ec4e89_develop</epsilon-runtime-eclipse-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.29.0</xtext-version>
@@ -141,12 +141,12 @@
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
         <judo-epp-common-version>4.28.0.20230814_200100_86984830_develop</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.4.20230815_122310_313f093f_develop</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.2.20230815_122321_55ea7c54_develop</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20230815_122806_098e24a4_develop</judo-meta-expression-version>
-		<judo-meta-expression-asm-version>1.0.5.20230815_123344_4b6a0021_develop</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20230815_123713_8c76a420_develop</judo-meta-script-version>
-		<judo-meta-psm-version>1.3.0.20230815_122235_b05699fe_develop</judo-meta-psm-version>
+        <judo-meta-asm-version>1.1.4.20230816_013651_48cffd4d_develop</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.2.20230816_013705_61fa798e_develop</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20230816_014155_92cbbfd0_develop</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.5.20230816_014457_72047a9a_develop</judo-meta-expression-asm-version>
+        <judo-meta-script-version>1.0.2.20230816_014718_dbd02835_develop</judo-meta-script-version>
+		<judo-meta-psm-version>1.3.0.20230816_013705_a7a58102_develop</judo-meta-psm-version>
 
     </properties>
 
