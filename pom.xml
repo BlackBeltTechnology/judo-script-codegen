@@ -69,7 +69,7 @@
 
 		<repository>
 			<id>epsilon-runtime-eclipse</id>
-			<url>mvn:hu.blackbelt.epsilon:hu.blackbelt.epsilon.runtime.site:${epsilon-runtime-eclipse-version}:zip</url>
+			<url>mvn:hu.blackbelt.epsilon:hu.blackbelt.epsilon.runtime.site:${epsilon-runtime-eclipse-version}:zip:site</url>
 			<layout>p2</layout>
 		</repository>
 
@@ -114,11 +114,11 @@
         <project-shortname>judo-script-codegen</project-shortname>
         <project-repositoryId>BlackBeltTechnology/judo-script-codegen</project-repositoryId>
         <osgi-default-import>
-			org.osgi.framework;version="[1.8,2.0)",
-			!lombok,
-			javax.annotation;version="[1.0,2)"
-		</osgi-default-import>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+            org.osgi.framework;version="[1.8,2.0)",
+            !lombok,
+            javax.annotation;version="[1.0,2)",
+            org.slf4j;version="(1.6,3]"
+        </osgi-default-import>		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<timestamp>${maven.build.timestamp}</timestamp>
 		<maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
 
@@ -129,11 +129,11 @@
 		<tycho-version>4.0.1</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
-        <epsilon-runtime-eclipse-version>1.5.4.20230817_041231_ec6ca446_develop</epsilon-runtime-eclipse-version>
+        <epsilon-runtime-eclipse-version>1.5.4.20230825_131652_0e84510c_feature_JNG_5144_ReplaceLogger</epsilon-runtime-eclipse-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.29.0</xtext-version>
-		<slf4j-version>1.7.36</slf4j-version>
+		<slf4j-version>2.0.7</slf4j-version>
         <junit-version>5.7.1</junit-version>
         <surefire-version>3.1.2</surefire-version>
 
@@ -141,12 +141,12 @@
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
         <judo-epp-common-version>4.28.0.20230816_170803_6fcb8b9d_develop</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.4.20230817_235120_8599d680_develop</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.2.20230817_041553_690c3e1d_develop</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20230817_041754_144aeb5f_develop</judo-meta-expression-version>
-		<judo-meta-expression-asm-version>1.0.5.20230818_054854_92f4c942_develop</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20230825_041026_46a08875_develop</judo-meta-script-version>
-		<judo-meta-psm-version>1.3.0.20230817_041451_c7d94464_develop</judo-meta-psm-version>
+        <judo-meta-asm-version>1.1.4.20230825_132003_a60831e8_feature_JNG_5144_ReplaceLogger</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.2.20230825_132045_ce8ff93b_feature_JNG_5144_ReplaceLogger</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20230825_132555_a3b94588_feature_JNG_5144_ReplaceLogger</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.5.20230825_132831_25b6776e_feature_JNG_5144_ReplaceLogger</judo-meta-expression-asm-version>
+        <judo-meta-script-version>1.0.2.20230825_133121_4e0c6f35_feature_JNG_5144_ReplaceLogger</judo-meta-script-version>
+		<judo-meta-psm-version>1.3.0.20230825_132053_b1519e68_feature_JNG_5144_ReplaceLogger</judo-meta-psm-version>
 
     </properties>
 
@@ -163,9 +163,6 @@
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>target-platform-configuration</artifactId>
 				<version>${tycho-version}</version>
-				<configuration>
-					<pomDependencies>consider</pomDependencies>
-				</configuration>
 			</plugin>
 
 			<plugin>
