@@ -146,7 +146,7 @@
         <judo-meta-measure-version>1.0.2.20231107_041238_36e3764d_develop</judo-meta-measure-version>
 		<judo-meta-expression-version>1.0.5.20240208_181827_dd8b9709_develop</judo-meta-expression-version>
 		<judo-meta-expression-asm-version>1.0.5.20240322_040547_6e76f852_develop</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20240403_091118_85cf0cf3_feature_JNG_5627_Replace_the_structured_map_proxy</judo-meta-script-version>
+        <judo-meta-script-version>1.0.2.20240403_133935_85cf0cf3_feature_JNG_5627_Replace_the_structured_map_proxy</judo-meta-script-version>
 		<judo-meta-psm-version>1.3.0.20240127_122224_4f1de775_develop</judo-meta-psm-version>
 
     </properties>
