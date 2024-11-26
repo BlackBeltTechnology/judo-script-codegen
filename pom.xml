@@ -130,7 +130,7 @@
 		<tycho-version>4.0.9</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
-        <epsilon-runtime-eclipse-version>1.5.4.20241126_014059_3ee55f13_feature_JNG_5995_UpdateEclipse</epsilon-runtime-eclipse-version>
+        <epsilon-runtime-eclipse-version>1.5.4.20241126_215432_dce4b39a_feature_JNG_5995_UpdateEclipse</epsilon-runtime-eclipse-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.29.0</xtext-version>
@@ -144,12 +144,12 @@
 		<lombok-version>1.18.34</lombok-version>
 
         <judo-epp-common-version>4.33.0.20241102_103326_c584a408_feature_JNG_5995_UpdateEclipse</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.4.20241126_014654_ff7f91a6_feature_JNG_5995_UpdateEclipse</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.2.20241126_014704_04debade_feature_JNG_5995_UpdateEclipse</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20241126_015206_3381a2ad_feature_JNG_5995_UpdateEclipse</judo-meta-expression-version>
-		<judo-meta-expression-asm-version>1.0.5.20241126_015528_ea79de5f_feature_JNG_5995_UpdateEclipse</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20241126_015934_d9bc501e_feature_JNG_5995_UpdateEclipse</judo-meta-script-version>
-		<judo-meta-psm-version>1.3.0.20241126_014641_a0d1138b_feature_JNG_5995_UpdateEclipse</judo-meta-psm-version>
+        <judo-meta-asm-version>1.1.4.20241126_220023_bc4126f5_feature_JNG_5995_UpdateEclipse</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.2.20241126_215945_a8cc232f_feature_JNG_5995_UpdateEclipse</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20241126_220238_13274e01_feature_JNG_5995_UpdateEclipse</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.5.20241126_220547_a9d7a946_feature_JNG_5995_UpdateEclipse</judo-meta-expression-asm-version>
+        <judo-meta-script-version>1.0.2.20241126_220920_1ff1abd2_feature_JNG_5995_UpdateEclipse</judo-meta-script-version>
+		<judo-meta-psm-version>1.3.0.20241126_220012_534c1d82_feature_JNG_5995_UpdateEclipse</judo-meta-psm-version>
 
     </properties>
 
