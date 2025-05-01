@@ -1667,7 +1667,7 @@ class Script2JavaGenerator {
             return '''«expressionText».stream().filter(java.util.Objects::nonNull).map(c -> c.getId()).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new))'''
         } else {
             return '''
-            ((java.util.function.Supplier<java.util.Collection<java.util.UUID>>) () -> {
+            ((java.util.function.Supplier<java.util.Collection<java.io.Serializable>>) () -> {
                 hu.blackbelt.judo.operation.utils.AbstractGeneratedScript.Container container = «expressionText»;
                 if (container == null) {
                     return java.util.Collections.emptyList();
