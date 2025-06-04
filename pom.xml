@@ -127,10 +127,10 @@
 
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
-		<tycho-version>4.0.9</tycho-version>
+		<tycho-version>4.0.13</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
-        <epsilon-runtime-eclipse-version>2.8.0.20250602_084050_dbf00519_feature_JNG_6310_UpdateEpsilon</epsilon-runtime-eclipse-version>
+        <epsilon-runtime-eclipse-version>2.8.0.20250604_010329_52e113a0_feature_JNG_6310_UpdateEpsilon</epsilon-runtime-eclipse-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.39.0</xtext-version>
@@ -144,12 +144,12 @@
 		<lombok-version>1.18.34</lombok-version>
 
         <judo-epp-common-version>4.35.0.20250602_084007_7078e337_feature_JNG_6310_UpdateEpsilon</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.4.20250602_090702_148f6b2e_feature_JNG_6310_UpdateEpsilon</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.2.20250602_090652_b12c43f7_feature_JNG_6310_UpdateEpsilon</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20250602_091457_09e1d468_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-version>
-		<judo-meta-expression-asm-version>1.0.5.20250602_091833_c7498b26_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20250602_092322_042de9ef_feature_JNG_6310_UpdateEpsilon</judo-meta-script-version>
-		<judo-meta-psm-version>1.3.0.20250602_090705_7981ad0b_feature_JNG_6310_UpdateEpsilon</judo-meta-psm-version>
+        <judo-meta-asm-version>1.1.4.20250604_010838_37156b2f_feature_JNG_6310_UpdateEpsilon</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.2.20250604_010910_49562b37_feature_JNG_6310_UpdateEpsilon</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20250604_013133_bff7d9b3_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.5.20250604_013431_13630329_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-asm-version>
+        <judo-meta-script-version>1.0.2.20250604_013658_722b0e4e_feature_JNG_6310_UpdateEpsilon</judo-meta-script-version>
+		<judo-meta-psm-version>1.3.0.20250604_010850_55af731d_feature_JNG_6310_UpdateEpsilon</judo-meta-psm-version>
 
     </properties>
 
@@ -749,7 +749,7 @@
 					<plugin>
 						<groupId>org.simplify4u.plugins</groupId>
 						<artifactId>sign-maven-plugin</artifactId>
-						<version>1.0.1</version>
+						<version>1.1.0</version>
 						<executions>
 							<execution>
 								<goals>
