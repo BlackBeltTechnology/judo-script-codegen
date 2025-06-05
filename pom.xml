@@ -130,7 +130,7 @@
 		<tycho-version>4.0.13</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
-        <epsilon-runtime-eclipse-version>2.8.0.20250604_121744_111a09ff_feature_JNG_6310_UpdateEpsilon</epsilon-runtime-eclipse-version>
+        <epsilon-runtime-eclipse-version>2.8.0.20250605_174422_da3fca22_feature_JNG_6310_UpdateEpsilon</epsilon-runtime-eclipse-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.39.0</xtext-version>
@@ -143,13 +143,13 @@
 		<logback-version>1.5.12</logback-version>
 		<lombok-version>1.18.34</lombok-version>
 
-        <judo-epp-common-version>4.35.0.20250602_084007_7078e337_feature_JNG_6310_UpdateEpsilon</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.4.20250604_200449_ca19d435_feature_JNG_6310_UpdateEpsilon</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.2.20250604_200600_1c889b59_feature_JNG_6310_UpdateEpsilon</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20250604_202158_bb5bdec5_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-version>
-		<judo-meta-expression-asm-version>1.0.5.20250604_202502_1f8230e5_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20250604_202751_f82a8290_feature_JNG_6310_UpdateEpsilon</judo-meta-script-version>
-		<judo-meta-psm-version>1.3.0.20250604_200526_5d077ac9_feature_JNG_6310_UpdateEpsilon</judo-meta-psm-version>
+        <judo-epp-common-version>4.35.0.20250605_152728_1c2884dc_feature_JNG_6310_UpdateEpsilon</judo-epp-common-version>
+        <judo-meta-asm-version>1.1.4.20250605_174926_12ee9fa4_feature_JNG_6310_UpdateEpsilon</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.2.20250605_174947_2b53f72d_feature_JNG_6310_UpdateEpsilon</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20250605_175521_9e559cd2_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.5.20250605_175940_a61d364b_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-asm-version>
+        <judo-meta-script-version>1.0.2.20250605_180203_16541d64_feature_JNG_6310_UpdateEpsilon</judo-meta-script-version>
+		<judo-meta-psm-version>1.3.0.20250605_174913_79cb2ca3_feature_JNG_6310_UpdateEpsilon</judo-meta-psm-version>
 
     </properties>
 
