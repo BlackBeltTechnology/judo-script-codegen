@@ -6,7 +6,7 @@ Bundle-Version: 1.1.0.qualifier
 Bundle-ClassPath: .
 Bundle-Vendor: BlackBelt Technology
 Bundle-Localization: plugin
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-21
 Export-Package: hu.blackbelt.judo.script.codegen.generator
 Bundle-ActivationPolicy: lazy
 Automatic-Module-Name: hu.blackbelt.judo.script.codegen.generator
