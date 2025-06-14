@@ -148,7 +148,7 @@
         <judo-meta-measure-version>1.0.2.20250606_070950_d068369a_develop</judo-meta-measure-version>
 		<judo-meta-expression-version>1.0.5.20250606_071535_958037b9_develop</judo-meta-expression-version>
 		<judo-meta-expression-asm-version>1.0.5.20250606_071929_b5a64631_develop</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20250612_143350_e7708fe7_feature_JNG_6306_Add_validation_rule_for_table_operations_in_esm</judo-meta-script-version>
+        <judo-meta-script-version>1.0.2.20250614_041910_b518d5ab_develop</judo-meta-script-version>
 		<judo-meta-psm-version>1.3.0.20250606_071332_ac56b042_develop</judo-meta-psm-version>
 
     </properties>
