@@ -26,6 +26,20 @@ Key facts:
 - [feature/feature.xml](feature/feature.xml): Eclipse feature descriptor bundling the generator plugin
 - [site/pom.xml](site/pom.xml): P2 update site for Eclipse-based distribution
 
+## Depends on
+
+- [judo-meta-asm](../../models/judo-meta-asm): models/judo-meta-asm
+- [judo-meta-expression](../../models/judo-meta-expression): models/judo-meta-expression
+- [judo-meta-expression-asm](../../models/judo-meta-expression-asm): models/judo-meta-expression-asm
+- [judo-meta-psm](../../models/judo-meta-psm): models/judo-meta-psm
+- [judo-meta-script](../../models/judo-meta-script): models/judo-meta-script
+
+## Used by
+
+- [judo-platform](../judo-platform): runtime/judo-platform
+- [judo-services](../judo-services): runtime/judo-services
+- [judo-tatami](../judo-tatami): runtime/judo-tatami
+
 ## Optional
 
 - [LICENSE.txt](LICENSE.txt): Eclipse Public License 2.0 text
