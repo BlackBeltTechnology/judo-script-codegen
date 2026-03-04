@@ -1,0 +1,47 @@
+# Judo Script Codegen
+
+> Transpiles Judo Script (JCL — Judo Class Language) into executable Java source code by consuming EMF-based metamodels and generating Java via Xtend dispatch methods and template expressions.
+
+Key facts:
+- Java 21, Xtend 2.39.0 as the primary implementation language
+- Maven with Tycho 4.0.13 (Eclipse plugin build support), 4 modules
+- Consumes EMF metamodels: ASM (Architecture Specific Model), Expression, Script, Measure
+- Packaged as an OSGi/Eclipse plugin for JUDO platform toolchain integration
+- JUnit 5 test suite with programmatic EMF model construction (no fixture files)
+- License: Eclipse Public License 2.0 (EPL-2.0)
+
+## Docs
+
+- [AGENTS.md](AGENTS.md): Comprehensive project documentation — architecture, build commands, technology stack, and development guidelines
+- [CONTRIBUTING.md](CONTRIBUTING.md): Development setup and PR submission guidelines
+- [.github/CIFLOW.md](.github/CIFLOW.md): Branching strategy, version numbering, and CI/CD pipeline
+
+## Modules
+
+- [generator/META-INF/MANIFEST.MF](generator/META-INF/MANIFEST.MF): Core code generator — `Script2JavaGenerator.xtend` (~1800 lines) transpiles JCL scripts to Java using Xtend dispatch methods
+- [generator-test/pom.xml](generator-test/pom.xml): JUnit 5 test suite — builds EMF models programmatically and asserts generated Java output
+
+## Modules — Eclipse Distribution
+
+- [feature/feature.xml](feature/feature.xml): Eclipse feature descriptor bundling the generator plugin
+- [site/pom.xml](site/pom.xml): P2 update site for Eclipse-based distribution
+
+## Depends on
+
+- [judo-meta-asm](../../models/judo-meta-asm): models/judo-meta-asm
+- [judo-meta-expression](../../models/judo-meta-expression): models/judo-meta-expression
+- [judo-meta-expression-asm](../../models/judo-meta-expression-asm): models/judo-meta-expression-asm
+- [judo-meta-psm](../../models/judo-meta-psm): models/judo-meta-psm
+- [judo-meta-script](../../models/judo-meta-script): models/judo-meta-script
+
+## Used by
+
+- [judo-platform](../judo-platform): runtime/judo-platform
+- [judo-services](../judo-services): runtime/judo-services
+- [judo-tatami](../judo-tatami): runtime/judo-tatami
+
+## Optional
+
+- [LICENSE.txt](LICENSE.txt): Eclipse Public License 2.0 text
+- [logback-test.xml](logback-test.xml): Shared Logback configuration for test logging
+- [pom.xml](pom.xml): Parent POM — module aggregator, dependency versions, plugin management, and build profiles
