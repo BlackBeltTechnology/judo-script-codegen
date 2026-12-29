@@ -102,7 +102,7 @@ mvn clean install -DskipModules=true
 - **JUnit 5.7.1** (Jupiter) for testing
 - **Maven Surefire 3.5.1** for test execution
 - **Logback 1.5.12** for test logging (shared `logback-test.xml` at project root)
-- **Lombok 1.18.34** for boilerplate reduction
+- **Lombok 1.18.48** for boilerplate reduction
 - **Guava 30.0-jre** and **Guice 5.1.0** as utility libraries
 - **flatten-maven-plugin 1.3.0** for CI-friendly `${revision}` version resolution
 
