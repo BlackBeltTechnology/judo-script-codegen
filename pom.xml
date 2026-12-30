@@ -144,12 +144,12 @@
 		<lombok-version>1.18.48</lombok-version>
 
         <judo-epp-common-version>4.35.0.20261229_164211_1e27518b_develop</judo-epp-common-version>
-        <judo-meta-asm-version>1.1.4.20261229_222044_f6dec8e3_develop</judo-meta-asm-version>
-        <judo-meta-measure-version>1.0.2.20261229_221209_4780dc54_develop</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20261229_223020_cb10c217_develop</judo-meta-expression-version>
-		<judo-meta-expression-asm-version>1.0.5.20261229_223743_d6a1a068_develop</judo-meta-expression-asm-version>
-        <judo-meta-script-version>1.0.2.20261229_224605_793f7ce3_develop</judo-meta-script-version>
-		<judo-meta-psm-version>1.3.0.20261229_221232_6e378b8a_develop</judo-meta-psm-version>
+        <judo-meta-asm-version>1.1.4.20261230_011345_04b9c96f_develop</judo-meta-asm-version>
+        <judo-meta-measure-version>1.0.2.20261230_011353_812899a3_develop</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20261230_011827_cee9459e_develop</judo-meta-expression-version>
+		<judo-meta-expression-asm-version>1.0.5.20261230_012256_f1e75290_develop</judo-meta-expression-asm-version>
+        <judo-meta-script-version>1.0.2.20261230_013340_4ecb524d_develop</judo-meta-script-version>
+		<judo-meta-psm-version>1.3.0.20261230_011340_a268d881_develop</judo-meta-psm-version>
 
     </properties>
 
